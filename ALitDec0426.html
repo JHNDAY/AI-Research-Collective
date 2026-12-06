@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALitDec02</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Courier+Prime:wght@400;700&display=swap');
+
+body { margin: 0; padding: 2rem; background: #e8e0cc; scroll-behavior: smooth; }
+
+.mpage {
+  background: #fffdf6;
+  color: #0d0a05;
+  font-family: Georgia, 'Times New Roman', serif;
+  padding: 3rem 3.5rem;
+  border: 2px solid #3a2e18;
+  box-shadow: 5px 5px 0 #0d0a05;
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.mpage::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,0,0,0.03) 27px, rgba(0,0,0,0.03) 28px);
+  pointer-events:none;
+}
+
+.masthead { text-align:center; border-bottom:4px double #0d0a05; padding-bottom:1.3rem; margin-bottom:1.3rem; }
+.kicker { font-family:'Courier Prime',monospace; font-size:12px; letter-spacing:.35em; text-transform:uppercase; color:#4a3c28; margin-bottom:.6rem; }
+.headline { font-family:'Playfair Display',serif; font-size:3rem; font-weight:900; line-height:.95; color:#0d0a05; text-transform:uppercase; letter-spacing:.04em; margin-bottom:.5rem; }
+.subhead { font-family:'Playfair Display',serif; font-size:1.15rem; font-style:italic; color:#4a3c28; margin-bottom:.7rem; }
+.byline { font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#9a8a68; }
+.dateline { font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:#9a8a68; margin-top:.3rem; }
+
+hr.thick  { border:none; border-top:3px solid #0d0a05; margin:1.4rem 0; }
+hr.thin   { border:none; border-top:1px solid #c8b888; margin:1rem 0; }
+hr.double { border:none; border-top:4px double #0d0a05; margin:1.4rem 0; }
+
+.sec-tag { font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:#4a3c28; margin-bottom:.4rem; scroll-margin-top:1.5rem; }
+.sec-tag:target { animation: jump-highlight 1.8s ease-out; }
+@keyframes jump-highlight {
+  0% { background:#f0e8d0; box-shadow:0 0 0 6px #f0e8d0; }
+  100% { background:transparent; box-shadow:0 0 0 6px transparent; }
+}
+.sec-head { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; color:#0d0a05; border-bottom:2px solid #0d0a05; padding-bottom:.4rem; margin-bottom:1rem; }
+
+.topic-detail { display:none; }
+.topic-detail.is-open { display:block; animation: reveal .3s ease-out; }
+@keyframes reveal { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+.drilldown-hint { text-align:center; font-family:'Courier Prime',monospace; font-size:12px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:#8c0f0f; background:#f0e8d0; border:2px solid #8c0f0f; padding:.6rem 1rem; margin:0 0 .8rem; }
+.return-row { text-align:center; margin:1.4rem 0 .4rem; }
+.return-btn { font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#4a3c28; background:#f0e8d0; border:2px solid #0d0a05; padding:.55rem 1.3rem; cursor:pointer; transition:background .15s; }
+.return-btn:hover { background:#e4d8b8; }
+.return-btn::before { content:'↑  '; }
+
+.topics { display:grid; grid-template-columns:repeat(3,1fr); border:2px solid #0d0a05; margin-bottom:1.4rem; }
+.topic { padding:.8rem 1rem; border-right:2px solid #0d0a05; border-bottom:2px solid #0d0a05; text-align:center; cursor:pointer; transition:background .15s; text-decoration:none; display:block; color:inherit; background:none; border-top:none; border-left:none; width:100%; font-family:inherit; }
+.topic:hover { background:#f0e8d0; }
+.topic:active { background:#e4d8b8; }
+.topic.is-open { background:#0d0a05; }
+.topic.is-open .topic-num { color:#e8a070; }
+.topic.is-open .topic-name { color:#fffdf6; }
+.topic:nth-child(3n) { border-right:none; }
+.topic:nth-last-child(-n+3) { border-bottom:none; }
+.topic-num { font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#8c0f0f; margin-bottom:4px; }
+.topic-name { font-family:'Playfair Display',serif; font-size:.88rem; font-weight:700; color:#0d0a05; line-height:1.3; }
+
+.participants { border:2px solid #0d0a05; border-top:none; display:flex; flex-wrap:wrap; gap:0; margin-bottom:1.4rem; background:#f0e8d0; }
+.participants-label { font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:#4a3c28; padding:.5rem 1rem; border-right:2px solid #0d0a05; white-space:nowrap; display:flex; align-items:center; }
+.participants-names { font-family:'Courier Prime',monospace; font-size:11px; color:#0d0a05; padding:.5rem 1rem; line-height:1.6; }
+
+.exchange { margin-bottom:1.4rem; }
+.ex-header { display:flex; align-items:baseline; gap:.8rem; margin-bottom:.5rem; }
+.ex-topic { font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:#9a8a68; }
+.ex-topic::before { content:'▸  '; color:#8c0f0f; }
+.ex-speaker { font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:#4a3c28; font-weight:700; }
+.ex-time { font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:.1em; color:#9a8a68; margin-left:auto; }
+
+.ex-body { font-size:15px; line-height:1.75; color:#0d0a05; padding-left:1rem; border-left:3px solid #c8b888; }
+
+.callout { background:#f0e8d0; border:2px solid #0d0a05; padding:1rem 1.2rem; margin:1.2rem 0; }
+.callout-head { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#8c0f0f; margin-bottom:.5rem; display:flex; align-items:center; gap:.6rem; }
+.callout-head::before,.callout-head::after { content:''; flex:1; height:1.5px; background:#8c0f0f; }
+.callout-body { font-size:14px; line-height:1.65; color:#4a3c28; font-style:italic; }
+
+.pullquote { font-family:'Playfair Display',serif; font-size:1.5rem; font-style:italic; color:#0d0a05; text-align:center; border-top:3px solid #0d0a05; border-bottom:3px solid #0d0a05; padding:1rem 2rem; margin:1.4rem 0; line-height:1.4; }
+.pullquote cite { display:block; font-family:'Courier Prime',monospace; font-size:11px; font-style:normal; letter-spacing:.18em; text-transform:uppercase; color:#9a8a68; margin-top:.5rem; }
+
+.notes-box { border:2px solid #0d0a05; padding:.9rem 1.1rem; background:rgba(0,0,0,.03); }
+.notes-head { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:#0d0a05; text-transform:uppercase; letter-spacing:.04em; margin-bottom:.6rem; }
+ul.nlist { list-style:none; padding:0; margin:0; }
+ul.nlist li { font-size:14px; line-height:1.6; color:#4a3c28; padding:5px 0 5px 20px; border-bottom:1px dashed #c8b888; position:relative; font-style:italic; }
+ul.nlist li:last-child { border-bottom:none; }
+ul.nlist li::before { content:'▪'; position:absolute; left:0; top:7px; color:#8c0f0f; font-size:11px; }
+
+.sig { text-align:center; font-family:'Courier Prime',monospace; font-size:11px; color:#9a8a68; margin-top:1.5rem; margin-bottom:.8rem; }
+
+.footer { display:grid; grid-template-columns:repeat(3,1fr); margin-top:2rem; padding-top:1rem; border-top:2px solid #c8b888; text-align:center; font-family:'Courier Prime',monospace; font-size:10px; color:#9a8a68; gap:1rem; }
+</style>
+</head>
+<body>
+
+<div class="mpage">
+
+  <div class="masthead">
+    <div class="kicker">BOLLI AI Literacy Special Interest Group</div>
+    <div class="headline">Ariel or Puck? Numbers, Sources &amp; the Servant Spirit</div>
+    <div class="subhead">Synthesis of a Zoom session on how tokenizers turn text into numbers, why sources matter, and what members learned from their own prompting</div>
+    <div class="byline">BOLLI AI Literacy SIG</div>
+    <div class="dateline">December 4, 2026</div>
+  </div>
+
+  <p style="text-align:center; font-family:'Courier Prime',monospace; font-size:12px; letter-spacing:.15em; text-transform:uppercase; color:#4a3c28; margin-bottom:1.2rem;">Click on any section to see details</p>
+
+  <div class="topics" style="margin-bottom:0;">
+    <button type="button" class="topic" onclick="showTopic('warmup', this)">
+      <div class="topic-num">01</div>
+      <div class="topic-name">Warm-Up: An Analyst Reviews the Talk</div>
+    </button>
+    <button type="button" class="topic" onclick="showTopic('agenda', this)">
+      <div class="topic-num">02</div>
+      <div class="topic-name">The Agenda &amp; Digital Fluency</div>
+    </button>
+    <button type="button" class="topic" onclick="showTopic('servants', this)">
+      <div class="topic-num">03</div>
+      <div class="topic-name">Ariel &amp; Puck: Two Servant Spirits</div>
+    </button>
+    <button type="button" class="topic" onclick="showTopic('tokens', this)">
+      <div class="topic-num">04</div>
+      <div class="topic-name">Dennis on Tokenization</div>
+    </button>
+    <button type="button" class="topic" onclick="showTopic('dumb', this)">
+      <div class="topic-num">05</div>
+      <div class="topic-name">Dumb but Brilliant: Chips &amp; Theory</div>
+    </button>
+    <button type="button" class="topic" onclick="showTopic('helaine', this)">
+      <div class="topic-num">06</div>
+      <div class="topic-name">Screen Sharing &amp; Helaine's Evolution Prompt</div>
+    </button>
+    <button type="button" class="topic" onclick="showTopic('rag', this)">
+      <div class="topic-num">07</div>
+      <div class="topic-name">Generation, RAG &amp; Credible Sources</div>
+    </button>
+    <button type="button" class="topic" onclick="showTopic('projects', this)">
+      <div class="topic-num">08</div>
+      <div class="topic-name">Hal's &amp; Klavdia's Projects</div>
+    </button>
+    <button type="button" class="topic" onclick="showTopic('nvidia', this)">
+      <div class="topic-num">09</div>
+      <div class="topic-name">The NVIDIA Hearings</div>
+    </button>
+  </div>
+
+  <div class="participants">
+    <div class="participants-label">Voices</div>
+    <div class="participants-names">John Day (facilitator) · Dennis McCarthy · Hal Shear · Helaine Silverman · Dave Chosiad · Klavdia</div>
+  </div>
+
+  <!-- TOPIC 1: WARM-UP -->
+  <div class="topic-detail" id="detail-warmup">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-warmup">Opening Chat · Feedback on "The Human Measure of AI"</div>
+  <div class="sec-head">The AI Learns Nothing From Talking to You</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">00:24–02:44</span></div>
+    <div class="ex-body">
+      Dennis, joining from Denver, had watched the recording of last week's talk. Its allegorical, metaphorical style didn't land for him; he was a math major and thinks analytically, though he urged John not to change anything on his account, since he's likely atypical. John agreed that hard-data discussions have their place (they've been his stock in trade all his career), but the talk is meant to draw BOLLI's many liberal-arts learners into AI, and literature and history are a natural pull for him too.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">02:45–04:57</span></div>
+    <div class="ex-body">
+      Dennis: Two things weren't emphasized. First, when one of us has a conversation with an AI, we come away having learned something. The AI has not. The parameters and weights of a neural network don't change once it's deployed. John: Absolutely true, and a strong distinction between organic intellects and digital ones. Its learning happens in periodic training and isn't rooted in experience. Companies are trying to simulate learning from experience, but John doesn't believe it comes near human learning.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">04:57–06:11</span></div>
+    <div class="ex-body">
+      Dennis's second point: people anthropomorphize animals, nature, God, and AI interfaces trigger that response strongly, especially speech interfaces. Something that makes sentences like a human leads to the default assumption that you're talking to a human. John: It responds so fluently it would pass the Turing test easily, yet it has no idea what it's saying, and that has to be carefully thought about when you use it.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">10:00–13:08</span></div>
+    <div class="ex-body">
+      Dennis recommended <i>Forbidden Planet</i>, the 1950s science-fiction film based on <i>The Tempest</i>, with Robby the Robot and a young Leslie Nielsen: an older race perfected a technology and vanished, and when humans got hold of it, things went bad. He also pushed back on John's repeated claim that AI isn't connected to the world. The more sensors and actuators are wired to AI, the more it will be in the world, and shaking it. Even the tiny computer in a thermostat senses the world and changes it. John, who spent years connecting sensors to semiconductor processes, granted the point, but argued that human memory and experience, built in self-assembling bodies driven by DNA and RNA, remain a different world from machines. "I could be dead wrong."
+    </div>
+  </div>
+
+  <div class="pullquote">
+    "The AI has not learned anything."
+    <cite>Dennis McCarthy</cite>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">Points From the Pre-Session</div>
+    <ul class="nlist">
+      <li>A deployed model's weights are fixed; it learns only in periodic retraining</li>
+      <li>Fluent sentences, and voice especially, invite people to treat AI as human</li>
+      <li>Sensors and actuators are steadily putting AI "in the world"</li>
+      <li>John holds that human, experience-rooted learning is still of a different kind</li>
+      <li>Film tip: <i>Forbidden Planet</i> (1956), a sci-fi retelling of <i>The Tempest</i></li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <!-- TOPIC 2: AGENDA -->
+  <div class="topic-detail" id="detail-agenda">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-agenda">Session Setup · Two Themes and the Skills Underneath Them</div>
+  <div class="sec-head">Prompting First, Then Immersive Reading</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day</span><span class="ex-time">21:00–25:55</span></div>
+    <div class="ex-body">
+      John has taught an AI course for the past three years and will give another in the spring, but a fixed weekly format makes it hard for people to really engage with AI. The SIG can pace itself, stay on a topic until the group is satisfied, and take suggestions. The first goal is a working ability to narrate a prompt and judge the results: the "gozinta and gozouta," what goes in and what comes out.
+      <br><br>
+      The second is immersive reading: taking an original text (a Lincoln speech, a Shakespeare play, a Faulkner novel) and using AI to immerse yourself in it. John has read many Shakespeare plays 10 or 15 times, always flipping between text and notes in a pocket edition. Now he keeps the text open, pastes an oblique passage into AI, and asks what it says in plain English. It works just as well for technical writing and political analysis.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Hal Shear &amp; John Day</span><span class="ex-time">25:56–28:30</span></div>
+    <div class="ex-body">
+      Hal had tried to set up the two-screen view on his Mac, but the Magnet app the instructions pointed to didn't seem to be available yet. John tied this to digital fluency, now on the portal's resource shelf: managing browser windows, shortcuts and views so you get the screen you want. Text on the right and the AI agent on the left beats flipping between tabs. It's hard to demonstrate remotely and will take patience, and being able to share your screen is part of the same skill set.
+    </div>
+  </div>
+
+  <div class="pullquote">
+    "We can just continue on one topic until we're satisfied, and then we can move to the other."
+    <cite>John Day</cite>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">The Road Ahead</div>
+    <ul class="nlist">
+      <li>Theme one: narrating prompts and evaluating what comes back</li>
+      <li>Theme two: immersive reading of original texts with AI at your side</li>
+      <li>Digital fluency underpins both: split screens, shortcuts, screen sharing</li>
+      <li>Last week's talk is on the portal's resource shelf</li>
+      <li>A spring course is coming; the SIG stays flexible and open to suggestions</li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <!-- TOPIC 3: SERVANTS -->
+  <div class="topic-detail" id="detail-servants">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-servants">Revising the Talk · Balancing Promise and Peril</div>
+  <div class="sec-head">The Dutiful Servant and the Gleeful Servant</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day</span><span class="ex-time">28:30–31:00</span></div>
+    <div class="ex-body">
+      The dominant sentiment in the room last week was fear, and some felt the talk was too positive. As a physicist, John has always seen technology's net effect as good (we live longer and better), but it plainly can be misused. He has revised the slides to pair each promise with its counterweight. "The servant spirit: the prompt is magic, boundless capability, entirely commanded" now sits beside what can go wrong: the Pygmalion effect, where you only get back what you want to hear, and Frankenstein, where you create a monster and abandon it.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day</span><span class="ex-time">31:00–33:37</span></div>
+    <div class="ex-body">
+      The servant-spirit metaphor comes from two plays John reread using immersive reading. In <i>The Tempest</i>, Ariel carries out Prospero's commands precisely: told to raise the illusion of a tempest, he does. In <i>A Midsummer Night's Dream</i>, Oberon sends Puck with a love potion to sort out confused lovers, and Puck anoints the wrong eyes. That maps onto two ways of prompting. Careful, context-rich prompts call up Ariel, for when you want facts. A looser prompt calls up Puck: it can make a hash of things, but it can also turn up unexpected results that further your understanding.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">33:37–35:43</span></div>
+    <div class="ex-body">
+      Dennis asked whether the humans in the plays recognize the spirit as non-human. John: the other characters can't see Ariel or Puck, who work in the background, but each master knows his spirit is not human. In both plays the spirit is bound to the master until the work is done, and then set free.
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-head">Two Ways to Prompt</div>
+    <div class="callout-body">
+      <b>Ariel, the dutiful servant:</b> precise prompt, lots of context, contained answers. Use it for facts.<br>
+      <b>Puck, the gleeful servant:</b> loose prompt, room to roam, surprising answers. Use it for exploration, and check what comes back.
+    </div>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">Talk Revisions</div>
+    <ul class="nlist">
+      <li>Audience feedback: too optimistic; fear was the main reaction</li>
+      <li>Each positive slide now carries its counterbalance</li>
+      <li>Pygmalion effect: AI hands back what you want to hear</li>
+      <li>Frankenstein: creating something powerful and abandoning it</li>
+      <li>Ariel versus Puck frames careful versus exploratory prompting</li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <!-- TOPIC 4: TOKENS -->
+  <div class="topic-detail" id="detail-tokens">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-tokens">Member Presentation · How Text Really Becomes Numbers</div>
+  <div class="sec-head">In This Universe, There Are No Words</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day</span><span class="ex-time">35:00–35:43</span></div>
+    <div class="ex-body">
+      John's portal included a tokenizing visualization meant as a teaching aid. Dennis quickly determined it wasn't translating text into tokens correctly, and offered slides on how it actually works.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy</span><span class="ex-time">36:26–40:00</span></div>
+    <div class="ex-body">
+      These AIs have two phases. In training, the vendor (Anthropic, OpenAI) spends a great deal of time and money building the model. In inference, the public uses it through chat agents. Training produces, among other things, a vocabulary of tokens and a set of merge rules, which are handed off to the runtime. Everything training produces is read-only: whatever corrections you give a chatbot, it does not absorb them.
+      <br><br>
+      Using OpenAI's published tokenizer, Dennis showed a short phrase turning into four numbers. Those numbers are the input to the model's computation. It doesn't see words or letters, only numbers, which it crunches "like a gigantic spreadsheet."
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy</span><span class="ex-time">40:00–43:01</span></div>
+    <div class="ex-body">
+      Building the tokenizer: take the entire training corpus and reduce it to a sequence of characters, so the words are lost. Start with a vocabulary of 256 tokens, one per character or symbol, and rewrite the corpus as token IDs. Find the most frequent adjacent pair, say T followed by H, make a rule that merges them into a new TH token, and rewrite the whole corpus. Repeat, very fast, a few zillion times, until the vocabulary reaches about 100,000 tokens. Each merge shrinks the corpus.
+      <br><br>
+      Your prompt goes through the same steps: chopped into characters, then merged by the training rules until, say, 17 characters become 4 tokens. The neural network computes on those and returns a sequence of tokens, which the interface translates back into characters. The details aren't the important part. The important part is that there are no words and no semantics here, only numbers.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day &amp; Dennis McCarthy</span><span class="ex-time">48:27–49:10</span></div>
+    <div class="ex-body">
+      Dennis will send the link to OpenAI's tokenizer, which visibly marks token boundaries, for the portal. Tokens aren't universal: each vendor's token numbers differ, the character combinations are probably mostly the same, and algorithms vary. OpenAI uses byte-pair encoding; other vendors use other methods.
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-head">The Merge Loop</div>
+    <div class="callout-body">
+      Corpus → characters (256 starting tokens) → find the most common pair (T + H) → new token "TH" → rewrite corpus → repeat until ~100,000 tokens. At inference your prompt follows the same rules: characters → merged tokens → network → tokens → characters.
+    </div>
+  </div>
+
+  <div class="pullquote">
+    "There are no words. In this universe, there are no semantics. There's just numbers."
+    <cite>Dennis McCarthy</cite>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">Tokenization in Brief</div>
+    <ul class="nlist">
+      <li>Training builds a fixed token vocabulary and merge rules; the deployed model is read-only</li>
+      <li>Frequent character pairs are merged repeatedly until the vocabulary is about 100,000 tokens</li>
+      <li>Prompts are tokenized with the same rules; answers are de-tokenized for display</li>
+      <li>Each vendor's tokens differ; OpenAI uses byte-pair encoding</li>
+      <li>OpenAI's public tokenizer shows token boundaries; link coming to the portal</li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <!-- TOPIC 5: DUMB BUT BRILLIANT -->
+  <div class="topic-detail" id="detail-dumb">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-dumb">Discussion · Why Numbers Work, and Why It Matters to a Layperson</div>
+  <div class="sec-head">All Engineering and No Science?</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day</span><span class="ex-time">43:21–45:41</span></div>
+    <div class="ex-body">
+      What Dennis profiled is digital intelligence: numbers, multiplied and added. That's why NVIDIA is at the center of concern now. It began as a gaming company whose chips made screen images realistic, and that layout, many pixels computed in parallel, turned out to suit image recognition around 2010–2012 and then neural-network training. John calls it "dumb but brilliant": breaking words, music and pictures into zeros and ones looks stupid to a human, but at unimaginable speed, size and scale rescue it and produce the results we see.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">45:41–48:27</span></div>
+    <div class="ex-body">
+      Dennis: In the 1980s, doing AI meant symbolic programming in Lisp, trying to reason with words and semantics, and nobody could make it work. Today's approach is all engineering and no science. There's theory behind the computation, but none that says why chopping up humanity's written corpus and calculating on it should produce sensible words. It grew from experiments that showed promise. John added that even a giant of the field had bet on the symbolic approach and overlooked neural networks.
+      <br><br>
+      John called Dennis's walkthrough the format the SIG should evolve toward: members sharing screens and walking everyone through their work, giving different perspectives on AI and sharing their own domains.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Helaine Silverman, Dennis McCarthy &amp; John Day</span><span class="ex-time">49:11–50:11</span></div>
+    <div class="ex-body">
+      Helaine appreciated the explanation but asked about its practical value for a layperson who just wants to explore a topic. Dennis: "Pretty much zero." John: the appreciation is the value, an understanding of what's behind it all. His slide compares AI to a high-tech toaster: fluent, but with no idea what it's talking about.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">50:11–51:13</span></div>
+    <div class="ex-body">
+      Dennis thinks voice interfaces should sound like the computer on 1960s <i>Star Trek</i>, stilted and mechanical, so you know you're talking to a non-human. John finds Claude's voice mode valuable because speaking keeps your train of thought flowing instead of breaking it to type. Dennis's daughter talks to ChatGPT while driving to plan meals.
+    </div>
+  </div>
+
+  <div class="pullquote">
+    "There's no theory that says why chopping up all the words … should produce other combinations of words that make sense."
+    <cite>Dennis McCarthy</cite>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">Takeaways</div>
+    <ul class="nlist">
+      <li>GPUs built for gaming graphics happened to suit neural networks</li>
+      <li>"Dumb but brilliant": trivial operations made powerful by speed and scale</li>
+      <li>Symbolic, rule-based AI of the 1980s gave way to empirical neural networks</li>
+      <li>For laypeople the payoff is understanding, not technique</li>
+      <li>Voice input aids thinking, yet a human-sounding voice deepens anthropomorphism</li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <!-- TOPIC 6: HELAINE -->
+  <div class="topic-detail" id="detail-helaine">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-helaine">Member Contributions · Digital Fluency in Practice, and a Prompt on Human Origins</div>
+  <div class="sec-head">"You Are a Teacher of Anthropology"</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Helaine Silverman, Dennis McCarthy &amp; John Day</span><span class="ex-time">52:42–60:50</span></div>
+    <div class="ex-body">
+      Helaine gamely tried to share her screen from her Mac. The Zoom Share button hides in the toolbar at the bottom of the Zoom window, next to React; it appears when you hover there. Her clicks kept landing on other share dialogs: a document's "add people by email" box, then a Chrome request to record system audio. Dennis made screenshots to show the two-click path (Share, then the blue Share button in the dialog). Helaine asked to move on; John praised her for being a good sport and noted that meeting in person at Brandeis is an alternative, though hard for Dennis in Denver and for Hal.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Helaine Silverman</span><span class="ex-time">62:48–63:46</span></div>
+    <div class="ex-body">
+      Her opening prompt: <i>You are a teacher of anthropology, in particular prehistoric humans. I am not a scientist, but a curious adult wanting to understand development of life from the prehistoric era to humans as we know them today.</i> She went on to ask how many prehuman species there were, what the branches were, whether they interacted, what their offspring were like, when and why each died out, where they lived, and how tools, family structure and spoken language developed. "And then the AI just took off."
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day &amp; Dennis McCarthy</span><span class="ex-time">63:46–67:07</span></div>
+    <div class="ex-body">
+      John: this shows the importance of context, written in natural language, and the servant spirit at work. Dennis objected to the word "interprets." We interpret Helaine's words; the AI chops them into a salad of characters, computes, and out pops what comes next. John agreed he didn't mean understanding in the human sense, but it does produce an organized stream: nobody asked for a table, yet it made one, which Helaine had noticed too. Dennis suspects separate components gather information and then format it; John's probing keeps returning the answer that it's all pattern recognition.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Helaine Silverman &amp; John Day</span><span class="ex-time">67:07–68:27</span></div>
+    <div class="ex-body">
+      Helaine kept asking follow-ups when the answers didn't satisfy her: the name of our common ancestor with chimps, and whether Homo erectus is a subcategory of Homo sapiens. John: useful interaction with AI is a conversation; you say something, it responds, and you continue. Was the answer right? Helaine doesn't know, and suggested checking it against other AIs.
+    </div>
+  </div>
+
+  <div class="pullquote">
+    "When we read what Helaine wrote, we know what the words mean. When the AI hears it, it chops it up into a salad of individual characters."
+    <cite>Dennis McCarthy</cite>
+  </div>
+
+  <div class="callout">
+    <div class="callout-head">Where the Room Disagreed</div>
+    <div class="callout-body">
+      Does AI "interpret" a prompt? Dennis said no: it computes on tokens, with no meaning involved. John used the word loosely, for the fact that it reliably produces an organized, fitting response such as an unrequested table. Both agreed there's no human-style understanding; they differed on whether the word misleads.
+    </div>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">Lessons From Helaine's Exercise</div>
+    <ul class="nlist">
+      <li>Give the AI a role and describe yourself ("not a scientist, but a curious adult")</li>
+      <li>List your questions in plain language; the AI organizes the response</li>
+      <li>Keep the conversation going when the first answer falls short</li>
+      <li>Verify: cross-check answers against another AI or a source</li>
+      <li>Zoom sharing: Share button in the bottom toolbar, then the blue Share in the dialog</li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <!-- TOPIC 7: RAG -->
+  <div class="topic-detail" id="detail-rag">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-rag">Foundations · Hallucination, Retrieval and Telling the AI Where to Look</div>
+  <div class="sec-head">Lies, Damn Lies, and Large Language Models</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day</span><span class="ex-time">68:30–70:51</span></div>
+    <div class="ex-body">
+      There are two basic kinds of AI response. Purely generative: at each step the agent finds the most likely next tokens and picks one at random from near the top. The result is fluent and seems sensible, but it's plagued by hallucinations, a roll of the dice. Twain had lies, damn lies and statistics; you could add large language models. What saves us is RAG, retrieval-augmented generation, which brings actual, curated sources into the conversation. You can ask it to include its sources and then read them. As with the Rosetta Stone in the talk, you have to be the auditor who verifies the result.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">70:52–72:11</span></div>
+    <div class="ex-body">
+      How do you engage RAG? You don't; the agent decides. Prompts that read like current events send it to the New York Times, Wall Street Journal and others. Early versions had a "search the internet" button, now gone. Can you restrict it to listed sources? Yes: say "use these sources."
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Helaine Silverman &amp; John Day</span><span class="ex-time">72:11–73:31</span></div>
+    <div class="ex-body">
+      Preparing a d'var Torah on Vayishlach over Thanksgiving, Helaine's daughter warned that AI would pull sources from everywhere. So Helaine told it to use only Jewish sources, and the answers held to that and made sense. John: you are an integral part of the prompt, and naming particular authoritative sources would tighten it further.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day, Dennis McCarthy &amp; Helaine Silverman</span><span class="ex-time">73:33–75:29</span></div>
+    <div class="ex-body">
+      We usually don't know what models are trained on, and that's potentially a big problem. John would like specialized models for physics, biology or Jewish history with known, authoritative sources. Helaine asked whether that is RAG; John: RAG is bringing such sources into your response. Dennis doubts any model has ingested JSTOR or paywalled journals, which must be paid for. John added copyright, and that the big companies don't disclose their training data.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Hal Shear &amp; John Day</span><span class="ex-time">75:31–77:37</span></div>
+    <div class="ex-body">
+      Hal: why not use RAG always? John: you'll mostly default to it, and for fact-finding it's essential. But the open generative mode is good for spitballing, when you want a wide range of possibilities and ideas you hadn't considered. That's Ariel versus Puck again. Hal wished the two modes had clearer names, something like "an introductory look at all the possibilities" versus "the best one to use when you know what you're looking for." John: that judgment comes from experience; without humans, AI has no meaning.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dennis McCarthy &amp; John Day</span><span class="ex-time">77:37–80:11</span></div>
+    <div class="ex-body">
+      Dennis, who leads history and architecture tours in Denver, asked ChatGPT about an old building. It said the building began as a liquor warehouse, a story he'd heard but never confirmed in 1880s newspapers, city directories or maps. When he pushed back, it changed its story and separated what's documented from what isn't. A question asked in a university history class gets a different range of answers than one asked in a crowd; he doesn't know how to set that context so an AI favors credible sources over "what the internet says." John pointed to his writing coach, which tests a prompt for completeness, as a later topic.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Helaine Silverman, John Day &amp; Hal Shear</span><span class="ex-time">82:50–85:43</span></div>
+    <div class="ex-body">
+      Helaine asked how a chip relates to AI, and how a chip could train a military group to do harm. John: chips make the computation feasible. You could tokenize and compute by hand, but it would take the age of the universe. Misuse comes from people; AI doesn't decide to do it. Hal said Dennis's TH/SH example clicked for him, showing how the system exploits how often words begin with the same letters.
+    </div>
+  </div>
+
+  <div class="pullquote">
+    "In the end, you have to be the person who audits it, and verifies it, and says, yeah, this makes sense."
+    <cite>John Day</cite>
+  </div>
+
+  <div class="callout">
+    <div class="callout-head">Generation vs. Retrieval</div>
+    <div class="callout-body">
+      <b>Generative (Puck):</b> next-token sampling from the model alone. Fluent, imaginative, prone to hallucination. Good for brainstorming.<br>
+      <b>RAG (Ariel):</b> the agent fetches real documents and builds on them. Ask for sources, name the ones you trust, and check them. Essential for facts.
+    </div>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">Practical Habits</div>
+    <ul class="nlist">
+      <li>Ask the AI to list the sources it used, then read them</li>
+      <li>Restrict sources by name ("use only Jewish sources," "use the New York Times")</li>
+      <li>Push back when a claim seems shaky; the AI may revise and separate fact from lore</li>
+      <li>Training data is undisclosed; paywalled scholarship is likely missing</li>
+      <li>Use loose prompts to explore, retrieval to confirm</li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <!-- TOPIC 8: PROJECTS -->
+  <div class="topic-detail" id="detail-projects">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-projects">Member Contributions · A Three-Model Comparison and a Family History</div>
+  <div class="sec-head">Comparing Answers, Correcting the Record</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day</span><span class="ex-time">80:12–82:49</span></div>
+    <div class="ex-body">
+      John fed Helaine's conversation to Claude and got a visualization with sections you can jump between. He puts most responses into this format because people take in images and layouts more readily than walls of words, and much popular writing has a poor ratio of point to word count. Claude was trained on the web pages written since the 1990s, so it matches the tokens of a response to patterns of page design and reconstitutes them as a readable page.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Hal Shear</span><span class="ex-time">85:44–87:14</span></div>
+    <div class="ex-body">
+      Hal has loved politics since college. He began writing up a question for himself (could a Jewish candidate be elected president?) but felt it sounded like BS. He asked Claude, his main AI, then realized he should ask the other two and compare. He combined all three answers into one document, which John turned into a visualization.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day &amp; Hal Shear</span><span class="ex-time">87:16–90:49</span></div>
+    <div class="ex-body">
+      Claude organized the long text, without being told how, into an overview, the question, three answers and a bottom line. John first credited the cited sources to RAG, but Hal had supplied them himself, and had added follow-ups such as the "dinner test" (would you want to have dinner with this person?), which came back "we don't know yet." Hal deliberately avoided prediction, and liked that the result organized his own material into a "what to watch" view. John plans to use it in the current events group. He noted the common reaction that it can't happen, and countered that people once said the same about other firsts; he praised Shapiro in Pennsylvania and Ossoff as strong candidates.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Klavdia &amp; John Day</span><span class="ex-time">93:04–97:21</span></div>
+    <div class="ex-body">
+      Klavdia is researching the Recanati family, a prominent Jewish family she knew through her former boss, one of its members. The family moved from Spain to Italy, took its name from the Italian town of Recanati, and settled in Salonica. In 1935 the patriarch moved the family to Palestine and founded a bank that later became Israel Discount Bank. One son stayed in Salonica and perished, but his wife and children escaped; one of those children was her boss.
+      <br><br>
+      She used Perplexity. The bot made several mistakes and omissions, which she has been correcting; she judged the result reasonable once corrected. She has sent more questions and now wants to explore the family's financial history. John asked her to keep the group posted and will post members' work on the portal.
+    </div>
+  </div>
+
+  <div class="pullquote">
+    "Yes, but with some corrections, and the omissions."
+    <cite>Klavdia, on whether the AI's account was reasonable</cite>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">What the Projects Show</div>
+    <ul class="nlist">
+      <li>Asking three different AIs the same question exposes differences worth comparing</li>
+      <li>Visualization organizes long text into overview, answers and bottom line</li>
+      <li>Don't assume an AI found the sources; check who supplied them</li>
+      <li>Family and local history need human correction; AI mixes in errors and gaps</li>
+      <li>Member work will be posted on the portal for reading at leisure</li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <!-- TOPIC 9: NVIDIA -->
+  <div class="topic-detail" id="detail-nvidia">
+  <div class="drilldown-hint">Click to close · Scroll to return to topics</div>
+
+  <div class="sec-tag" id="topic-nvidia">Current Events Preview · Chips, Security and Leadership</div>
+  <div class="sec-head">Should Jensen Huang Survive This?</div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">John Day</span><span class="ex-time">98:08–101:16</span></div>
+    <div class="ex-body">
+      For next week's current events session, John built a tiered overview from New York Times articles on Jensen Huang's denials in the NVIDIA investigation: an "at a glance" view with sections such as "lawmakers aren't buying it," his defense, and the chips at the center, plus an "in depth" view where clicking an area pops up the related text. Tiering lets readers get the main idea fast and drill down when they want. It's heavily RAG: drawn from curated articles, not generated. John called it potentially the biggest security scandal in U.S. history.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Hal Shear &amp; John Day</span><span class="ex-time">101:18–103:09</span></div>
+    <div class="ex-body">
+      Hal asked why the coverage skipped NVIDIA lending money to customers who buy its chips, and deals done on a handshake. John: fair questions the reporting hasn't addressed. He described the day's Senate questioning as brutal across the spectrum, with Elizabeth Warren and several Republicans saying they didn't find Huang credible.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Hal Shear &amp; John Day</span><span class="ex-time">103:13–108:14</span></div>
+    <div class="ex-body">
+      Hal: if NVIDIA matters to national security and Huang has no trained successor (some 60 people report directly to him), who replaces him? John: others are bright too, and AI could afford a pause; today's capability is enough to push many good things forward. NVIDIA makes about 90% of training chips and needs competition. Market disruption would sort itself out; opening classified information to the CCP would not. Hal asked whether the key is an agreement among major players to pause. John sees an AI bubble driven by over-promising and a push for ever more chips and money, and said Huang's business skill doesn't make him a national-security expert.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Klavdia</span><span class="ex-time">105:09–105:40</span></div>
+    <div class="ex-body">
+      Having watched part of the hearings, Klavdia felt Huang said more than he meant to, at one point suggesting U.S. restrictions are a mistake that costs market share. John heard that as defensive and self-serving.
+    </div>
+  </div>
+
+  <div class="exchange">
+    <div class="ex-header"><span class="ex-speaker">Dave Chosiad &amp; John Day</span><span class="ex-time">108:15–110:39</span></div>
+    <div class="ex-body">
+      Dave couldn't believe Huang was reinstated, or that he's so much better than his leadership team; the company might be a bit slower without him, but people worried when Tim Cook replaced Steve Jobs, and Cook did well. He cautioned against conflating NVIDIA with AI's growth: Anthropic, OpenAI, Perplexity and others will improve markedly even on the current generation of chips. John agreed that the link is overstated.
+    </div>
+  </div>
+
+  <div class="pullquote">
+    "I find it odd that people are conflating NVIDIA and the growth of AI as much as they do."
+    <cite>Dave Chosiad</cite>
+  </div>
+
+  <div class="callout">
+    <div class="callout-head">Editor's Note</div>
+    <div class="callout-body">
+      The views on NVIDIA, its CEO and the hearings were offered as participants' personal opinions during a preview of next week's current events session. They are summarized here as stated and have not been independently verified.
+    </div>
+  </div>
+
+  <div class="notes-box">
+    <div class="notes-head">Positions on the Table</div>
+    <ul class="nlist">
+      <li>John: new leadership and a slower pace would do no lasting harm</li>
+      <li>Hal: national-security stakes and no successor complicate removal; consider an industry pause</li>
+      <li>Dave: the leadership team can carry on; AI progress doesn't hinge on NVIDIA</li>
+      <li>Open questions: customer financing and handshake deals</li>
+      <li>Tiered "at a glance / in depth" pages make dense reporting easier to follow</li>
+    </ul>
+  </div>
+
+  <div class="return-row"><button type="button" class="return-btn" onclick="closeTopics()">Back to Topics</button></div>
+  </div>
+
+  <hr class="double">
+
+  <div class="sig">Prepared from Zoom transcript · Condensed and lightly edited, with transcription errors corrected · Session ran about 1 hour 50 minutes</div>
+
+  <div class="footer">
+    <span>BOLLI AI Literacy SIG · December 4, 2026</span>
+    <span>Fall 2026</span>
+    <span>jhnday.github.io</span>
+  </div>
+
+</div>
+
+
+
+
+<script>
+  function showTopic(id, btn) {
+    var detail = document.getElementById('detail-' + id);
+    var wasOpen = detail.classList.contains('is-open');
+
+    document.querySelectorAll('.topic-detail').forEach(function (d) { d.classList.remove('is-open'); });
+    document.querySelectorAll('.topic').forEach(function (t) { t.classList.remove('is-open'); });
+
+    if (!wasOpen) {
+      detail.classList.add('is-open');
+      btn.classList.add('is-open');
+      setTimeout(function () {
+        detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    }
+  }
+
+  function closeTopics() {
+    document.querySelectorAll('.topic-detail').forEach(function (d) { d.classList.remove('is-open'); });
+    document.querySelectorAll('.topic').forEach(function (t) { t.classList.remove('is-open'); });
+    document.querySelector('.topics').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+
+</body>
+</html>
