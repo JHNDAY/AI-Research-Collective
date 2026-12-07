@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AILit SIG · Member Contributions Compared</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Oswald:wght@400;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF8F2; --paper:#FFFFFF; --ink:#18160F; --navy:#1B3557; --navy-dk:#112240;
+    --gold:#9A7C2F; --gold-lt:#F5EDD6; --gold-bright:#F6C945; --rule:#D6CFC0; --muted:#6B6456;
+    --grid:#ECE7DC;
+    /* member identity colors — validated: lightness, chroma, CVD, contrast all pass */
+    --c-sec:#2F6DB5; --c-evo:#B8861E; --c-psy:#00949A; --c-pol:#B8505B; --c-rec:#6E5BA8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Lora',Georgia,serif;font-size:17px;line-height:1.6}
+  a{color:var(--navy)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 60px}
+
+  /* masthead */
+  .mast{background:var(--navy-dk);color:#fff;padding:34px 22px 26px;text-align:center;border-bottom:4px solid var(--gold)}
+  .mast .kicker{font-family:'Oswald',sans-serif;letter-spacing:.22em;text-transform:uppercase;font-size:.8rem;color:var(--gold-bright)}
+  .mast h1{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2rem,4.6vw,3.1rem);margin:8px 0 6px;line-height:1.1}
+  .mast .dek{font-style:italic;opacity:.85;max-width:720px;margin:0 auto}
+  .dateline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-family:'Oswald',sans-serif;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--ink);border-top:3px double var(--ink);padding:7px 0;margin:18px 0 26px}
+
+  h2{font-family:'Playfair Display',serif;font-size:1.65rem;margin:44px 0 4px;color:var(--navy-dk)}
+  .sec-label{font-family:'Oswald',sans-serif;letter-spacing:.18em;text-transform:uppercase;font-size:.74rem;color:var(--gold)}
+  .lede{color:var(--muted);margin:2px 0 16px;max-width:780px}
+  .panel{background:var(--paper);border:1px solid var(--rule);border-top:3px solid var(--gold);border-radius:6px;padding:20px 22px;box-shadow:0 2px 16px rgba(24,22,15,.06)}
+
+  /* member cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+  .card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:14px 15px 12px;border-top:5px solid var(--c);display:flex;flex-direction:column}
+  .card .who{font-family:'Oswald',sans-serif;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .card h3{font-family:'Playfair Display',serif;font-size:1.15rem;margin:3px 0 6px;line-height:1.25}
+  .card p{font-size:.9rem;margin:0 0 10px;color:#3a372f}
+  .card .links{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+  .card .links a{font-size:.82rem;text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:3px 8px;background:var(--cream)}
+  .card .links a:hover{border-color:var(--navy)}
+  .tag{font-family:'Oswald',sans-serif;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;margin:0 0 12px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+  /* charts */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:820px){.grid2{grid-template-columns:1fr}}
+  .chart-title{font-family:'Playfair Display',serif;font-size:1.1rem;margin:0 0 2px}
+  .chart-sub{font-size:.82rem;color:var(--muted);margin:0 0 10px}
+  svg text{font-family:'Lora',serif;fill:var(--ink)}
+  svg .ax{font-size:11px;fill:var(--muted)}
+  svg .lbl{font-size:12px}
+  svg .val{font-size:12px;font-weight:600}
+  .hit{cursor:pointer}
+  .hit:hover .mark{opacity:.82}
+  #tip{position:fixed;pointer-events:none;background:var(--navy-dk);color:#fff;font-size:.82rem;line-height:1.45;padding:8px 11px;border-radius:5px;max-width:280px;opacity:0;transition:opacity .12s;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  #tip b{color:var(--gold-bright)}
+
+  .voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+  .vc{border-top:4px solid var(--c);background:var(--cream);border-radius:4px;padding:10px 12px;font-size:.84rem}
+  .vc .d{font-family:'Oswald',sans-serif;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .vc .n{font-weight:600;margin:2px 0}
+  .vc .v{font-style:italic;color:var(--navy);margin-bottom:4px}
+  /* matrix */
+  .matrix{width:100%;border-collapse:collapse;font-size:.9rem}
+  .matrix th,.matrix td{padding:8px 6px;border-bottom:1px solid var(--grid);text-align:center}
+  .matrix th:first-child,.matrix td:first-child{text-align:left}
+  .matrix thead th{font-family:'Oswald',sans-serif;font-weight:400;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--ink)}
+  .matrix thead th i{display:block;width:100%;height:4px;border-radius:2px;margin-top:5px}
+  .dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;cursor:default}
+  .dot.yes{background:var(--c)}
+  .dot.part{background:linear-gradient(90deg,var(--c) 50%,transparent 50%);border:2px solid var(--c)}
+  .dot.no{border:2px solid var(--rule)}
+  .key{font-size:.82rem;color:var(--muted);margin-top:10px;display:flex;gap:16px;flex-wrap:wrap}
+  .key .dot{--c:var(--navy)}
+
+  /* process */
+  .flow{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--grid)}
+  .flow:last-child{border-bottom:none}
+  .flow .nm{font-family:'Oswald',sans-serif;font-size:.85rem;letter-spacing:.05em;text-transform:uppercase;border-left:5px solid var(--c);padding-left:8px;line-height:1.25}
+  .steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .step{font-size:.84rem;background:var(--cream);border:1px solid var(--rule);border-radius:16px;padding:4px 11px}
+  .step.out{background:var(--c);border-color:var(--c);color:#fff}
+  .step.ai{border:2px dashed var(--c)}
+  .arr{color:var(--muted);font-size:.9rem}
+  @media (max-width:640px){.flow{grid-template-columns:1fr}}
+
+  /* table */
+  .tbl-wrap{overflow-x:auto}
+  table.data{border-collapse:collapse;width:100%;font-size:.86rem;min-width:760px}
+  table.data th,table.data td{border:1px solid var(--rule);padding:7px 9px;vertical-align:top;text-align:left}
+  table.data thead th{background:var(--navy);color:#fff;font-family:'Oswald',sans-serif;font-weight:400;letter-spacing:.05em}
+  table.data tbody th{background:var(--gold-lt);font-weight:600;white-space:nowrap}
+
+  /* takeaways */
+  .takes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .take{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--gold);border-radius:4px;padding:13px 16px}
+  .take h4{font-family:'Playfair Display',serif;margin:0 0 4px;font-size:1.05rem}
+  .take p{margin:0;font-size:.92rem}
+  .q{background:var(--navy);color:#fff;border-radius:6px;padding:18px 22px;margin-top:18px}
+  .q h4{font-family:'Playfair Display',serif;margin:0 0 8px;color:var(--gold-bright)}
+  .q ol{margin:0;padding-left:20px}
+  .q li{margin:4px 0}
+
+  .notes{font-size:.82rem;color:var(--muted);border-top:1px solid var(--rule);margin-top:40px;padding-top:12px}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="kicker">AI Literacy SIG · BOLLI</div>
+  <h1>Five Members, Five Projects</h1>
+  <div class="dek">A side-by-side look at the Member Contributions on the AILit portal: what each project covers, how it was made, and how much it shows its work.</div>
+</header>
+
+<div class="wrap">
+  <div class="dateline"><span>Compiled December 6, 2026</span><span>5 contributors · 9 linked items</span><span>Source: AILit portal, Member Contributions</span></div>
+
+  <!-- ===== CARDS ===== -->
+  <div class="sec-label">The Contributors</div>
+  <h2 style="margin-top:4px">The five projects at a glance</h2>
+  <p class="lede">Each card links to the member's original items. The color on each card stays with that member in every chart below.</p>
+  <div class="cards">
+    <div class="card" style="--c:var(--c-sec)">
+      <div class="who">Jenny Fariborz</div>
+      <h3>Security Panel Setup</h3>
+      <p>A practical walk-through of the privacy, security and cost settings a new Claude user should set before relying on it daily.</p>
+      <div class="links">
+        <a href="https://jhnday.github.io/AILit/claude_setup_panel.html" target="_blank" rel="noopener"><span class="tag">HTML</span>Security Panel Setup</a>
+      </div>
+    </div>
+    <div class="card" style="--c:var(--c-evo)">
+      <div class="who">Helaine Silverman</div>
+      <h3>Human Evolution, Organized</h3>
+      <p>A conversation about the human family tree, reshaped by topic, with a companion guide on how the Homo species are named.</p>
+      <div class="links">
+        <a href="https://jhnday.github.io/AILit/HumanEvolution.html" target="_blank" rel="noopener"><span class="tag">HTML</span>Evolution Organized</a>
+        <a href="https://drive.google.com/file/d/1_Gkeo7f3lnY9ioBaWFsIbwzpuxTW6Drc/view" target="_blank" rel="noopener"><span class="tag">PDF</span>Homo Erectus Defined</a>
+        <a href="https://jhnday.github.io/AILit/HumanEvolConverse.html" target="_blank" rel="noopener"><span class="tag">Chat</span>Claude Conversation</a>
+      </div>
+    </div>
+    <div class="card" style="--c:var(--c-psy)">
+      <div class="who">John Cowl</div>
+      <h3>AI in Psychiatry</h3>
+      <p>A clinician questions whether AI can be trusted in psychiatry, drawing on a referral case and the economics of care.</p>
+      <div class="links">
+        <a href="https://drive.google.com/file/d/1aU0ShzoOi-0q68w7UP2C_zU_I4Ek7vsW/view?usp=drivesdk" target="_blank" rel="noopener"><span class="tag">PDF</span>Initial Response</a>
+        <a href="https://jhnday.github.io/AILit/AIInPsychiatry.html" target="_blank" rel="noopener"><span class="tag">HTML</span>Response Visualized</a>
+      </div>
+    </div>
+    <div class="card" style="--c:var(--c-pol)">
+      <div class="who">Hal Shear</div>
+      <h3>A Jewish President in 2028?</h3>
+      <p>One question put to Gemini, ChatGPT and Claude, then compared and combined into an assessment of contenders, barriers and odds.</p>
+      <div class="links">
+        <a href="https://jhnday.github.io/AILit/A%20Jewish%20President%20in%202028.html" target="_blank" rel="noopener"><span class="tag">HTML</span>A Jewish President in 2028</a>
+      </div>
+    </div>
+    <div class="card" style="--c:var(--c-rec)">
+      <div class="who">Klavdia</div>
+      <h3>The Recanati Family: Seven Centuries</h3>
+      <p>A genealogical study from a 13th-century kabbalist to the founders of Israel Discount Bank, flagging where descent is traditional, not documented.</p>
+      <div class="links">
+        <a href="https://drive.google.com/file/d/19DFHu3HVtKe3-E2neTgd_HpCG39QhwKS/view" target="_blank" rel="noopener"><span class="tag">PDF</span>Recanati Family</a>
+        <a href="https://jhnday.github.io/AILit/Recanati_Family_Viz.html" target="_blank" rel="noopener"><span class="tag">HTML</span>Seven Centuries</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHARTS ===== -->
+  <div class="sec-label" style="margin-top:44px">By the Numbers</div>
+  <h2 style="margin-top:4px">Scale and sourcing</h2>
+  <p class="lede">How big is each main page, and how many sources does it point readers to? Word counts are estimates from reading each page. Hover over any bar or dot for details.</p>
+  <div class="legend" id="legend"></div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="chart-title">Length of the main HTML page</div>
+      <div class="chart-sub">Approximate words</div>
+      <svg id="lenChart" viewBox="0 0 470 250" width="100%" role="img" aria-label="Bar chart of approximate word counts per project"></svg>
+    </div>
+    <div class="panel">
+      <div class="chart-title">Sources cited on the page</div>
+      <div class="chart-sub">Numbered references or linked outside sources</div>
+      <svg id="srcChart" viewBox="0 0 470 250" width="100%" role="img" aria-label="Bar chart of sources cited per project"></svg>
+    </div>
+  </div>
+
+  <!-- ===== DOMAIN & VOICE ===== -->
+  <div class="sec-label" style="margin-top:44px">Domain &amp; Voice</div>
+  <h2 style="margin-top:4px">What each project is about, and whose voice leads</h2>
+  <p class="lede">Each project sits in a different field of knowledge. The height of each marker shows how much the member's own voice shapes the result, from a page the AI wrote from one request up to a member arguing from their own expertise. Hover over a marker to see why it sits there.</p>
+  <div class="panel">
+    <svg id="voiceChart" viewBox="0 0 960 360" width="100%" role="img" aria-label="Chart placing each project by knowledge domain and the strength of the creator's voice"></svg>
+    <div class="voice-grid" id="voiceCards"></div>
+    <p class="chart-sub" style="margin:12px 0 0">Voice levels are the compiler's judgment from what each linked item shows. A member's voice may be stronger than it appears where the prompts behind a page were not shared.</p>
+  </div>
+
+  <!-- ===== MATRIX ===== -->
+  <div class="sec-label" style="margin-top:44px">Features</div>
+  <h2 style="margin-top:4px">What each project does</h2>
+  <p class="lede">Which presentation and transparency features appear in each project. Hover over a dot to see what was found.</p>
+  <div class="panel">
+    <table class="matrix" id="matrix"></table>
+    <div class="key"><span><i class="dot yes"></i> Present</span><span><i class="dot part"></i> Partly</span><span><i class="dot no"></i> Not found</span></div>
+  </div>
+
+  <!-- ===== PROCESS ===== -->
+  <div class="sec-label" style="margin-top:44px">Method</div>
+  <h2 style="margin-top:4px">How each project was made</h2>
+  <p class="lede">The path from the member's first question to the finished page. Dashed steps are AI tools; filled steps are the outputs on the portal.</p>
+  <div class="panel" id="flows"></div>
+
+  <!-- ===== TABLE ===== -->
+  <div class="sec-label" style="margin-top:44px">Full Comparison</div>
+  <h2 style="margin-top:4px">Side by side</h2>
+  <div class="panel tbl-wrap">
+    <table class="data">
+      <thead><tr><th></th><th>Jenny Fariborz</th><th>Helaine Silverman</th><th>John Cowl</th><th>Hal Shear</th><th>Klavdia</th></tr></thead>
+      <tbody>
+        <tr><th>Topic</th><td>Claude account settings</td><td>Human evolution</td><td>AI in psychiatric care</td><td>U.S. politics, 2028</td><td>Family history &amp; genealogy</td></tr>
+        <tr><th>Kind of project</th><td>How-to guide</td><td>Learning a subject</td><td>Expert dialogue</td><td>Comparative analysis</td><td>Historical research</td></tr>
+        <tr><th>AI used</th><td>Not named (setup prompt embedded)</td><td>Claude</td><td>Claude</td><td>Gemini, ChatGPT, Claude</td><td>Perplexity for research; viz tool not named</td></tr>
+        <tr><th>Sources</th><td>2 official help pages</td><td>None formal</td><td>None formal</td><td>14 linked news articles, 5 polls named</td><td>25 numbered references</td></tr>
+        <tr><th>Visual devices</th><td>Toggle switches, stat row, checklist</td><td>Bar timeline, sticky menu</td><td>Flow diagram, two-bar comparison, "fork in the road"</td><td>Clickable 3-stage bar, tables, Gallup graphic</td><td>Journey timeline, 4 family charts, tappable cards</td></tr>
+        <tr><th>Scope</th><td>11 settings in 3 areas</td><td>~10 hominin groups; 12–15 Homo species</td><td>4 exchanges between clinician and Claude</td><td>14 public figures discussed</td><td>c. 1250–2011; 5 branches; ~35 dated milestones</td></tr>
+        <tr><th>Honesty about limits</th><td>Notes flagged chats may still be reviewed</td><td>Dates called estimates; debates noted</td><td>"Caveat" and "Candid note" boxes</td><td>Says likability and hidden bias are hard to measure</td><td>Chapter on sources and uncertainty</td></tr>
+        <tr><th>Audience</th><td>New Claude users</td><td>General readers</td><td>Clinicians, policy readers</td><td>Politically engaged readers</td><td>General &amp; genealogy readers</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== TAKEAWAYS ===== -->
+  <div class="sec-label" style="margin-top:44px">For Discussion</div>
+  <h2 style="margin-top:4px">What the comparison shows</h2>
+  <div class="takes">
+    <div class="take"><h4>Five ways to use AI</h4><p>The projects cover the range: a practical setup guide, learning a new subject, testing an expert's own views, checking one AI against others, and deep historical research.</p></div>
+    <div class="take"><h4>Sources track size, mostly</h4><p>The two longest pages (Recanati, 2028) carry nearly all the citations. The two Claude dialogues (Evolution, Psychiatry) cite no formal sources, though both flag where facts are uncertain.</p></div>
+    <div class="take"><h4>Follow-up questions shape the result</h4><p>Helaine's narrower follow-ups produced the PDF guide. John Cowl's pushback from clinical experience moved Claude from general caution to a sharper argument about time and money in care.</p></div>
+    <div class="take"><h4>Cross-checking is its own method</h4><p>Hal's project is the only one that put the same prompt to three AIs and compared them, which makes disagreements between tools visible rather than hidden.</p></div>
+    <div class="take"><h4>Showing the work</h4><p>Four of five projects let readers see the prompt or conversation behind the page. Recanati shows its sources instead, with a whole chapter on what is documented and what is tradition.</p></div>
+    <div class="take"><h4>Two-step publishing is common</h4><p>Three members paired a plain document (PDF) with an interactive page, so readers can choose the quick visual view or the full text.</p></div>
+  </div>
+
+  <div class="notes">
+    <strong>About this comparison.</strong> Built from the nine links in the Member Contributions section of the AILit portal. The HTML pages were read on the web; the two PDFs were read from Google Drive. The Recanati link opens the Recanati Family PDF (December 2026) from the shared Members folder. Word counts are estimates, and feature ratings reflect what could be found in each page's text, so a feature shown only visually may be missed. The feature matrix and project-type labels are the compiler's judgments, offered as a starting point for discussion.
+  </div>
+</div>
+
+<div id="tip"></div>
+
+<script>
+const M = [
+  {k:'sec', name:'Jenny Fariborz', short:'Security', c:'#2F6DB5', words:1050, src:2,  srcNote:'support.claude.com and privacy.claude.com',
+    items:{html:1,pdf:0,chat:0,folder:0}},
+  {k:'evo', name:'Helaine Silverman', short:'Evolution', c:'#B8861E', words:1450, src:0, srcNote:'No formal citations; refers to ancient-DNA research and named sites',
+    items:{html:1,pdf:1,chat:1,folder:0}},
+  {k:'psy', name:'John Cowl', short:'Psychiatry', c:'#00949A', words:1200, src:0, srcNote:'No formal citations; refers to FDA regulation and research in general',
+    items:{html:1,pdf:1,chat:0,folder:0}},
+  {k:'pol', name:'Hal Shear', short:'2028 Politics', c:'#B8505B', words:3000, src:14, srcNote:'14 linked articles (Tablet, Jewish Insider, Philadelphia Inquirer, Fox News, Newsweek and others) plus 5 polls named',
+    items:{html:1,pdf:0,chat:0,folder:0}},
+  {k:'rec', name:'Klavdia', short:'Recanati', c:'#6E5BA8', words:6000, src:25, srcNote:'25 numbered references incl. Jewish Encyclopedia, Encyclopaedia Judaica, Brill, Financial Times',
+    items:{html:1,pdf:1,chat:0,folder:0}},
+];
+const NS='http://www.w3.org/2000/svg';
+const tip=document.getElementById('tip');
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function showTip(ev,html){tip.innerHTML=html;tip.style.opacity=1;moveTip(ev);}
+function moveTip(ev){const x=Math.min(ev.clientX+14,window.innerWidth-300);tip.style.left=x+'px';tip.style.top=(ev.clientY+14)+'px';}
+function hideTip(){tip.style.opacity=0;}
+
+// legend
+const lg=document.getElementById('legend');
+M.forEach(m=>{lg.insertAdjacentHTML('beforeend',`<span><i class="sw" style="background:${m.c}"></i>${m.name}</span>`)});
+
+// horizontal bar chart
+function hbar(id,key,max,ticks,fmt,tipFn){
+  const svg=document.getElementById(id), L=120,R=440,T=10,rowH=44,bh=22;
+  const x=v=>L+(R-L)*v/max;
+  ticks.forEach(t=>{el('line',{x1:x(t),x2:x(t),y1:T,y2:T+rowH*M.length,stroke:'#ECE7DC'},svg);el('text',{x:x(t),y:T+rowH*M.length+16,'text-anchor':'middle',class:'ax'},svg,fmt(t));});
+  M.forEach((m,i)=>{
+    const y=T+i*rowH+(rowH-bh)/2, v=m[key];
+    const g=el('g',{class:'hit'},svg);
+    el('rect',{x:0,y:T+i*rowH,width:470,height:rowH,fill:'transparent'},g);
+    el('text',{x:L-8,y:y+bh/2+4,'text-anchor':'end',class:'lbl'},g,m.short);
+    const w=Math.max(x(v)-L,0);
+    if(w>0){
+      // flat at baseline, rounded at data end
+      const r=4, x0=L, x1=L+w;
+      const d=w>r?`M${x0},${y} H${x1-r} Q${x1},${y} ${x1},${y+r} V${y+bh-r} Q${x1},${y+bh} ${x1-r},${y+bh} H${x0} Z`:`M${x0},${y} H${x1} V${y+bh} H${x0} Z`;
+      el('path',{d,fill:m.c,class:'mark'},g);
+    } else {
+      el('line',{x1:L,x2:L,y1:y,y2:y+bh,stroke:m.c,'stroke-width':3},g);
+    }
+    el('text',{x:L+w+6,y:y+bh/2+4,class:'val'},g,key==='words'?'~'+v.toLocaleString()+(m.k==='pol'?'+':''):(v===0?'none':v));
+    g.addEventListener('mouseenter',e=>showTip(e,tipFn(m)));g.addEventListener('mousemove',moveTip);g.addEventListener('mouseleave',hideTip);
+  });
+  el('line',{x1:L,x2:L,y1:T,y2:T+rowH*M.length,stroke:'#6B6456'},svg);
+}
+hbar('lenChart','words',6500,[0,2000,4000,6000],t=>t.toLocaleString(),m=>`<b>${m.name}</b><br>About ${m.words.toLocaleString()}${m.k==='pol'?'+':''} words on the main page${m.k==='pol'?'<br>(content appears twice: interactive and original text)':''}`);
+hbar('srcChart','src',28,[0,5,10,15,20,25],t=>t,m=>`<b>${m.name}</b><br>${m.srcNote}`);
+
+
+// domain & voice
+(function(){
+  const LV=['The AI writes from a request','Member asks and follows up','Member frames, compares and judges','Member\'s own expertise leads'];
+  const V={
+    sec:{dom:'Technology in practice',lvl:1,role:'Requester',ev:'The page was generated from one embedded request for a setup tutorial. The settings and advice are in the AI\'s words.'},
+    rec:{dom:'History &amp; genealogy',lvl:1,role:'Topic chooser',ev:'Perplexity researched and wrote the study. The member chose the subject, but no prompts or follow-ups are shown.'},
+    evo:{dom:'Natural science',lvl:2,role:'Curious learner',ev:'Helaine set a role for the AI, asked a broad question, then narrowed it with two follow-ups that produced the PDF guide.'},
+    pol:{dom:'Politics &amp; society',lvl:3,role:'Curator and judge',ev:'Hal put one question to three AIs, compared their answers and combined them, deciding which answer to trust most.'},
+    psy:{dom:'Medicine &amp; mental health',lvl:4,role:'Expert in dialogue',ev:'John Cowl brought his own clinical case and pushed back three times from experience. The argument follows his lead.'},
+  };
+  const order=['sec','evo','psy','pol','rec'];
+  const svg=document.getElementById('voiceChart');
+  const L=250,R=940,T=20,B=290,colW=(R-L)/order.length;
+  const y=l=>B-(B-T)*(l-0.5)/4;
+  LV.forEach((t,i)=>{const yy=y(i+1);el('line',{x1:L,x2:R,y1:yy,y2:yy,stroke:'#ECE7DC'},svg);el('text',{x:L-10,y:yy+4,'text-anchor':'end',class:'ax'},svg,t);});
+  el('line',{x1:L,x2:R,y1:B,y2:B,stroke:'#6B6456'},svg);
+  el('text',{x:L-10,y:T-6,'text-anchor':'end',class:'ax','font-weight':'600'},svg,'Creator\'s voice ↑');
+  order.forEach((k,i)=>{
+    const m=M.find(x=>x.k===k), v=V[k], cx=L+colW*(i+.5), cy=y(v.lvl);
+    const g=el('g',{class:'hit'},svg);
+    el('rect',{x:cx-colW/2,y:T-10,width:colW,height:B-T+10,fill:'transparent'},g);
+    el('line',{x1:cx,x2:cx,y1:B,y2:cy,stroke:m.c,'stroke-width':2},g);
+    el('circle',{cx,cy,r:11,fill:m.c,stroke:'#fff','stroke-width':2,class:'mark'},g);
+    el('text',{x:cx,y:cy-18,'text-anchor':'middle',class:'val'},g,v.role);
+    const lab=v.dom.replace('&amp;','&');
+    el('text',{x:cx,y:B+20,'text-anchor':'middle',class:'lbl','font-weight':'600'},g,lab);
+    el('text',{x:cx,y:B+38,'text-anchor':'middle',class:'ax'},g,m.name);
+    g.addEventListener('mouseenter',e=>showTip(e,`<b>${m.name}</b> · ${v.dom}<br><i>${LV[v.lvl-1]}</i><br>${v.ev}`));g.addEventListener('mousemove',moveTip);g.addEventListener('mouseleave',hideTip);
+  });
+  el('text',{x:(L+R)/2,y:B+62,'text-anchor':'middle',class:'ax','font-weight':'600'},svg,'Knowledge domain →');
+  const vc=document.getElementById('voiceCards');
+  order.forEach(k=>{const m=M.find(x=>x.k===k),v=V[k];vc.insertAdjacentHTML('beforeend',`<div class="vc" style="--c:${m.c}"><div class="d">${v.dom}</div><div class="n">${m.name}</div><div class="v">${v.role}</div>${v.ev}</div>`);});
+})();
+
+// feature matrix
+const F=[
+  ['Interactive controls (toggles, clickable graphics, tappable cards)', {sec:['yes','Toggle switches that mirror settings'],evo:['no','Anchor links only'],psy:['part','Clickable section menu; no controls beyond navigation'],pol:['yes','Clickable 3-stage bar and section chooser'],rec:['yes','Tappable cards and places, in-depth toggle']}],
+  ['Charts, diagrams or timelines', {sec:['no','Stat counters, no chart'],evo:['yes','Bar timeline of hominin groups'],psy:['yes','Flow diagram, two-bar comparison, branching diagram'],pol:['yes','Gallup willingness-to-vote graphic'],rec:['yes','Journey timeline and 4 family charts']}],
+  ['Tables', {sec:['no','None found'],evo:['no','Table appeared in the chat, not the page'],psy:['no','None found'],pol:['yes','Comparison and candidate tables'],rec:['yes','Tables in family charts']}],
+  ['Page-by-page navigation (previous / next)', {sec:['no','Single scrolling page'],evo:['no','Sticky menu, no paging'],psy:['part','"Back to overview" links'],pol:['yes','Previous / Next buttons'],rec:['yes','Previous / Next buttons']}],
+  ['Formal sources cited', {sec:['part','2 official help pages'],evo:['no','None formal'],psy:['no','None formal'],pol:['yes','14 linked articles'],rec:['yes','25 numbered references']}],
+  ['Flags uncertainty or limits', {sec:['yes','Warns that flagged chats can still be reviewed'],evo:['yes','Dates called estimates; debates noted'],psy:['yes','"Caveat" and "Candid note" boxes'],pol:['part','Notes likability and hidden bias are hard to measure'],rec:['yes','A chapter on sources and uncertainty']}],
+  ['Shows the prompt or conversation', {sec:['yes','Embedded generating prompt'],evo:['yes','Full shared conversation'],psy:['yes','PDF is the saved conversation'],pol:['yes','Question asked and original text, word for word'],rec:['no','Research PDF, no prompt shown']}],
+  ['Companion document (PDF)', {sec:['no','—'],evo:['yes','2-page Homo species guide'],psy:['yes','7-page conversation PDF'],pol:['no','Original text is inside the page'],rec:['yes','Recanati Family PDF in the shared folder']}],
+  ['More than one AI tool', {sec:['no','Not named'],evo:['no','Claude'],psy:['no','Claude'],pol:['yes','Gemini, ChatGPT, Claude compared'],rec:['part','Perplexity for research; page tool not named']}],
+];
+const mt=document.getElementById('matrix');
+let h='<thead><tr><th>Feature</th>'+M.map(m=>`<th>${m.short}<i style="background:${m.c}"></i></th>`).join('')+'</tr></thead><tbody>';
+F.forEach(([f,v])=>{h+=`<tr><td>${f}</td>`+M.map(m=>{const [s,n]=v[m.k];return `<td><span class="dot ${s}" style="--c:${m.c}" data-tip="<b>${m.name}</b><br>${n.replace(/"/g,'&quot;')}"></span></td>`}).join('')+'</tr>';});
+h+='<tr><td><strong>Features present</strong></td>'+M.map(m=>{let s=0;F.forEach(([f,v])=>{const x=v[m.k][0];s+=x==='yes'?1:x==='part'?.5:0});return `<td><strong>${s}</strong> of ${F.length}</td>`}).join('')+'</tr></tbody>';
+mt.innerHTML=h;
+mt.querySelectorAll('.dot').forEach(d=>{d.addEventListener('mouseenter',e=>showTip(e,d.dataset.tip));d.addEventListener('mousemove',moveTip);d.addEventListener('mouseleave',hideTip);});
+
+// process flows
+const P={
+  sec:[['s','One request for a setup tutorial'],['ai','AI'],['o','Interactive settings guide']],
+  evo:[['s','Role prompt: "anthropology teacher," many-part question'],['ai','Claude'],['s','Follow-ups: common ancestor, Homo taxonomy'],['o','PDF guide'],['o','HTML regrouped by topic']],
+  psy:[['s','Question: can AI in psychiatry be trusted?'],['ai','Claude'],['s','3 rounds of clinical pushback'],['o','Saved conversation PDF'],['o','Interactive visualization']],
+  pol:[['s','One prompt about a 2028 Jewish candidate'],['ai','Gemini'],['ai','ChatGPT'],['ai','Claude'],['s','Compare &amp; combine'],['o','Interactive analysis']],
+  rec:[['s','Family history question'],['ai','Perplexity'],['o','Research PDF (25 refs)'],['o','Interactive family history']],
+};
+const fl=document.getElementById('flows');
+M.forEach(m=>{
+  const steps=P[m.k].map((s,i)=>{const cls=s[0]==='o'?'step out':s[0]==='ai'?'step ai':'step';const sep=i===0?'':(s[0]==='ai'&&P[m.k][i-1][0]==='ai'?'<span class="arr">+</span>':'<span class="arr">→</span>');return sep+`<span class="${cls}">${s[1]}</span>`}).join('');
+  fl.insertAdjacentHTML('beforeend',`<div class="flow" style="--c:${m.c}"><div class="nm">${m.name}<br><span style="text-transform:none;letter-spacing:0;font-family:Lora,serif;color:var(--muted);font-size:.8rem">${m.short}</span></div><div class="steps">${steps}</div></div>`);
+});
+</script>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body>
+</html>
