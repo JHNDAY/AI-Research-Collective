@@ -537,6 +537,9 @@
       border-color: var(--gold-bright);
     }
     html { scroll-behavior: smooth; }
+    #members-grid { column-count: 2; column-gap: 18px; }
+    #members-grid > .card { break-inside: avoid; display: inline-block; width: 100%; margin: 0 0 18px !important; }
+    @media (max-width: 700px) { #members-grid { column-count: 1; } }
     #agenda, #members, #consideration, #shelf { scroll-margin-top: 16px; }
     .resource-group.jump-group {
       padding: 3px 10px 3px 8px;
@@ -632,7 +635,10 @@
     <div id="members" style="margin-top:32px;">
       <div class="section-label">From the Group</div>
       <div class="section-title">🤝 Member Contributions</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;">
+      <div class="links" style="margin:-6px 0 22px;justify-content:center;">
+        <a href="https://jhnday.github.io/AILit/AILit_Member_Projects_Compared.html" class="link-btn" style="background:var(--navy);color:var(--gold-bright);border:2px solid var(--gold-bright);font-style:normal;font-weight:700;font-size:1.25rem;letter-spacing:.02em;padding:12px 32px;box-shadow:0 3px 14px rgba(27,53,87,.45);" target="_blank" rel="noopener">📊 Member Contributions Compared</a>
+      </div>
+      <div id="members-grid">
         <div class="card gold-top" style="background:var(--navy);color:#fff;margin-bottom:0;">
           <div class="card-title" style="color:#fff;">Security Setup : Jenny Fariborz</div>
           <div class="links col">
@@ -983,5 +989,6 @@
 <!-- VIZ-TRACKING:END -->
 </body>
 </html>
+
 
 </body></html>
