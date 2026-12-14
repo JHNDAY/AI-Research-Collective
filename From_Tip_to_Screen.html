@@ -144,10 +144,10 @@ label.sl{display:block;font-weight:600;margin-top:4px}
   <p class="intro">The same waves, seen from four angles.</p>
   <div class="map">
     <div class="mrow mhead"><div>In this page</div><div></div><div>Companion page</div></div>
-    <div class="mrow"><div>Steps 1–2: arcs from the tip flatten at the wall</div><div class="ar">→</div><div><a href="https://claude.ai/artifact/AKXr7DiudryTsKdFThNBxH">Quantum Computing in Waves</a>: the source-to-slit geometry popup</div></div>
-    <div class="mrow"><div>Step 4: each slit’s phase is $k \times$ distance</div><div class="ar">→</div><div><a href="https://claude.ai/artifact/CmLgsZv5SDdevNeCKhJXWF">Amplitudes add</a>: the arrows $\phi_1$, $\phi_2$ and the sum over routes</div></div>
-    <div class="mrow"><div>Step 5: the far screen reads sideways momentum</div><div class="ar">→</div><div><a href="https://claude.ai/artifact/DVEQrLwUEFeAjzC5NHuU8R">Uncertainty and the double slit</a>: fringes plotted against $p_y$</div></div>
-    <div class="mrow"><div>Watching: the record kills the cross term</div><div class="ar">→</div><div><a href="https://claude.ai/artifact/M3qTZTqJqBzSaNvE1SdrEi">Quantum-correlated</a>: the record overlap $\langle r_2|r_1\rangle$</div></div>
+    <div class="mrow"><div>Steps 1–2: arcs from the tip flatten at the wall</div><div class="ar">→</div><div><a href="https://jhnday.github.io/AI-Research-Collective/Quantum%20Computing%20in%20Waves.html">Quantum Computing in Waves</a>: the source-to-slit geometry popup</div></div>
+    <div class="mrow"><div>Step 4: each slit’s phase is $k \times$ distance</div><div class="ar">→</div><div><a href="https://jhnday.github.io/AI-Research-Collective/Amplitudes%20add_%20from%20two%20holes%20to%20quantum%20computers.html">Amplitudes add</a>: the arrows $\phi_1$, $\phi_2$ and the sum over routes</div></div>
+    <div class="mrow"><div>Step 5: the far screen reads sideways momentum</div><div class="ar">→</div><div><a href="https://jhnday.github.io/AI-Research-Collective/Uncertainty%20and%20the%20double%20slit.html">Uncertainty and the double slit</a>: fringes plotted against $p_y$</div></div>
+    <div class="mrow"><div>Watching: the record kills the cross term</div><div class="ar">→</div><div><a href="https://jhnday.github.io/AI-Research-Collective/Quantum-correlated_%20what%20entanglement%20is.html">Quantum-correlated</a>: the record overlap $\langle r_2|r_1\rangle$</div></div>
   </div>
 </section>
 
@@ -393,5 +393,31 @@ setPlay(st.play); showStep(); layout(); requestAnimationFrame(frame);
 document.fonts && document.fonts.ready.then(redraw);
 }
 </script>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
 </body>
 </html>

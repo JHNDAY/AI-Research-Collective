@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Young's double slit to quantum computers</title>
+<meta name="claude:search" content="A presentation deck for a 90-minute talk that builds from Thomas Young's double-slit experiment with light, to electrons sent one at a time, to three basic quantum ideas, to quantum computing. Arrow keys move between slides; each act has presenter notes and links to live interactive demos. Navy, gold and cream broadsheet style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#14284b;--navy2:#1f3a66;--gold:#9a6e12;--goldl:#e9d29b;--cream:#faf6ec;--paper:#fffdf7;--ink:#1d1d1f;--muted:#5c5a55;--rule:#e2d9c3;--p1:#2f6fd1;--p2:#c2307a;--red:#a8323f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--cream);color:var(--ink);font:clamp(17px,1.55vw,26px)/1.5 "Source Serif 4",Georgia,serif;overflow:hidden}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;color:var(--navy);line-height:1.08;margin:0}
+.mono{font-family:"Courier Prime",ui-monospace,monospace}
+a{color:var(--navy2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#deck{position:fixed;inset:0 0 56px 0;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:clamp(20px,4vh,56px) clamp(20px,5vw,90px);overflow-y:auto}
+.slide.on{display:flex;flex-direction:column;justify-content:center}
+.slide h2{font-size:clamp(30px,3.6vw,60px);margin-bottom:.45em;max-width:22ch}
+.slide p{margin:0 0 .6em;max-width:40ch}
+.kick{font-family:"Courier Prime",monospace;color:var(--gold);font-size:.8em;margin-bottom:.5em}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,70px);align-items:center}
+.split svg,.split canvas{width:100%;height:auto;display:block}
+@media (max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:"Playfair Display",serif;font-size:clamp(28px,3.2vw,52px);line-height:1.15;color:var(--navy);max-width:24ch}
+.slide ul{margin:0 0 .6em;padding-left:1.1em;max-width:42ch}
+.slide li{margin-bottom:.35em}
+.act{background:var(--navy);color:#ece4d0}
+.act h2{color:#fff;font-size:clamp(40px,5.4vw,86px);max-width:18ch}
+.act .kick{color:var(--goldl)}
+.act p{color:#ece4d0;font-size:1.1em;max-width:34ch}
+.act .rule{width:120px;height:5px;background:var(--gold);margin:.2em 0 .8em}
+.title h2{font-size:clamp(44px,6vw,96px);max-width:16ch}
+.demo{display:inline-flex;align-items:center;gap:.5em;margin-top:.4em;font:600 .9em "Source Serif 4",serif;background:var(--navy);color:#f4ecd6;text-decoration:none;border-radius:40px;padding:.5em 1.1em;min-height:44px}
+.demo:hover{background:var(--gold)}
+.try{background:var(--paper);border:1px solid var(--rule);border-left:5px solid var(--gold);border-radius:0 12px 12px 0;padding:.6em 1em;max-width:44ch;font-size:.92em}
+.try b{color:var(--navy)}
+.try ol{margin:.3em 0 0;padding-left:1.2em}
+.quote{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(30px,3.6vw,58px);color:var(--navy);max-width:22ch;line-height:1.2}
+.cite{color:var(--muted);margin-top:.6em}
+.rows{display:grid;gap:.45em;max-width:46ch}
+.rows div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:.8em;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:.45em .8em}
+.rows b{color:var(--gold);font-family:"Playfair Display",serif}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:.4em}
+@media (max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.num{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:.6em .8em}
+.num .q{font-family:"Courier Prime",monospace;color:var(--gold);font-size:.8em}
+.num .v{font:800 clamp(26px,2.8vw,48px)/1.1 "Playfair Display",serif;color:var(--navy)}
+.num p{font-size:.78em;color:var(--muted);margin:0}
+.links{display:grid;gap:.5em;max-width:52ch}
+.links a{display:block;background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:.5em .9em;text-decoration:none;color:var(--ink)}
+.links a b{color:var(--navy);font-family:"Playfair Display",serif}
+.links a span{display:block;font-size:.8em;color:var(--muted)}
+.notes{display:none}
+</style>
+
+<main id="deck">
+
+<!-- ============ OPENING ============ -->
+<section class="slide act title" data-act="Opening">
+  <div class="kick">LCTG · John Day</div>
+  <h2>From Young’s double slit to quantum computers</h2>
+  <div class="rule"></div>
+  <p>One famous experiment, followed all the way to the newest kind of computer.</p>
+  <aside class="notes"><b>0:00 · 2 min.</b> Welcome. Promise: no equations needed to follow the story; one picture carries us the whole way. Mention the live demos and that the links will be shared afterwards.</aside>
+</section>
+
+<section class="slide" data-act="Opening">
+  <div class="kick">The plan</div>
+  <h2>Four acts, one experiment</h2>
+  <div class="rows">
+    <div><b>Act 1</b><span>Young’s experiment with light: waves add and cancel</span></div>
+    <div><b>Act 2</b><span>The same experiment with electrons, one at a time</span></div>
+    <div><b>Act 3</b><span>Three quantum ideas that explain what we saw</span></div>
+    <div><b>Act 4</b><span>A quantum computer is a programmed double slit</span></div>
+  </div>
+  <aside class="notes"><b>0:02 · 2 min.</b> The bridge: start with something everyone can picture (ripples, light), change one thing (send particles one at a time), and follow the consequences. Quantum computing falls out at the end.</aside>
+</section>
+
+<section class="slide" data-act="Opening">
+  <div class="quote">“…has in it the heart of quantum mechanics.”</div>
+  <div class="cite">Richard Feynman on the double-slit experiment, <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37</div>
+  <aside class="notes"><b>0:04 · 2 min.</b> Feynman chose this one experiment because every strange feature of quantum mechanics shows up in it. If we understand it, we understand the core. Hand over to Act 1.</aside>
+</section>
+
+<!-- ============ ACT 1 ============ -->
+<section class="slide act" data-act="Act 1 · Waves">
+  <div class="kick">Act 1</div>
+  <h2>Waves add, and waves cancel</h2>
+  <div class="rule"></div>
+  <p>Everything in this talk rests on one everyday fact about waves.</p>
+  <aside class="notes"><b>0:06 · Act 1 runs about 15 min.</b></aside>
+</section>
+
+<section class="slide" data-act="Act 1 · Waves">
+  <div class="split">
+    <div>
+      <div class="kick">Ripples in a pond</div>
+      <h2>Crest meets crest: bigger. Crest meets trough: nothing.</h2>
+      <p>Drop two pebbles. Where the ripples meet in step, the water heaves twice as high. Where they meet out of step, it stays flat.</p>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Two waves in step add to a bigger wave; two waves out of step cancel to a flat line">
+      <g font-family="Courier Prime, monospace" font-size="16" fill="#5c5a55">
+        <text x="10" y="22">in step</text><text x="10" y="172">out of step</text></g>
+      <path d="M10 70 q30 -30 60 0 t60 0 t60 0 t60 0" fill="none" stroke="#2f6fd1" stroke-width="3" transform="translate(0,0)"/>
+      <path d="M10 70 q30 -30 60 0 t60 0 t60 0 t60 0" fill="none" stroke="#c2307a" stroke-width="3" stroke-dasharray="6 5"/>
+      <text x="270" y="75" font-size="26" fill="#9a6e12">=</text>
+      <path d="M300 70 q30 -60 60 0 t60 0 t60 0" fill="none" stroke="#9a6e12" stroke-width="4"/>
+      <path d="M10 220 q30 -30 60 0 t60 0 t60 0 t60 0" fill="none" stroke="#2f6fd1" stroke-width="3"/>
+      <path d="M10 220 q30 30 60 0 t60 0 t60 0 t60 0" fill="none" stroke="#c2307a" stroke-width="3" stroke-dasharray="6 5"/>
+      <text x="270" y="225" font-size="26" fill="#9a6e12">=</text>
+      <line x1="300" y1="220" x2="480" y2="220" stroke="#9a6e12" stroke-width="4"/>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:07 · 3 min.</b> Ask the room who has seen this at a pond or in a bathtub. The key word for the whole talk is <i>cancel</i>. Two waves can add up to zero.</aside>
+</section>
+
+<section class="slide" data-act="Act 1 · Waves">
+  <div class="kick">You already own a cancellation machine</div>
+  <p class="big">Noise-cancelling headphones play the noise back to you, flipped upside down. Crest meets trough, and the drone of the plane disappears.</p>
+  <aside class="notes"><b>0:10 · 2 min.</b> Anchor: cancellation is ordinary engineering. Hold on to this; in Act 4 a quantum computer works by deliberately arranging cancellation.</aside>
+</section>
+
+<section class="slide" data-act="Act 1 · Waves">
+  <div class="split">
+    <div>
+      <div class="kick">Thomas Young, around 1801</div>
+      <h2>Light through two slits makes stripes</h2>
+      <p>Shine light at a card with two narrow slits. On the wall behind it you see bright and dark bands, not two bright lines.</p>
+      <p>Stripes can only come from waves meeting in and out of step. Young’s conclusion: light is a wave.</p>
+    </div>
+    <svg viewBox="0 0 560 320" role="img" aria-label="Light source, a card with two slits, and a screen showing bright and dark stripes">
+      <circle cx="40" cy="160" r="14" fill="#9a6e12"/>
+      <g stroke="#9a6e12" stroke-opacity=".5" stroke-width="2" fill="none">
+        <path d="M70 120 v80"/><path d="M95 110 v100"/><path d="M120 100 v120"/><path d="M145 95 v130"/><path d="M170 90 v140"/></g>
+      <rect x="200" y="20" width="10" height="100" fill="#14284b"/><rect x="200" y="132" width="10" height="56" fill="#14284b"/><rect x="200" y="200" width="10" height="100" fill="#14284b"/>
+      <g fill="none" stroke-width="2" stroke-opacity=".55">
+        <circle cx="210" cy="126" r="40" stroke="#2f6fd1"/><circle cx="210" cy="126" r="80" stroke="#2f6fd1"/><circle cx="210" cy="126" r="120" stroke="#2f6fd1"/><circle cx="210" cy="126" r="160" stroke="#2f6fd1"/><circle cx="210" cy="126" r="200" stroke="#2f6fd1"/>
+        <circle cx="210" cy="194" r="40" stroke="#c2307a"/><circle cx="210" cy="194" r="80" stroke="#c2307a"/><circle cx="210" cy="194" r="120" stroke="#c2307a"/><circle cx="210" cy="194" r="160" stroke="#c2307a"/><circle cx="210" cy="194" r="200" stroke="#c2307a"/></g>
+      <rect x="212" y="0" width="300" height="320" fill="#faf6ec" opacity="0" />
+      <rect x="470" y="20" width="10" height="280" fill="#5c5a55"/>
+      <g fill="#9a6e12"><rect x="490" y="150" width="40" height="20"/><rect x="490" y="105" width="40" height="16" opacity=".75"/><rect x="490" y="199" width="40" height="16" opacity=".75"/><rect x="490" y="62" width="40" height="12" opacity=".45"/><rect x="490" y="246" width="40" height="12" opacity=".45"/></g>
+      <g font-family="Courier Prime, monospace" font-size="16" fill="#5c5a55"><text x="18" y="198">light</text><text x="170" y="316">two slits</text><text x="455" y="16">screen</text></g>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:12 · 3 min.</b> The circles from each slit cross. Where crests from both slits arrive together: bright. Crest plus trough: dark. This is the picture to keep in mind for the rest of the talk.</aside>
+</section>
+
+<section class="slide" data-act="Act 1 · Waves">
+  <div class="split">
+    <div>
+      <div class="kick">Why the stripes are where they are</div>
+      <h2>It’s all about the difference in distance</h2>
+      <ul>
+        <li>Paths differ by a whole number of wavelengths: in step, <b>bright</b>.</li>
+        <li>Paths differ by half a wavelength: out of step, <b>dark</b>.</li>
+        <li>Slits closer together, or a longer wavelength: wider stripes.</li>
+      </ul>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Two paths from the two slits to one point on the screen, with different lengths">
+      <rect x="60" y="20" width="10" height="90" fill="#14284b"/><rect x="60" y="122" width="10" height="56" fill="#14284b"/><rect x="60" y="190" width="10" height="90" fill="#14284b"/>
+      <rect x="460" y="20" width="10" height="260" fill="#5c5a55"/>
+      <line x1="70" y1="116" x2="460" y2="70" stroke="#2f6fd1" stroke-width="4"/>
+      <line x1="70" y1="184" x2="460" y2="70" stroke="#c2307a" stroke-width="4"/>
+      <circle cx="460" cy="70" r="9" fill="#9a6e12"/>
+      <g font-family="Courier Prime, monospace" font-size="17"><text x="220" y="82" fill="#2f6fd1">path A</text><text x="220" y="166" fill="#c2307a">path B: a bit longer</text><text x="330" y="52" fill="#9a6e12">this point</text></g>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:15 · 3 min.</b> Only the <i>difference</i> in path length matters. That’s the phase difference. For the technically minded: fringe spacing ≈ wavelength × distance to screen ÷ slit separation.</aside>
+</section>
+
+<section class="slide" data-act="Act 1 · Waves">
+  <div class="kick">Live demo</div>
+  <h2>Try it: one slit, then two</h2>
+  <div class="try"><b>On the page:</b><ol>
+    <li>Click <i>Slit A only</i>: one smooth hump, no stripes.</li>
+    <li>Click <i>Both slits</i>: stripes appear. The dashed line is what you’d get by just adding the two humps.</li>
+    <li>Move <i>Slit separation</i>: the stripes get wider or narrower.</li></ol></div>
+  <a class="demo" href="https://jhnday.github.io/AI-Research-Collective/Quantum%20Computing%20in%20Waves.html" target="_blank" rel="noopener">Open: Quantum Computing in Waves ↗</a>
+  <aside class="notes"><b>0:18 · 3 min.</b> Point out: with both slits open, some places on the screen get <i>less</i> light than with one slit. Opening a second door made some spots darker. That only makes sense for waves. Close Act 1.</aside>
+</section>
+
+<!-- ============ ACT 2 ============ -->
+<section class="slide act" data-act="Act 2 · Electrons">
+  <div class="kick">Act 2</div>
+  <h2>Now do it with electrons, one at a time</h2>
+  <div class="rule"></div>
+  <p>Change one thing about the experiment, and the world gets strange.</p>
+  <aside class="notes"><b>0:21 · Act 2 runs about 18 min.</b></aside>
+</section>
+
+<section class="slide" data-act="Act 2 · Electrons">
+  <div class="split">
+    <div>
+      <div class="kick">What we expect</div>
+      <h2>Electrons are particles</h2>
+      <p>An electron is a tiny lump of charge. Fire one at a detector screen and it makes one dot, in one place. You can count them.</p>
+      <p>Particles through two slits should pile up in two bands, one behind each slit, like paint balls.</p>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Expected result for particles: two bands behind the two slits">
+      <rect x="120" y="20" width="10" height="90" fill="#14284b"/><rect x="120" y="122" width="10" height="56" fill="#14284b"/><rect x="120" y="190" width="10" height="90" fill="#14284b"/>
+      <circle cx="40" cy="150" r="12" fill="#14284b"/>
+      <g stroke="#5c5a55" stroke-dasharray="4 5" stroke-width="2"><line x1="52" y1="150" x2="125" y2="116"/><line x1="52" y1="150" x2="125" y2="184"/><line x1="125" y1="116" x2="440" y2="80"/><line x1="125" y1="184" x2="440" y2="220"/></g>
+      <rect x="440" y="20" width="10" height="260" fill="#5c5a55"/>
+      <g fill="#14284b" opacity=".75"><rect x="458" y="62" width="44" height="36" rx="6"/><rect x="458" y="202" width="44" height="36" rx="6"/></g>
+      <g font-family="Courier Prime, monospace" font-size="16" fill="#5c5a55"><text x="8" y="184">gun</text><text x="300" y="296">expected: two bands</text></g>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:22 · 3 min.</b> Set up the expectation clearly, so the surprise lands. Ask: what do you predict?</aside>
+</section>
+
+<section class="slide" data-act="Act 2 · Electrons">
+  <div class="split">
+    <div>
+      <div class="kick">What actually happens</div>
+      <h2>One dot at a time, and stripes appear anyway</h2>
+      <p>Each electron lands as a single dot. But send thousands, one after another, and the dots build up Young’s stripes.</p>
+      <p class="cite">Claus Jönsson did the electron experiment in 1961; Akira Tonomura’s team at Hitachi filmed it one electron at a time in 1989.</p>
+    </div>
+    <div><canvas id="dots" width="560" height="320" aria-label="Simulated electron arrivals building up a striped pattern"></canvas>
+      <p class="mono" style="font-size:.7em;color:var(--muted);margin-top:.3em"><span id="dotN">0</span> electrons · simulated</p></div>
+  </div>
+  <aside class="notes"><b>0:25 · 4 min.</b> Let the dots run in silence for a few seconds. This is the moment. Each electron arrives as a particle, yet together they draw a wave pattern. Nothing “interfered with” each electron except itself; they went through one at a time.</aside>
+</section>
+
+<section class="slide" data-act="Act 2 · Electrons">
+  <div class="split">
+    <div>
+      <div class="kick">The puzzle</div>
+      <h2>Two open slits are not one slit plus another</h2>
+      <p>Close slit B: one hump. Close slit A: another hump. Open both: you do <b>not</b> get the two humps added. You get stripes, with dark places where neither slit alone would leave a gap.</p>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Single-slit humps added compared with the actual striped pattern">
+      <line x1="20" y1="270" x2="500" y2="270" stroke="#e2d9c3" stroke-width="2"/>
+      <path d="M20 268 C140 268 170 150 230 150 S320 268 500 268" fill="none" stroke="#2f6fd1" stroke-width="3"/>
+      <path d="M20 268 C180 268 230 150 290 150 S360 268 500 268" fill="none" stroke="#c2307a" stroke-width="3"/>
+      <path d="M20 268 C120 268 170 70 260 70 S400 268 500 268" fill="none" stroke="#5c5a55" stroke-width="2" stroke-dasharray="6 5"/>
+      <path id="frP" fill="none" stroke="#9a6e12" stroke-width="4"/>
+      <g font-family="Courier Prime, monospace" font-size="15"><text x="24" y="40" fill="#5c5a55">- - humps added</text><text x="24" y="62" fill="#9a6e12">— what you see</text></g>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:29 · 3 min.</b> This is Feynman’s point: P₁₂ is not P₁ + P₂. Something about each electron “knows” both slits are open.</aside>
+</section>
+
+<section class="slide" data-act="Act 2 · Electrons">
+  <div class="kick">Then we peek</div>
+  <h2>Watch which slit, and the stripes vanish</h2>
+  <p class="big">Put a detector at the slits to see which one each electron uses. You always see it go through one. And the stripes disappear: just two humps.</p>
+  <aside class="notes"><b>0:32 · 2 min.</b> Important for later: it is not a human watching that matters. Any record does it: a photon bouncing off, a bump against an air molecule. No consciousness involved.</aside>
+</section>
+
+<section class="slide" data-act="Act 2 · Electrons">
+  <div class="kick">Live demo</div>
+  <h2>Follow one electron from the tip to the screen</h2>
+  <div class="try"><b>On the page:</b><ol>
+    <li>Choose <i>One electron at a time</i>. Watch a single packet leave the tip, reach the wall, split at the slits and land as one dot.</li>
+    <li>Let a few dozen land, then switch to <i>Steady beam</i> and <i>Fire electrons</i> to build the full pattern.</li>
+    <li>Click <i>Watch which slit</i>: the stripes wash out.</li></ol></div>
+  <a class="demo" href="https://jhnday.github.io/AI-Research-Collective/From_Tip_to_Screen.html#sim" target="_blank" rel="noopener">Open: From tip to screen ↗</a>
+  <aside class="notes"><b>0:34 · 5 min.</b> The gold pattern is the wave; each dot is one electron. Close Act 2 with the question: how can something arrive as a particle but travel like a wave?</aside>
+</section>
+
+<!-- ============ ACT 3 ============ -->
+<section class="slide act" data-act="Act 3 · Ideas">
+  <div class="kick">Act 3</div>
+  <h2>Three ideas that explain it all</h2>
+  <div class="rule"></div>
+  <p>Arrows, squares and records. That’s the whole of it.</p>
+  <aside class="notes"><b>0:39 · Act 3 runs about 18 min.</b></aside>
+</section>
+
+<section class="slide" data-act="Act 3 · Ideas">
+  <div class="split">
+    <div>
+      <div class="kick">Idea 1</div>
+      <h2>Every route gets an arrow</h2>
+      <p>Quantum mechanics gives each way the electron could go an <b>amplitude</b>: an arrow with a length and a direction.</p>
+      <p>The direction turns as the route gets longer, like a clock hand turning once every wavelength.</p>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Clock-hand arrows turning along a route">
+      <line x1="20" y1="230" x2="500" y2="230" stroke="#e2d9c3" stroke-width="2"/>
+      <g stroke="#9a6e12" stroke-width="4" stroke-linecap="round">
+        <line x1="60" y1="230" x2="60" y2="170"/><line x1="160" y1="230" x2="202" y2="188"/><line x1="260" y1="230" x2="320" y2="230"/><line x1="360" y1="230" x2="402" y2="272"/><line x1="460" y1="230" x2="460" y2="290"/></g>
+      <g fill="#14284b"><circle cx="60" cy="230" r="5"/><circle cx="160" cy="230" r="5"/><circle cx="260" cy="230" r="5"/><circle cx="360" cy="230" r="5"/><circle cx="460" cy="230" r="5"/></g>
+      <text x="20" y="60" font-family="Courier Prime, monospace" font-size="17" fill="#5c5a55">the arrow turns as the electron travels</text>
+      <text x="20" y="90" font-family="Courier Prime, monospace" font-size="17" fill="#5c5a55">one full turn per wavelength →</text>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:40 · 4 min.</b> Feynman’s own picture (from his book <i>QED</i>): a little stopwatch hand that spins as the particle travels. For the curious: the wavelength of an electron is h/p, a few trillionths of a metre in these experiments. The full mathematical name for the collection of arrows is the wavefunction, ψ.</aside>
+</section>
+
+<section class="slide" data-act="Act 3 · Ideas">
+  <div class="split">
+    <div>
+      <div class="kick">Idea 2</div>
+      <h2>Add the arrows, then square</h2>
+      <p>For routes nobody records, put the arrows head to tail. The chance of landing there is the length of the total arrow, squared.</p>
+      <ul><li>Arrows aligned: long total, bright stripe.</li><li>Arrows opposite: zero, dark stripe.</li></ul>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Two aligned arrows adding to a long arrow, and two opposite arrows adding to nothing">
+      <defs><marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f6fd1"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2307a"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9a6e12"/></marker></defs>
+      <g font-family="Courier Prime, monospace" font-size="16" fill="#5c5a55"><text x="20" y="40">aligned → bright</text><text x="20" y="190">opposite → dark</text></g>
+      <line x1="30" y1="100" x2="170" y2="100" stroke="#2f6fd1" stroke-width="5" marker-end="url(#ahb)"/>
+      <line x1="175" y1="100" x2="315" y2="100" stroke="#c2307a" stroke-width="5" marker-end="url(#ahp)"/>
+      <line x1="30" y1="128" x2="315" y2="128" stroke="#9a6e12" stroke-width="6" marker-end="url(#ahg)"/>
+      <text x="330" y="134" font-family="Courier Prime, monospace" font-size="16" fill="#9a6e12">total: long</text>
+      <line x1="30" y1="250" x2="170" y2="250" stroke="#2f6fd1" stroke-width="5" marker-end="url(#ahb)"/>
+      <line x1="170" y1="268" x2="34" y2="268" stroke="#c2307a" stroke-width="5" marker-end="url(#ahp)"/>
+      <circle cx="30" cy="290" r="6" fill="#9a6e12"/><text x="48" y="295" font-family="Courier Prime, monospace" font-size="16" fill="#9a6e12">total: zero</text>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:44 · 4 min.</b> This is the one change from everyday probability. Ordinary chances are never negative, so they can never cancel. Arrows can point opposite ways. That single difference is the whole game.</aside>
+</section>
+
+<section class="slide" data-act="Act 3 · Ideas">
+  <div class="kick">Idea 3</div>
+  <h2>If anything records the route, stop adding arrows</h2>
+  <p class="big">Once the route is recorded anywhere, the two routes are different outcomes. You add their chances instead, and the cancelling is gone.</p>
+  <aside class="notes"><b>0:48 · 3 min.</b> Ties back to “watch which slit.” The record can be a photon, a vibration, a warm molecule. Physicists call the leaking of route information into the surroundings <i>decoherence</i>. It returns in Act 4 as the great enemy of quantum computers.</aside>
+</section>
+
+<section class="slide" data-act="Act 3 · Ideas">
+  <div class="kick">Live demo</div>
+  <h2>Move the detector, watch the arrows swing</h2>
+  <div class="try"><b>On the page:</b><ol>
+    <li>Slide <i>Detector position</i>: the pink arrow swings around, and the total grows and shrinks.</li>
+    <li>Click <i>Yes: add probabilities</i>: the arrows come apart and the stripes flatten.</li></ol></div>
+  <a class="demo" href="https://jhnday.github.io/AI-Research-Collective/Amplitudes%20add_%20from%20two%20holes%20to%20quantum%20computers.html#arrows" target="_blank" rel="noopener">Open: Amplitudes add ↗</a>
+  <aside class="notes"><b>0:51 · 3 min.</b> Show that the bright spots are where the arrows line up and the dark spots are where they point opposite ways.</aside>
+</section>
+
+<section class="slide" data-act="Act 3 · Ideas">
+  <div class="split">
+    <div>
+      <div class="kick">A consequence</div>
+      <h2>Which slit, or stripes: never both</h2>
+      <p>To tell which slit, you must pin down where the electron is. That blurs which way it is heading by about one stripe. This is Heisenberg’s uncertainty principle.</p>
+      <a class="demo" href="https://jhnday.github.io/AI-Research-Collective/Uncertainty%20and%20the%20double%20slit.html#explore" target="_blank" rel="noopener">Open: Uncertainty and the double slit ↗</a>
+    </div>
+    <svg viewBox="0 0 420 300" role="img" aria-label="Quarter circle trade-off between path information and fringe visibility">
+      <path d="M60 250 L60 40 A210 210 0 0 1 270 250 Z" fill="#efe2bf" fill-opacity=".6"/>
+      <path d="M60 40 A210 210 0 0 1 270 250" fill="none" stroke="#9a6e12" stroke-width="4"/>
+      <line x1="60" y1="250" x2="300" y2="250" stroke="#5c5a55" stroke-width="2"/><line x1="60" y1="250" x2="60" y2="20" stroke="#5c5a55" stroke-width="2"/>
+      <g font-family="Courier Prime, monospace" font-size="15" fill="#5c5a55"><text x="120" y="282">knowing the route →</text><text x="20" y="20">stripes ↑</text><text x="250" y="60">not allowed</text></g>
+      <circle cx="208" cy="102" r="9" fill="#14284b"/>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:54 · 3 min.</b> Optional demo; use it if the room is engaged. Partial route information gives partial stripes, never both in full (the quarter circle).</aside>
+</section>
+
+<section class="slide" data-act="Act 3 · Ideas">
+  <div class="split">
+    <div>
+      <div class="kick">One more idea, for Act 4</div>
+      <h2>Entanglement: two things, one story</h2>
+      <p>Two particles can share a single quantum state. Measure one and you know what the other will show, for whatever question you ask.</p>
+      <p>Unlike a pair of gloves in two boxes, the answers were not fixed in advance; experiments since the 1970s confirm it (Nobel Prize, 2022). And no message travels between them.</p>
+    </div>
+    <svg viewBox="0 0 460 220" role="img" aria-label="Two particles enclosed in one shared state">
+      <rect x="10" y="20" width="440" height="170" rx="85" fill="#efe2bf" stroke="#9a6e12" stroke-width="2"/>
+      <text x="230" y="52" text-anchor="middle" font-family="Courier Prime, monospace" font-size="16" fill="#9a6e12">one shared state</text>
+      <circle cx="120" cy="112" r="28" fill="#14284b"/><circle cx="340" cy="112" r="28" fill="#14284b"/>
+      <path d="M150 112 H310" stroke="#5c5a55" stroke-dasharray="3 7" stroke-width="2"/>
+      <text x="230" y="104" text-anchor="middle" font-family="Courier Prime, monospace" font-size="14" fill="#5c5a55">no signal</text>
+    </svg>
+  </div>
+  <aside class="notes"><b>0:57 · 3 min.</b> Keep it short; the eraser demo (Quantum-correlated page) is a good follow-up for the curious. What matters for Act 4: entangled qubits must be described together, and that is what makes them so hard to simulate.</aside>
+</section>
+
+<!-- ============ ACT 4 ============ -->
+<section class="slide act" data-act="Act 4 · Computing">
+  <div class="kick">Act 4</div>
+  <h2>A quantum computer is a programmed double slit</h2>
+  <div class="rule"></div>
+  <p>Same three ideas. More slits, and the arrows arranged on purpose.</p>
+  <aside class="notes"><b>1:00 · Act 4 runs about 20 min.</b></aside>
+</section>
+
+<section class="slide" data-act="Act 4 · Computing">
+  <div class="split">
+    <div>
+      <div class="kick">Bit and qubit</div>
+      <h2>A qubit is the double slit with the slits renamed</h2>
+      <p>A bit is a coin lying flat: 0 or 1. A qubit has two arrows, one for “0” and one for “1”, just as the electron had one for each slit.</p>
+      <p>Look at it and you get 0 or 1, with chances given by the squared arrows.</p>
+    </div>
+    <div class="rows" style="max-width:none">
+      <div><b>Slit A / slit B</b><span>qubit 0 / qubit 1</span></div>
+      <div><b>Arrow per route</b><span>amplitude for each value</span></div>
+      <div><b>Dot on the screen</b><span>reading the qubit</span></div>
+      <div><b>Watching the slits</b><span>decoherence: the computation is lost</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>1:01 · 4 min.</b> Walk the table slowly; it is the bridge sentence of the talk.</aside>
+</section>
+
+<section class="slide" data-act="Act 4 · Computing">
+  <div class="split">
+    <div>
+      <div class="kick">A one-qubit computer</div>
+      <h2>Split, shift a phase, recombine</h2>
+      <p>Send a particle down two paths, turn one path’s arrow by a chosen amount, and bring the paths back together. The turn decides which exit it takes.</p>
+      <a class="demo" href="https://jhnday.github.io/AI-Research-Collective/Amplitudes%20add_%20from%20two%20holes%20to%20quantum%20computers.html#qubit" target="_blank" rel="noopener">Open: the one-qubit demo ↗</a>
+    </div>
+    <svg viewBox="0 0 520 260" role="img" aria-label="Interferometer: one path splits in two, a phase shifter on one path, paths recombine into two outputs">
+      <line x1="20" y1="130" x2="130" y2="130" stroke="#14284b" stroke-width="4"/>
+      <path d="M130 130 L170 50 L350 50 L390 130" fill="none" stroke="#2f6fd1" stroke-width="4"/>
+      <path d="M130 130 L170 210 L350 210 L390 130" fill="none" stroke="#c2307a" stroke-width="4"/>
+      <line x1="390" y1="130" x2="490" y2="80" stroke="#14284b" stroke-width="4"/><line x1="390" y1="130" x2="490" y2="180" stroke="#14284b" stroke-width="4"/>
+      <rect x="230" y="194" width="60" height="32" fill="#fffdf7" stroke="#9a6e12" stroke-width="3"/>
+      <text x="260" y="216" text-anchor="middle" font-family="Courier Prime, monospace" font-size="16" fill="#1d1d1f">turn</text>
+      <g font-family="Courier Prime, monospace" font-size="16" fill="#5c5a55"><text x="100" y="160">split</text><text x="360" y="160">join</text><text x="494" y="84">0</text><text x="494" y="186">1</text></g>
+    </svg>
+  </div>
+  <aside class="notes"><b>1:05 · 4 min.</b> In the demo, slide the phase: at 0° it always exits at 0; at 180° always at 1. Turn the lamp on (decoherence): 50–50 whatever the phase.</aside>
+</section>
+
+<section class="slide" data-act="Act 4 · Computing">
+  <div class="kick">The most common myth</div>
+  <h2>“It tries every answer at once.” Not quite.</h2>
+  <p class="big">Put every possible answer in play and then look: you get one answer at random. That’s a very expensive coin toss.</p>
+  <aside class="notes"><b>1:09 · 2 min.</b> Superposition alone is useless. The power comes from arranging the arrows so wrong answers cancel. That’s next.</aside>
+</section>
+
+<section class="slide" data-act="Act 4 · Computing">
+  <div class="split">
+    <div>
+      <div class="kick">Grover’s search, 1996</div>
+      <h2>Steer the wrong answers into cancelling</h2>
+      <p>Sixteen boxes, one prize. Start with equal arrows. Each round: flip the prize’s arrow, then reflect every arrow about the average.</p>
+      <p>After three rounds, opening a box finds the prize 96% of the time. A classical search opens eight boxes on average.</p>
+      <a class="demo" href="https://jhnday.github.io/AI-Research-Collective/Amplitudes%20add_%20from%20two%20holes%20to%20quantum%20computers.html#grover" target="_blank" rel="noopener">Open: run Grover’s search ↗</a>
+    </div>
+    <svg viewBox="0 0 520 280" role="img" aria-label="Sixteen amplitude bars; the prize bar is tall after three rounds">
+      <line x1="20" y1="240" x2="500" y2="240" stroke="#5c5a55" stroke-width="2"/>
+      <g fill="#2f6fd1" opacity=".7" id="gbars"></g>
+      <text x="20" y="272" font-family="Courier Prime, monospace" font-size="15" fill="#5c5a55">after 3 rounds: the prize box towers</text>
+    </svg>
+  </div>
+  <aside class="notes"><b>1:11 · 5 min.</b> Run the demo step by step: flip, reflect, watch the prize rise. Then show that a fourth round overshoots (58%): it’s interference, not brute force. In general Grover needs about √N rounds instead of N.</aside>
+</section>
+
+<section class="slide" data-act="Act 4 · Computing">
+  <div class="kick">Why it’s hard to imitate</div>
+  <h2>Entangled qubits double the bookkeeping, every time</h2>
+  <div class="nums">
+    <div class="num"><div class="q">1 qubit</div><div class="v">2</div><p>arrows: the double slit</p></div>
+    <div class="num"><div class="q">10 qubits</div><div class="v">1,024</div><p>easy on a laptop</p></div>
+    <div class="num"><div class="q">50 qubits</div><div class="v">≈10<sup>15</sup></div><p>petabytes just to store them</p></div>
+    <div class="num"><div class="q">300 qubits</div><div class="v">≈2×10<sup>90</sup></div><p>more than the ≈10<sup>80</sup> atoms in the observable universe</p></div>
+  </div>
+  <aside class="notes"><b>1:16 · 2 min.</b> Feynman’s 1981 argument: ordinary computers can’t keep up with nature’s bookkeeping, so build computers from quantum parts and let nature do the sum.</aside>
+</section>
+
+<section class="slide" data-act="Act 4 · Computing">
+  <div class="split">
+    <div>
+      <div class="kick">Why it’s hard to build</div>
+      <h2>The world keeps peeking</h2>
+      <p>A stray photon, a vibration, a little heat: each one “watches which slit” and ends the cancelling early.</p>
+      <p>Hence refrigerators colder than outer space, and error correction that checks “are these two the same?” without ever asking which slit.</p>
+    </div>
+    <div>
+      <div class="kick">Good for, and not</div>
+      <ul><li>Simulating molecules and materials</li><li>Factoring large numbers (Shor, 1994): a threat to today’s encryption</li><li>Some search and optimization problems</li><li><b>Not</b> email, spreadsheets or a faster laptop</li></ul>
+    </div>
+  </div>
+  <aside class="notes"><b>1:18 · 2 min.</b> Keep claims modest; the hardware is still young. Then the close.</aside>
+</section>
+
+<!-- ============ CLOSE ============ -->
+<section class="slide act" data-act="Close">
+  <div class="kick">The loop closes</div>
+  <h2>Young’s light was quantum all along</h2>
+  <div class="rule"></div>
+  <p>Light also arrives in lumps, photons. Dim it enough and Young’s stripes build up dot by dot too. The experiment we trusted at the start was the quantum one.</p>
+  <aside class="notes"><b>1:20 · 2 min.</b> The bridge runs both ways: the classical wave picture was the quantum picture seen with enormous numbers of photons.</aside>
+</section>
+
+<section class="slide" data-act="Close">
+  <div class="kick">One rule</div>
+  <p class="big">Give every route an arrow. Add the arrows for routes nobody records. Square to get the chance. Any record stops the adding.</p>
+  <p class="cite" style="margin-top:1em">A quantum computer is that rule, with the arrows arranged on purpose.</p>
+  <aside class="notes"><b>1:22 · 1 min.</b> Pause on this slide before questions.</aside>
+</section>
+
+<section class="slide" data-act="Close">
+  <div class="kick">Questions · and the demos to explore at home</div>
+  <div class="links">
+    <a href="https://jhnday.github.io/AI-Research-Collective/Quantum%20Computing%20in%20Waves.html" target="_blank" rel="noopener"><b>Quantum Computing in Waves</b><span>Young’s slits, a qubit, cancelling arrows, entangled pairs, Grover</span></a>
+    <a href="https://jhnday.github.io/AI-Research-Collective/From_Tip_to_Screen.html" target="_blank" rel="noopener"><b>From tip to screen</b><span>one electron’s wave, step by step</span></a>
+    <a href="https://jhnday.github.io/AI-Research-Collective/Amplitudes%20add_%20from%20two%20holes%20to%20quantum%20computers.html" target="_blank" rel="noopener"><b>Amplitudes add</b><span>the arrow rule, Feynman’s paths, Grover’s search</span></a>
+    <a href="https://jhnday.github.io/AI-Research-Collective/Uncertainty%20and%20the%20double%20slit.html" target="_blank" rel="noopener"><b>Uncertainty and the double slit</b><span>which slit or stripes, never both</span></a>
+    <a href="https://jhnday.github.io/AI-Research-Collective/Quantum-correlated_%20what%20entanglement%20is.html" target="_blank" rel="noopener"><b>Quantum-correlated</b><span>what entanglement is, and isn’t</span></a>
+  </div>
+  <aside class="notes"><b>1:23 · questions to 1:30.</b> Likely questions: Does the observer need to be conscious? (No, any record.) Is anything faster than light? (No signal travels.) When will quantum computers matter? (Chemistry and materials first.)</aside>
+</section>
+
+</main>
+
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--paper);border-top:1px solid var(--rule);font-size:15px}
+#bar button{font:600 15px "Source Serif 4",serif;min-height:40px;min-width:44px;padding:0 12px;border-radius:20px;border:1px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+#bar button:hover,#bar button.on{background:var(--navy);color:#f4ecd6;border-color:var(--navy)}
+#bar button:focus-visible{outline:3px solid var(--navy2);outline-offset:2px}
+#actName{color:var(--gold);font-family:"Courier Prime",monospace;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#count{font-family:"Courier Prime",monospace;color:var(--muted)}
+#prog{position:fixed;left:0;bottom:56px;height:4px;background:var(--gold);transition:width .2s}
+#notesBox{position:fixed;right:14px;bottom:68px;width:min(440px,92vw);max-height:40vh;overflow:auto;background:var(--navy);color:#f4ecd6;border-radius:12px;padding:12px 16px;font-size:16px;line-height:1.45;display:none;z-index:5}
+#notesBox b{color:var(--goldl)}
+#notesBox.on{display:block}
+@media (max-width:560px){#actName{display:none}}
+</style>
+<div id="prog"></div>
+<div id="notesBox" aria-live="polite"></div>
+<nav id="bar" aria-label="Slide controls">
+  <button type="button" id="bPrev" aria-label="Previous slide">←</button>
+  <button type="button" id="bNext" aria-label="Next slide">→</button>
+  <span id="count"></span>
+  <span id="actName"></span>
+  <button type="button" id="bNotes" aria-pressed="false">Notes (N)</button>
+  <button type="button" id="bFull">Full screen (F)</button>
+</nav>
+
+<script>
+{
+const S = [...document.querySelectorAll('.slide')], N = S.length;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0, notesOn = false;
+const count = document.getElementById('count'), act = document.getElementById('actName'), prog = document.getElementById('prog'), nb = document.getElementById('notesBox'), bN = document.getElementById('bNotes');
+
+function go(i, push) {
+  cur = Math.max(0, Math.min(N - 1, i));
+  S.forEach((s, k) => s.classList.toggle('on', k === cur));
+  count.textContent = (cur + 1) + ' / ' + N;
+  act.textContent = S[cur].dataset.act || '';
+  prog.style.width = ((cur + 1) / N * 100) + '%';
+  const n = S[cur].querySelector('.notes'); nb.innerHTML = n ? n.innerHTML : '';
+  if (push !== false && location.hash !== '#s' + (cur + 1)) history.replaceState(null, '', '#s' + (cur + 1));
+  if (S[cur].querySelector('#dots')) startDots(); else stopDots();
+}
+document.getElementById('bPrev').addEventListener('click', () => go(cur - 1));
+document.getElementById('bNext').addEventListener('click', () => go(cur + 1));
+const toggleNotes = () => { notesOn = !notesOn; nb.classList.toggle('on', notesOn); bN.classList.toggle('on', notesOn); bN.setAttribute('aria-pressed', notesOn); };
+bN.addEventListener('click', toggleNotes);
+const full = () => { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {} };
+document.getElementById('bFull').addEventListener('click', full);
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(N - 1);
+  else if (e.key === 'n' || e.key === 'N') toggleNotes();
+  else if (e.key === 'f' || e.key === 'F') full();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive: true});
+addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+const fromHash = () => { const m = /^#s(\d+)$/.exec(location.hash); return m ? +m[1] - 1 : 0; };
+addEventListener('hashchange', () => go(fromHash(), false));
+
+/* fringe curve on the puzzle slide */
+{ let d = ''; for (let i = 0; i <= 240; i++) { const x = 20 + i * 2, u = (x - 260) / 240, env = Math.exp(-u * u * 6), y = 268 - 200 * env * Math.cos(u * 14) ** 2; d += (i ? 'L' : 'M') + x + ',' + y.toFixed(1); }
+  document.getElementById('frP').setAttribute('d', d); }
+
+/* Grover bars after 3 rounds (N = 16): prize amplitude ~0.98, others ~ -0.05 */
+{ const N16 = 16, th = Math.asin(1 / 4), a = Math.sin(7 * th), b = Math.cos(7 * th) / Math.sqrt(15); let o = '';
+  for (let i = 0; i < N16; i++) { const v = i === 11 ? a : b, h = Math.abs(v) * 200, x = 24 + i * 29.5, y = v >= 0 ? 240 - h : 240;
+    o += `<rect x="${x}" y="${y.toFixed(1)}" width="22" height="${Math.max(2, h).toFixed(1)}" rx="3" ${i === 11 ? 'fill="#9a6e12" opacity="1"' : ''}/>`; }
+  document.getElementById('gbars').innerHTML = o; }
+
+/* electron dots building up */
+const cv = document.getElementById('dots'), ctx = cv.getContext('2d'), dotN = document.getElementById('dotN');
+let timer = null, nd = 0;
+const P = u => Math.exp(-u * u * 5) * Math.cos(u * 13) ** 2;
+const sample = () => { for (;;) { const u = Math.random() * 2 - 1; if (Math.random() < P(u)) return u; } };
+function clearDots() { ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.strokeStyle = '#e2d9c3'; ctx.strokeRect(.5, .5, cv.width - 1, cv.height - 1); nd = 0; dotN.textContent = 0; }
+function addDots(k) { ctx.fillStyle = 'rgba(20,40,75,.75)'; for (let i = 0; i < k; i++) { const x = 280 + sample() * 270, y = 8 + Math.random() * (cv.height - 16); ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); } nd += k; dotN.textContent = nd.toLocaleString('en-US'); }
+function startDots() { stopDots(); clearDots(); if (reduce) { addDots(6000); return; }
+  let rate = 1; const step = () => { addDots(Math.floor(rate)); rate = Math.min(60, rate * 1.04 + .05); if (nd < 8000) timer = setTimeout(step, 40); }; step(); }
+function stopDots() { clearTimeout(timer); timer = null; }
+
+go(fromHash(), false);
+}
+</script>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body>
+</html>
