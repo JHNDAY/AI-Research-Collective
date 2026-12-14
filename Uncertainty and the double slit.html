@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uncertainty and the double slit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, chtml: { scale: 1.02 }, options: { enableMenu: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{--navy:#14284b;--navy2:#1f3a66;--gold:#9a6e12;--goldsoft:#efe2bf;--cream:#faf6ec;--paper:#fffdf7;--ink:#1d1d1f;--muted:#5c5a55;--rule:#e2d9c3;
+  --p1:#2f6fd1;--p2:#c2307a;--tot:#9a6e12}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.65 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",serif;color:var(--navy);line-height:1.1}
+a{color:var(--navy2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{background:var(--navy);color:#f4ecd6;padding:34px 20px 30px;border-bottom:4px solid var(--gold)}
+.mast .in{max-width:1180px;margin:0 auto}
+.kick{color:#e9d29b;font-size:15px}
+.mast h1{color:#fff;font-size:clamp(34px,5vw,50px);margin:6px 0 12px}
+.lead{max-width:860px;font-size:19px;color:#ece4d0;margin:0}
+.lead b{color:#fff}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:12px 20px}
+nav.scroll a{flex:none;font-size:15px;text-decoration:none;border:1px solid var(--rule);background:var(--paper);border-radius:18px;padding:6px 14px;color:var(--ink)}
+nav.scroll a:hover{border-color:var(--gold)}
+@media (min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;background:var(--cream);max-width:none;padding-left:max(20px,calc((100% - 1180px)/2));padding-right:max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--rule)}}
+</style>
+<header class="mast"><div class="in">
+  <div class="kick">A companion to <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37, sections 37–6 and 37–8</div>
+  <h1>Which hole, or fringes: never both</h1>
+  <p class="lead">Feynman states the uncertainty principle as “no apparatus can tell which hole without destroying the interference.” The textbook form is $\Delta x\,\Delta p \ge \hbar/2$. They are the same rule: <b>knowing which hole means knowing position to about half the hole spacing, and that blurs sideways momentum by about one fringe.</b> Move the slider below and watch the trade happen.</p>
+</div></header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#explore">Try it</a><a href="#momentum">Fringes are momentum</a><a href="#position">Which hole is position</a>
+  <a href="#feynman">Feynman’s two arguments</a><a href="#conjugate">The conjugate pair</a><a href="#modern">Not really the jolt</a><a href="#takeaway">Takeaway</a>
+</nav>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:10px 20px 60px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+#explore{margin-top:18px}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,.95fr);gap:16px}
+@media (max-width:980px){.panels{grid-template-columns:minmax(0,1fr)}}
+.panel h3{font-size:19px;margin:0 0 2px}
+.panel .sub{font-size:14px;color:var(--muted);margin:0 0 6px}
+.panel canvas{display:block;width:100%;height:240px}
+#cvC{height:240px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);margin-top:4px}
+.key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.key i.dash{background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 7px)}
+.controls{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.controls{grid-template-columns:minmax(0,1fr)}}
+label.sl{display:block;font-weight:600;margin-bottom:4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:-8px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.presets button{font:600 15px "Source Serif 4",serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+.presets button:hover,.presets button.on{background:var(--navy);color:#f4ecd6;border-color:var(--navy)}
+.presets button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--navy2);outline-offset:2px}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.read{background:var(--cream);border-radius:10px;padding:10px 12px}
+.read .n{font:800 34px/1 "Playfair Display",serif;color:var(--navy)}
+.read .l{font-size:14px;color:var(--muted);margin-top:4px}
+.read.wide{grid-column:1/-1}
+.read .bar{height:8px;border-radius:4px;background:var(--rule);margin-top:8px;overflow:hidden}
+.read .bar span{display:block;height:100%;border-radius:4px;background:var(--navy)}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+#tip{position:fixed;pointer-events:none;background:var(--navy);color:#f4ecd6;font-size:14px;line-height:1.35;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:20}
+</style>
+<main>
+<section id="explore" class="card" aria-label="Interactive model">
+  <div class="panels">
+    <div class="panel">
+      <h3>At the wall</h3>
+      <p class="sub">Where the flash of light says the electron was</p>
+      <canvas id="cvA" aria-label="Two position curves, one centered on each hole"></canvas>
+      <div class="key"><span><i style="background:var(--p1)"></i>through hole 1</span><span><i style="background:var(--p2)"></i>through hole 2</span><span><i style="background:#b9b2a3"></i>can’t tell</span></div>
+    </div>
+    <div class="panel">
+      <h3>On the screen</h3>
+      <p class="sub">Where electrons land, plotted against sideways momentum $p_y$</p>
+      <canvas id="cvB" aria-label="Pattern of arrivals on the screen"></canvas>
+      <div class="key"><span><i style="background:var(--tot)"></i>pattern with this much looking</span><span><i class="dash"></i>$P_1+P_2$, no interference</span><span>· dots: simulated arrivals</span></div>
+    </div>
+    <div class="panel">
+      <h3>The trade-off</h3>
+      <p class="sub">Path information $\mathcal D$ vs. fringe visibility $\mathcal V$</p>
+      <canvas id="cvC" aria-label="Quarter circle showing the allowed region D squared plus V squared at most one"></canvas>
+      <div class="key"><span><i style="background:var(--navy)"></i>this setting</span><span><i style="background:var(--gold)"></i>every setting of the slider</span></div>
+    </div>
+  </div>
+  <div class="controls">
+    <div>
+      <label class="sl" for="sl">How sharply the light locates the electron at the wall</label>
+      <input id="sl" type="range" min="0" max="100" step="0.5" value="45" aria-describedby="slEnds">
+      <div class="ends" id="slEnds"><span>Sharp: short wavelength, hard jolt</span><span>Blurry: long wavelength, gentle jolt</span></div>
+      <div class="presets" role="group" aria-label="Feynman's settings">
+        <button type="button" data-r="0.08">Bright blue light</button>
+        <button type="button" data-r="0.5">Red light, $\lambda \approx d$</button>
+        <button type="button" data-r="1.5">Infrared</button>
+        <button type="button" data-r="999">Lights off</button>
+      </div>
+    </div>
+    <div class="reads">
+      <div class="read"><div class="n" id="rD">0.68</div><div class="l">Which-hole information $\mathcal D$ (0 = none, 1 = certain)</div><div class="bar"><span id="bD"></span></div></div>
+      <div class="read"><div class="n" id="rV">0.61</div><div class="l">Fringe visibility $\mathcal V$ (0 = none, 1 = full)</div><div class="bar"><span id="bV"></span></div></div>
+      <div class="read wide"><div class="l" id="rX" style="font-size:16px;color:var(--ink)"></div></div>
+    </div>
+  </div>
+  <p class="note">Model: an idealized measurement that locates the electron with a Gaussian blur $\Delta y$ and gives it the smallest momentum kick quantum mechanics allows, $\Delta p_y = \hbar/2\Delta y$. Then $\mathcal D = \operatorname{erf}\!\big(d/2\sqrt2\,\Delta y\big)$ and $\mathcal V = e^{-d^2/8\Delta y^2}$. Real apparatus can only do worse. The dots are simulated from this model.</p>
+</section>
+
+<style>
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:46px}
+.sec.flip > :first-child{order:2}
+@media (max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}.sec.flip > :first-child{order:0}}
+.sec h2{font-size:clamp(28px,3.4vw,38px);margin:0 0 10px}
+.sec p{margin:0 0 .9em;max-width:62ch}
+.fig{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:14px}
+.fig canvas{display:block;width:100%;height:220px}
+.fig svg{display:block;width:100%;height:auto}
+.cap{font-size:14px;color:var(--muted);margin-top:6px}
+.eq{background:var(--paper);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:6px 16px;margin:12px 0}
+</style>
+<section id="momentum" class="sec">
+  <div>
+    <h2>The fringes are a picture of momentum</h2>
+    <p>An electron that lands at height $y$ on a distant screen left the holes at angle $\theta \approx y/L$, so it carries sideways momentum</p>
+    <div class="eq">$$p_y \approx p\,\theta = \frac{h}{\lambda}\,\theta .$$</div>
+    <p>Bright fringes sit an angle of about $\lambda/d$ apart, where $d$ is the hole spacing. In momentum, a bright fringe and its neighbouring dark fringe differ by only $h/2d$.</p>
+    <p><b>So seeing fringes means knowing $p_y$ to better than about $h/2d$.</b> Blur it by more and bright and dark run together.</p>
+  </div>
+  <div class="fig"><canvas id="cvM" aria-label="Interference pattern with momentum spacing marked"></canvas>
+    <div class="cap">Full interference, with the horizontal axis in units of $h/d$. One step from bright to dark is $h/2d$.</div></div>
+</section>
+
+<section id="position" class="sec flip">
+  <div>
+    <h2>“Which hole” is a statement about position</h2>
+    <p>To say which hole the electron used, you must locate it sideways to better than about $d/2$. Heisenberg’s relation then forces</p>
+    <div class="eq">$$\Delta p_y \gtrsim \frac{\hbar}{2\,\Delta y} \sim \frac{\hbar}{d},$$</div>
+    <p>which is the same order as the fringe spacing $h/2d$ (they differ by a factor of $\pi$, so this is an order-of-magnitude argument). <b>Pinning down the hole blurs the momentum by about a fringe, and the pattern washes out.</b></p>
+    <p>That is Feynman’s statement, with $\Delta y \approx d$. In the model above, the point where you can just tell the holes apart is exactly where the fringes fade.</p>
+  </div>
+  <div class="fig"><canvas id="cvP" aria-label="Chart of which-path information and fringe visibility against measurement sharpness"></canvas>
+    <div class="cap">As the measurement sharpens (left), path information $\mathcal D$ rises and fringe visibility $\mathcal V$ falls. There is no setting where both are high. Hover for values.</div></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.two .card h3{font-size:22px;margin:4px 0 8px}
+.two .card p{font-size:17px;margin:0 0 .8em}
+.tag{font-size:14px;color:var(--gold);font-weight:600}
+</style>
+<section id="feynman" style="margin-top:46px">
+  <h2 style="font-size:clamp(28px,3.4vw,38px);margin:0 0 6px">Feynman’s two arguments are this calculation</h2>
+  <p style="max-width:70ch;margin:0 0 16px">Both of the chapter’s thought experiments run the position–momentum relation in physical form, one on the electron and one on the apparatus.</p>
+  <div class="two">
+    <div class="card">
+      <div class="tag">Section 37–6 · Heisenberg, 1927</div>
+      <h3>The light microscope</h3>
+      <svg viewBox="0 0 420 170" role="img" aria-label="A photon scatters off an electron passing the holes and recoils it">
+        <rect x="190" y="10" width="10" height="45" fill="#1d1d1f"/><rect x="190" y="75" width="10" height="20" fill="#1d1d1f"/><rect x="190" y="115" width="10" height="45" fill="#1d1d1f"/>
+        <text x="180" y="70" text-anchor="end" font-size="13" fill="#5c5a55">1</text><text x="180" y="110" text-anchor="end" font-size="13" fill="#5c5a55">2</text>
+        <path d="M30 140 q20 -14 40 0 t40 0 t40 0 t40 0" fill="none" stroke="#9a6e12" stroke-width="2"/>
+        <text x="30" y="162" font-size="13" fill="#9a6e12">photon, wavelength λγ</text>
+        <circle cx="206" cy="65" r="6" fill="#14284b"/>
+        <path d="M212 62 l60 -30" stroke="#14284b" stroke-width="2" marker-end="url(#ah)"/>
+        <text x="276" y="30" font-size="13" fill="#14284b">kick ≈ h/λγ</text>
+        <path d="M206 65 l120 0" stroke="#5c5a55" stroke-dasharray="4 4"/>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14284b"/></marker></defs>
+      </svg>
+      <p>To resolve which hole, the light’s wavelength must be shorter than $d$. Then each photon carries momentum $h/\lambda_\gamma > h/d$, and its recoil shifts the electron’s $p_y$ by more than half a fringe. Make the light redder to soften the kick, and the flash becomes too blurry to name the hole. The presets above walk through Feynman’s sequence.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Section 37–8 · Einstein and Bohr, Solvay 1927</div>
+      <h3>The wall on rollers</h3>
+      <svg viewBox="0 0 420 170" role="img" aria-label="The wall with two holes rides on rollers so its recoil can be measured">
+        <rect x="190" y="18" width="10" height="44" fill="#1d1d1f"/><rect x="190" y="78" width="10" height="16" fill="#1d1d1f"/><rect x="190" y="110" width="10" height="44" fill="#1d1d1f"/>
+        <circle cx="185" cy="10" r="5" fill="none" stroke="#5c5a55" stroke-width="2"/><circle cx="205" cy="10" r="5" fill="none" stroke="#5c5a55" stroke-width="2"/>
+        <circle cx="185" cy="162" r="5" fill="none" stroke="#5c5a55" stroke-width="2"/><circle cx="205" cy="162" r="5" fill="none" stroke="#5c5a55" stroke-width="2"/>
+        <path d="M228 40 v92" stroke="#9a6e12" stroke-width="3" marker-start="url(#ag)" marker-end="url(#ag)"/>
+        <defs><marker id="ag" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a6e12"/></marker></defs>
+        <text x="240" y="138" font-size="13" fill="#9a6e12">recoil tells</text><text x="240" y="154" font-size="13" fill="#9a6e12">which hole</text>
+        <path d="M40 86 L195 70 L380 86" fill="none" stroke="#2f6fd1" stroke-dasharray="5 4"/><path d="M40 86 L195 102 L380 86" fill="none" stroke="#c2307a" stroke-dasharray="5 4"/>
+        <rect x="380" y="20" width="8" height="132" fill="#5c5a55"/>
+      </svg>
+      <p>To read the wall’s recoil, you must know its momentum to within the small difference between the two paths’ recoils. Then $\Delta x\,\Delta p \ge \hbar/2$, applied to the <i>wall</i>, makes the wall’s position, and so the whole fringe pattern, uncertain by about half a fringe. Here the rule is applied to the apparatus, which is why Feynman says it “protects” quantum mechanics.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.op{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:12px 14px}
+.op b{font-family:"Playfair Display",serif;color:var(--navy);font-size:19px}
+.op p{font-size:16px;margin:4px 0 0}
+</style>
+<section id="conjugate" class="sec">
+  <div>
+    <h2>How it fits the conjugate-observable form</h2>
+    <p>Keep only the two paths, so the electron’s state is a mix of “through hole 1” and “through hole 2.” Two observables act on that state:</p>
+    <div class="ops">
+      <div class="op"><b>Which hole: $\sigma_z$</b><p>Values $+1$ (hole 1) and $-1$ (hole 2).</p></div>
+      <div class="op"><b>Fringes: $\sigma_x, \sigma_y$</b><p>Measure the relative phase of the paths, which sets where bright and dark fall.</p></div>
+    </div>
+    <p>They do not commute, so the general Robertson relation applies to them just as it does to $x$ and $p$:</p>
+    <div class="eq">$$\sigma_A\,\sigma_B \;\ge\; \tfrac12\,\big|\langle[A,B]\rangle\big| .$$</div>
+    <p><b>Which path and fringe position are a conjugate-style pair.</b> Feynman’s statement is the uncertainty principle for that pair; Bohr called it complementarity.</p>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 360 300" role="img" aria-label="Circle diagram: the vertical axis is which hole, the horizontal axis is fringe phase">
+      <circle cx="180" cy="150" r="110" fill="#fffdf7" stroke="#e2d9c3" stroke-width="2"/>
+      <line x1="180" y1="28" x2="180" y2="272" stroke="#5c5a55" stroke-width="1.5"/><line x1="58" y1="150" x2="302" y2="150" stroke="#5c5a55" stroke-width="1.5"/>
+      <circle cx="180" cy="40" r="7" fill="#2f6fd1"/><text x="192" y="36" font-size="14" fill="#1d1d1f">hole 1 for certain</text>
+      <circle cx="180" cy="260" r="7" fill="#c2307a"/><text x="192" y="272" font-size="14" fill="#1d1d1f">hole 2 for certain</text>
+      <circle cx="290" cy="150" r="7" fill="#9a6e12"/><text x="250" y="136" font-size="14" fill="#1d1d1f" text-anchor="middle">full fringes</text>
+      <text x="300" y="168" font-size="13" fill="#5c5a55">σx</text><text x="186" y="22" font-size="13" fill="#5c5a55">σz</text>
+      <path d="M180 150 L180 40" stroke="#14284b" stroke-width="2.5" stroke-dasharray="2 4"/>
+      <path d="M180 150 L290 150" stroke="#14284b" stroke-width="2.5" stroke-dasharray="2 4"/>
+    </svg>
+    <div class="cap">A pure two-path state is a point on this circle. At the top or bottom the hole is certain and the fringe phase is undefined; on the equator the phase is sharp and the hole is a 50–50 guess. You cannot be at both places at once.</div>
+  </div>
+</section>
+
+<style>
+.tl{margin:16px 0 0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:baseline;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+.row .y{font:800 22px/1 "Playfair Display",serif;color:var(--gold)}
+.row b{color:var(--navy)}
+</style>
+<section id="modern" style="margin-top:46px">
+  <h2 style="font-size:clamp(28px,3.4vw,38px);margin:0 0 6px">The modern refinement: it isn’t really the jolt</h2>
+  <p style="max-width:70ch;margin:0">Feynman explains the loss of fringes as a disturbance: the photon kicks the electron. Later work showed the kick is not essential. <b>What destroys interference is that which-path information exists anywhere, in a form that could be read.</b></p>
+  <div class="tl">
+    <div class="row"><span class="y">1927</span><span><b>Heisenberg and Bohr.</b> The microscope argument and the Bohr–Einstein recoil debate frame the uncertainty principle as measurement disturbance.</span></div>
+    <div class="row"><span class="y">1991</span><span><b>Scully, Englert and Walther</b> propose tagging the path with an internal state of the particle, giving path information with essentially no momentum kick.</span></div>
+    <div class="row"><span class="y">1996</span><span><b>Englert’s duality relation</b> $\mathcal D^2 + \mathcal V^2 \le 1$ makes the trade quantitative: partial path information leaves partial fringes. It is the quarter circle at the top of this page.</span></div>
+    <div class="row"><span class="y">1998</span><span><b>Dürr, Nonn and Rempe</b> do it with atoms: the fringes vanish with far too little momentum transfer to explain it by kicks.</span></div>
+    <div class="row"><span class="y">2000</span><span><b>Quantum erasers</b> (Kim and colleagues; Walborn and colleagues, 2002) show that erasing the path tag afterwards brings interference back in the matching subsets of the data.</span></div>
+    <div class="row"><span class="y">2003</span><span><b>Ozawa</b> derives the correct error–disturbance relation; the naive “error × kick ≥ ħ/2” is not exact.</span></div>
+    <div class="row"><span class="y">2012</span><span><b>Neutron and photon experiments</b> (Erhart and colleagues; Rozema and colleagues) confirm Ozawa’s relation while violating the naive version.</span></div>
+  </div>
+</section>
+
+<style>
+#takeaway{margin-top:46px;background:var(--navy);color:#ece4d0;border-radius:16px;padding:26px 28px}
+#takeaway h2{color:#fff;font-size:clamp(28px,3.4vw,38px);margin:0 0 10px}
+#takeaway p{max-width:72ch;margin:0 0 .8em;font-size:19px}
+#takeaway b{color:#fff}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:var(--muted)}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--navy2);min-height:32px}
+table{border-collapse:collapse;margin-top:8px;font-size:15px}
+td,th{border-bottom:1px solid var(--rule);padding:5px 12px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+</style>
+<section id="takeaway">
+  <h2>Takeaway</h2>
+  <p>Your textbook form, $\Delta x\,\Delta p \ge \hbar/2$ and its extension to any pair of non-commuting observables, is the more fundamental statement. <b>The double slit is a special case: “which hole” is position, “fringes” are momentum, and you cannot sharpen one without blurring the other.</b></p>
+  <p>Feynman’s “disturbance” is one way the principle shows up. The deeper rule, made exact by the duality relation, is that you can’t have both path information and fringes, however gently the information is obtained.</p>
+</section>
+</main>
+<footer>
+  <details><summary>Show the numbers behind the model</summary>
+    <table id="tbl"><thead><tr><th>Blur Δy (in units of d)</th><th>Path information 𝒟</th><th>Fringe visibility 𝒱</th><th>𝒟² + 𝒱²</th></tr></thead><tbody></tbody></table>
+  </details>
+  <p>Companion page for the reader’s edition of <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37 (Caltech). The interactive figures use an idealized minimum-disturbance measurement model; simulated arrivals are marked as such. References: W. Heisenberg, <i>Z. Phys.</i> 43 (1927); M. O. Scully, B.-G. Englert and H. Walther, <i>Nature</i> 351 (1991); B.-G. Englert, <i>Phys. Rev. Lett.</i> 77 (1996); S. Dürr, T. Nonn and G. Rempe, <i>Nature</i> 395 (1998); Y.-H. Kim et al., <i>Phys. Rev. Lett.</i> 84 (2000); S. P. Walborn et al., <i>Phys. Rev. A</i> 65 (2002); M. Ozawa, <i>Phys. Rev. A</i> 67 (2003); J. Erhart et al., <i>Nature Physics</i> 8 (2012); L. A. Rozema et al., <i>Phys. Rev. Lett.</i> 109 (2012).</p>
+</footer>
+<div id="tip" role="status"></div>
+
+<script>
+{
+const C = {p1:'#2f6fd1', p2:'#c2307a', tot:'#9a6e12', ink:'#1d1d1f', muted:'#5c5a55', rule:'#e2d9c3', navy:'#14284b', paper:'#fffdf7', grey:'#b9b2a3'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x));
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return x >= 0 ? y : -y; };
+// model: r = Δy / d.  D = erf(1/(2√2 r)),  V = exp(-1/(8 r²))
+const Dof = r => r > 900 ? 0 : erf(1 / (2 * Math.SQRT2 * r));
+const Vof = r => r > 900 ? 1 : Math.exp(-1 / (8 * r * r));
+const RMIN = 0.06, RMAX = 3;
+const rOf = v => RMIN * Math.pow(RMAX / RMIN, v / 100);
+const vOf = r => 100 * Math.log(r / RMIN) / Math.log(RMAX / RMIN);
+const env = u => Math.exp(-u * u / (2 * 1.7 * 1.7));
+let r = rOf(45), lightsOff = false;
+
+function setup(cv) {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  c.font = '13px "Source Serif 4", Georgia, serif';
+  return {c, w, h};
+}
+function axis(c, x0, y0, x1) { c.strokeStyle = C.rule; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y0 + .5); c.lineTo(x1, y0 + .5); c.stroke(); }
+function curve(c, xs, ys, color, width, dash) {
+  c.save(); c.strokeStyle = color; c.lineWidth = width; c.lineJoin = 'round'; if (dash) c.setLineDash(dash);
+  c.beginPath(); xs.forEach((x, i) => i ? c.lineTo(x, ys[i]) : c.moveTo(x, ys[i])); c.stroke(); c.restore();
+}
+
+/* ---------- panel A: at the wall ---------- */
+function drawA() {
+  const {c, w, h} = setup(cvA);
+  const L = 10, R = w - 10, T = 14, B = h - 30, X = x => L + (x + 2) / 4 * (R - L), Y = v => B - v * (B - T) * 0.92;
+  axis(c, L, B, R);
+  c.fillStyle = C.muted; c.textAlign = 'center';
+  [[-0.5, 'hole 2'], [0.5, 'hole 1']].forEach(([x, t]) => { c.fillText(t, X(x), h - 10); c.fillRect(X(x) - .5, B, 1, 5); });
+  if (lightsOff) { c.fillStyle = C.muted; c.font = 'italic 15px "Source Serif 4", Georgia, serif'; c.fillText('Lights off: no flash, no information', w / 2, (T + B) / 2); return; }
+  const xs = [], g1 = [], g2 = [], ov = [];
+  for (let i = 0; i <= 240; i++) { const x = -2 + 4 * i / 240; xs.push(X(x));
+    const a = Math.exp(-((x - .5) ** 2) / (2 * r * r)), b = Math.exp(-((x + .5) ** 2) / (2 * r * r)); g1.push(a); g2.push(b); ov.push(Math.min(a, b)); }
+  const fill = (vals, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(xs[0], B); vals.forEach((v, i) => c.lineTo(xs[i], Y(v))); c.lineTo(xs[xs.length - 1], B); c.closePath(); c.fill(); };
+  fill(g1, 'rgba(47,111,209,.16)'); fill(g2, 'rgba(194,48,122,.14)'); fill(ov, 'rgba(120,112,98,.38)');
+  curve(c, xs, g2.map(Y), C.p2, 2); curve(c, xs, g1.map(Y), C.p1, 2);
+}
+
+/* ---------- panel B: on the screen ---------- */
+const U = 4.2, dots = []; let dotTimer = null;
+const pat = (u, V) => env(u) * (1 + V * Math.cos(2 * Math.PI * u)) / 2;
+function sample(V) { for (;;) { const u = (Math.random() * 2 - 1) * U; if (Math.random() < pat(u, V)) return u; } }
+function geomB(w, h) { const L = 34, R = w - 10, T = 12, B = h - 64; return {L, R, T, B, X: u => L + (u + U) / (2 * U) * (R - L), Y: v => B - v * (B - T)}; }
+function drawB(hover) {
+  const {c, w, h} = setup(cvB), V = Vof(lightsOff ? 999 : r), g = geomB(w, h);
+  axis(c, g.L, g.B, g.R);
+  c.fillStyle = C.muted; c.textAlign = 'center';
+  for (let k = -4; k <= 4; k++) { const x = g.X(k); c.fillRect(x - .5, g.B, 1, 4); if (k % 2 === 0 || w > 520) c.fillText(k === 0 ? '0' : k + '', x, g.B + 17); }
+  c.fillText('sideways momentum p_y, in units of h/d', (g.L + g.R) / 2, g.B + 33);
+  const xs = [], ys = [], yr = [];
+  for (let i = 0; i <= 600; i++) { const u = -U + 2 * U * i / 600; xs.push(g.X(u)); ys.push(g.Y(pat(u, V))); yr.push(g.Y(env(u) / 2)); }
+  curve(c, xs, yr, C.muted, 1.5, [5, 4]);
+  curve(c, xs, ys, C.tot, 2);
+  // simulated arrivals strip
+  const sT = h - 22, sB = h - 4;
+  c.fillStyle = 'rgba(20,40,75,.55)';
+  for (const d of dots) c.fillRect(g.X(d.u) - .8, sT + d.j * (sB - sT), 1.6, 1.6);
+  c.textAlign = 'left'; c.fillStyle = C.muted; c.fillText('arrivals', 2, sT + 12);
+  if (hover != null) {
+    const x = g.X(hover); c.strokeStyle = C.navy; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, g.T); c.lineTo(x, g.B); c.stroke(); c.setLineDash([]);
+    c.fillStyle = C.tot; c.strokeStyle = C.paper; c.lineWidth = 2; c.beginPath(); c.arc(x, g.Y(pat(hover, V)), 4.5, 0, 7); c.fill(); c.stroke();
+  }
+}
+function restartDots() {
+  dots.length = 0; clearTimeout(dotTimer);
+  const V = Vof(lightsOff ? 999 : r), N = 1400;
+  if (reduce) { for (let i = 0; i < N; i++) dots.push({u: sample(V), j: Math.random()}); drawB(); return; }
+  const step = () => { for (let i = 0; i < 28 && dots.length < N; i++) dots.push({u: sample(V), j: Math.random()}); drawB(hoverU); if (dots.length < N) dotTimer = setTimeout(step, 30); };
+  step();
+}
+
+/* ---------- panel C: duality quarter circle ---------- */
+function drawC() {
+  const {c, w, h} = setup(cvC);
+  const s = Math.min(w - 50, h - 46), L = 36, B = h - 32, X = d => L + d * s, Y = v => B - v * s;
+  c.fillStyle = 'rgba(154,110,18,.10)'; c.beginPath(); c.moveTo(X(0), Y(0));
+  for (let i = 0; i <= 60; i++) { const a = Math.PI / 2 * i / 60; c.lineTo(X(Math.cos(a)), Y(Math.sin(a))); } c.closePath(); c.fill();
+  c.strokeStyle = C.muted; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i <= 60; i++) { const a = Math.PI / 2 * i / 60; i ? c.lineTo(X(Math.cos(a)), Y(Math.sin(a))) : c.moveTo(X(1), Y(0)); } c.stroke();
+  axis(c, X(0), Y(0), X(1)); c.strokeStyle = C.rule; c.beginPath(); c.moveTo(X(0) + .5, Y(0)); c.lineTo(X(0) + .5, Y(1)); c.stroke();
+  const xs = [], ys = []; for (let v = 0; v <= 100; v += 1) { const rr = rOf(v); xs.push(X(Dof(rr))); ys.push(Y(Vof(rr))); }
+  xs.push(X(0)); ys.push(Y(1)); curve(c, xs, ys, C.tot, 2);
+  c.fillStyle = C.muted; c.textAlign = 'center'; c.fillText('path information 𝒟 →', X(.5), B + 22);
+  c.save(); c.translate(12, Y(.5)); c.rotate(-Math.PI / 2); c.fillText('fringe visibility 𝒱 →', 0, 0); c.restore();
+  c.textAlign = 'left'; c.fillText('allowed: 𝒟² + 𝒱² ≤ 1', X(.08), Y(.16));
+  c.fillText('forbidden', X(.78), Y(.97));
+  const rr = lightsOff ? 999 : r, d = Dof(rr), v = Vof(rr);
+  c.fillStyle = C.navy; c.strokeStyle = C.paper; c.lineWidth = 2.5; c.beginPath(); c.arc(X(d), Y(v), 6, 0, 7); c.fill(); c.stroke();
+}
+
+/* ---------- section figures ---------- */
+function drawM() {
+  const {c, w, h} = setup(cvM), L = 14, R = w - 14, T = 16, B = h - 36, Um = 2.3, X = u => L + (u + Um) / (2 * Um) * (R - L), Y = v => B - v * (B - T);
+  axis(c, L, B, R);
+  const xs = [], ys = []; for (let i = 0; i <= 500; i++) { const u = -Um + 2 * Um * i / 500; xs.push(X(u)); ys.push(Y(env(u * .6) * (1 + Math.cos(2 * Math.PI * u)) / 2)); }
+  curve(c, xs, ys, C.tot, 2);
+  c.fillStyle = C.muted; c.textAlign = 'center';
+  for (let k = -2; k <= 2; k++) { c.fillRect(X(k) - .5, B, 1, 4); c.fillText(k + '', X(k), B + 17); }
+  c.fillText('p_y in units of h/d', w / 2, B + 32);
+  const br = (u0, u1, y, t) => { c.strokeStyle = C.navy; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(u0), y + 6); c.lineTo(X(u0), y); c.lineTo(X(u1), y); c.lineTo(X(u1), y + 6); c.stroke();
+    c.fillStyle = C.navy; c.fillText(t, (X(u0) + X(u1)) / 2, y - 6); };
+  br(0, .5, T + 30, 'h/2d'); br(0, 1, T + 6, 'h/d');
+}
+let hoverP = null;
+function drawP() {
+  const {c, w, h} = setup(cvP), L = 40, R = w - 14, T = 14, B = h - 40, X = v => L + v / 100 * (R - L), Y = q => B - q * (B - T);
+  axis(c, L, B, R);
+  c.fillStyle = C.muted; c.textAlign = 'right'; [0, .5, 1].forEach(q => { c.fillText(q.toFixed(1), L - 6, Y(q) + 4); c.strokeStyle = C.rule; c.beginPath(); c.moveTo(L, Y(q) + .5); c.lineTo(R, Y(q) + .5); c.stroke(); });
+  c.textAlign = 'center';
+  [0.1, 0.3, 1, 3].forEach(rr => { const x = X(vOf(rr)); c.fillRect(x - .5, B, 1, 4); c.textAlign = rr === 3 ? 'right' : 'center'; c.fillText('Δy = ' + rr + ' d', rr === 3 ? R : x, B + 16); });
+  c.textAlign = 'center';
+  c.fillText('← sharper measurement        blurrier measurement →', (L + R) / 2, B + 33);
+  const xs = [], d = [], v = []; for (let i = 0; i <= 100; i++) { const rr = rOf(i); xs.push(X(i)); d.push(Y(Dof(rr))); v.push(Y(Vof(rr))); }
+  curve(c, xs, d, C.p2, 2); curve(c, xs, v, C.p1, 2);
+  c.textAlign = 'left'; c.fillStyle = C.ink;
+  c.fillText('path information 𝒟', X(3), Y(1) + 18);
+  c.textAlign = 'right'; c.fillText('fringe visibility 𝒱', X(98), Y(1) + 18);
+  if (hoverP != null) { const x = X(hoverP), rr = rOf(hoverP);
+    c.strokeStyle = C.navy; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, T); c.lineTo(x, B); c.stroke(); c.setLineDash([]);
+    [[Dof(rr), C.p2], [Vof(rr), C.p1]].forEach(([q, col]) => { c.fillStyle = col; c.strokeStyle = C.paper; c.lineWidth = 2; c.beginPath(); c.arc(x, Y(q), 4.5, 0, 7); c.fill(); c.stroke(); }); }
+}
+
+/* ---------- readouts, controls, hover ---------- */
+const fmt = x => x.toFixed(2);
+function readouts() {
+  const rr = lightsOff ? 999 : r, d = Dof(rr), v = Vof(rr);
+  rD.textContent = fmt(d); rV.textContent = fmt(v);
+  bD.style.width = (d * 100) + '%'; bV.style.width = (v * 100) + '%';
+  rX.textContent = lightsOff
+    ? 'No light, so no position measurement and no kick: full fringes, no idea which hole.'
+    : `Position blur Δy = ${r.toFixed(2)} d  →  smallest momentum kick Δp_y = ħ/2Δy = ${(1 / (4 * Math.PI * r)).toFixed(2)} h/d.  `
+      + (r < 0.25 ? 'The hole is clear; the kick exceeds half a fringe (0.50 h/d is bright → dark), so fringes are gone.'
+      : r < 0.8 ? 'In between: partial path information, partial fringes.'
+      : 'The flash is too blurry to name the hole; the kick is small, so fringes survive.');
+}
+function update() {
+  drawA(); drawC(); readouts(); restartDots();
+  document.querySelectorAll('.presets button').forEach(b => b.classList.toggle('on', lightsOff ? b.dataset.r === '999' : Math.abs(+b.dataset.r - r) < 0.005));
+}
+sl.addEventListener('input', () => { lightsOff = false; r = rOf(+sl.value); update(); });
+document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.r === '999') { lightsOff = true; sl.value = 100; } else { lightsOff = false; r = +b.dataset.r; sl.value = vOf(r); }
+  update();
+}));
+
+const tip = document.getElementById('tip');
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.max(8, e.clientY - tip.offsetHeight - 12);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+const hideTip = () => { tip.style.opacity = 0; };
+let hoverU = null;
+cvB.addEventListener('pointermove', e => {
+  const rect = cvB.getBoundingClientRect(), g = geomB(rect.width, rect.height);
+  const u = (e.clientX - rect.left - g.L) / (g.R - g.L) * 2 * U - U;
+  if (u < -U || u > U) { hoverU = null; hideTip(); drawB(); return; }
+  hoverU = u; drawB(u);
+  const V = Vof(lightsOff ? 999 : r);
+  showTip(e, `p<sub>y</sub> = ${u.toFixed(2)} h/d<br>arrival rate ${pat(u, V).toFixed(2)}<br>without interference ${(env(u) / 2).toFixed(2)}`);
+});
+cvB.addEventListener('pointerleave', () => { hoverU = null; hideTip(); drawB(); });
+cvP.addEventListener('pointermove', e => {
+  const rect = cvP.getBoundingClientRect(), L = 40, R = rect.width - 14;
+  const v = (e.clientX - rect.left - L) / (R - L) * 100;
+  if (v < 0 || v > 100) { hoverP = null; hideTip(); drawP(); return; }
+  hoverP = v; drawP(); const rr = rOf(v);
+  showTip(e, `Δy = ${rr.toFixed(2)} d<br>path information 𝒟 = ${fmt(Dof(rr))}<br>fringe visibility 𝒱 = ${fmt(Vof(rr))}`);
+});
+cvP.addEventListener('pointerleave', () => { hoverP = null; hideTip(); drawP(); });
+
+const tb = document.querySelector('#tbl tbody');
+tb.innerHTML = [0.06, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 3].map(rr => { const d = Dof(rr), v = Vof(rr);
+  return `<tr><td>${rr}</td><td>${fmt(d)}</td><td>${fmt(v)}</td><td>${fmt(d * d + v * v)}</td></tr>`; }).join('');
+
+const redrawAll = () => { drawA(); drawB(hoverU); drawC(); drawM(); drawP(); };
+const ro = new ResizeObserver(() => redrawAll());
+[cvA, cvB, cvC, cvM, cvP].forEach(cv => ro.observe(cv));
+document.fonts && document.fonts.ready.then(redrawAll);
+update(); drawM(); drawP();
+}
+</script>
+</body>
+</html>

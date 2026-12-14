@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amplitudes add: from two holes to quantum computers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, chtml: { scale: 1.02 }, options: { enableMenu: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{--navy:#14284b;--navy2:#1f3a66;--gold:#9a6e12;--goldsoft:#efe2bf;--cream:#faf6ec;--paper:#fffdf7;--ink:#1d1d1f;--muted:#5c5a55;--rule:#e2d9c3;
+  --p1:#2f6fd1;--p2:#c2307a;--tot:#9a6e12}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.65 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",serif;color:var(--navy);line-height:1.1}
+a{color:var(--navy2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{background:var(--navy);color:#f4ecd6;padding:34px 20px 30px;border-bottom:4px solid var(--gold)}
+.mast .in{max-width:1180px;margin:0 auto}
+.kick{color:#e9d29b;font-size:15px}
+.mast h1{color:#fff;font-size:clamp(34px,5vw,50px);margin:6px 0 12px}
+.lead{max-width:880px;font-size:19px;color:#ece4d0;margin:0}
+.lead b{color:#fff}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:12px 20px}
+nav.scroll a{flex:none;font-size:15px;text-decoration:none;border:1px solid var(--rule);background:var(--paper);border-radius:18px;padding:6px 14px;color:var(--ink)}
+nav.scroll a:hover{border-color:var(--gold)}
+@media (min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;background:var(--cream);max-width:none;padding-left:max(20px,calc((100% - 1180px)/2));padding-right:max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--rule)}}
+</style>
+<header class="mast"><div class="in">
+  <div class="kick">A companion to <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37, section 37–7: First principles of quantum mechanics</div>
+  <h1>Amplitudes add: from two holes to quantum computers</h1>
+  <p class="lead">“When an event can occur in several alternative ways, the probability amplitude for the event is the sum of the probability amplitudes for each way.” <b>Feynman draws the rule from the double slit, then states it as a law. That law becomes his path integral, explains why classical mechanics works, and is the working principle of a quantum computer.</b></p>
+</div></header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#arrows">Arrows that add</a><a href="#routes">Multiply along, add across</a><a href="#classical">Infinitely many holes</a>
+  <a href="#other">Other alternatives</a><a href="#qubit">A one-qubit computer</a><a href="#grover">Computing by interference</a>
+  <a href="#entangle">Why it’s hard to simulate</a><a href="#history">Who proposed it</a><a href="#takeaway">Takeaway</a>
+</nav>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:10px 20px 60px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:980px){.panels{grid-template-columns:minmax(0,1fr)}}
+.panel h3{font-size:19px;margin:0 0 2px}
+.panel .sub{font-size:14px;color:var(--muted);margin:0 0 6px}
+.panel canvas{display:block;width:100%;height:250px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);margin-top:4px}
+.key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.key i.dash{background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 7px)}
+.controls{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.controls{grid-template-columns:minmax(0,1fr)}}
+label.sl{display:block;font-weight:600;margin-bottom:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:-8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.seg .lbl{font-weight:600;margin-right:4px}
+.seg button,.btn{font:600 15px "Source Serif 4",serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+.seg button:hover,.seg button.on,.btn:hover{background:var(--navy);color:#f4ecd6;border-color:var(--navy)}
+.btn.pri{background:var(--navy);color:#f4ecd6;border-color:var(--navy)}
+button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--navy2);outline-offset:2px}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.read{background:var(--cream);border-radius:10px;padding:10px 12px}
+.read .n{font:800 32px/1 "Playfair Display",serif;color:var(--navy)}
+.read .l{font-size:14px;color:var(--muted);margin-top:4px}
+.read.wide{grid-column:1/-1;font-size:16px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+#tip{position:fixed;pointer-events:none;background:var(--navy);color:#f4ecd6;font-size:14px;line-height:1.35;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:20}
+.sec{margin-top:50px}
+.sec > h2{font-size:clamp(28px,3.4vw,38px);margin:0 0 8px}
+.intro{max-width:72ch;margin:0 0 16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.eq{background:var(--paper);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:6px 16px;margin:12px 0;overflow-x:auto;overflow-y:hidden}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+</style>
+<main>
+
+<section id="arrows" class="sec" style="margin-top:20px">
+  <h2>Arrows that add</h2>
+  <p class="intro">Each way of getting to the detector has an amplitude: an arrow with a length and a direction (its phase). <b>Feynman’s rule: put the arrows head to tail; the probability is the square of the arrow from start to finish.</b> Move the detector and watch the arrow from hole 2 swing around.</p>
+  <div class="card">
+    <div class="panels">
+      <div class="panel"><h3>The two ways</h3><p class="sub">Electron gun, two holes, detector</p><canvas id="a1" aria-label="Two paths from the gun through the two holes to the detector"></canvas>
+        <div class="key"><span><i style="background:var(--p1)"></i>via hole 1, amplitude $\phi_1$</span><span><i style="background:var(--p2)"></i>via hole 2, $\phi_2$</span></div></div>
+      <div class="panel"><h3>The arrows</h3><p class="sub">$\phi_1$, then $\phi_2$ head to tail; gold is the sum</p><canvas id="a2" aria-label="Amplitude arrows added head to tail"></canvas>
+        <div class="key"><span><i style="background:var(--tot)"></i>$\phi_1+\phi_2$</span></div></div>
+      <div class="panel"><h3>The pattern</h3><p class="sub">Probability at every detector position</p><canvas id="a3" aria-label="Interference pattern with the detector position marked"></canvas>
+        <div class="key"><span><i style="background:var(--tot)"></i>what you measure</span><span><i class="dash"></i>the other rule, for comparison</span></div></div>
+    </div>
+    <div class="controls">
+      <div>
+        <label class="sl" for="xs">Detector position</label>
+        <input id="xs" type="range" min="-3" max="3" step="0.01" value="0.3">
+        <div class="ends"><span>lower</span><span>centre</span><span>higher</span></div>
+        <div class="seg" role="group" aria-label="Which-way detector"><span class="lbl">Watching which hole?</span>
+          <button type="button" data-w="0" class="on">No: add amplitudes</button><button type="button" data-w="1">Yes: add probabilities</button></div>
+      </div>
+      <div class="reads">
+        <div class="read"><div class="n" id="r1">—</div><div class="l" id="r1l">$|\phi_1+\phi_2|^2$, interference</div></div>
+        <div class="read"><div class="n" id="r2">—</div><div class="l">$|\phi_1|^2+|\phi_2|^2$, no interference</div></div>
+        <div class="read wide" id="r3"></div>
+      </div>
+    </div>
+    <p class="note">Principle 1: probability $=|\phi|^2$. Principle 2: alternatives nobody records, so add the arrows. Principle 3: if the apparatus can tell which way, add the probabilities instead, and the interference is lost.</p>
+  </div>
+</section>
+
+<section id="routes" class="sec">
+  <h2>Multiply along a route, add across routes</h2>
+  <p class="intro">Add more walls and more holes. <b>Along one route, the amplitudes for each leg multiply (their phases add). Across different routes, the amplitudes add.</b> With $n$ holes in each of $w$ walls there are $n^w$ routes, and every one contributes an arrow.</p>
+  <div class="card">
+    <div class="panels" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr)">
+      <div class="panel"><h3>Every route</h3><p class="sub" id="nroutes">—</p><canvas id="b1" aria-label="All routes through the walls to the detector"></canvas></div>
+      <div class="panel"><h3>One arrow per route</h3><p class="sub">All the routes’ arrows head to tail</p><canvas id="b2" aria-label="Chain of route arrows and their sum"></canvas>
+        <div class="key"><span><i style="background:var(--p1)"></i>one route’s arrow</span><span><i style="background:var(--tot)"></i>sum</span></div></div>
+      <div class="panel"><h3>The pattern</h3><p class="sub">Relative probability along the screen</p><canvas id="b3" aria-label="Detection pattern for this arrangement"></canvas></div>
+    </div>
+    <div class="controls">
+      <div>
+        <div class="seg" role="group" aria-label="Number of walls"><span class="lbl">Walls</span><button type="button" data-nw="1" class="on">1</button><button type="button" data-nw="2">2</button><button type="button" data-nw="3">3</button></div>
+        <div class="seg" role="group" aria-label="Holes per wall"><span class="lbl">Holes in each</span><button type="button" data-nh="2" class="on">2</button><button type="button" data-nh="3">3</button><button type="button" data-nh="4">4</button><button type="button" data-nh="5">5</button></div>
+      </div>
+      <div>
+        <label class="sl" for="xb">Detector position</label>
+        <input id="xb" type="range" min="-4" max="4" step="0.01" value="0.6">
+      </div>
+    </div>
+    <div class="eq" style="margin-top:14px">$$\phi(\text{gun}\to x)=\sum_{\text{routes}}\ \prod_{\text{legs}}\langle \text{end of leg}\,|\,\text{start of leg}\rangle$$</div>
+  </div>
+</section>
+
+<section id="classical" class="sec">
+  <h2>Infinitely many holes: the path integral, and why Newton works</h2>
+  <div class="two">
+    <div>
+      <p>Keep adding holes until the wall is gone. The alternatives are now <i>every</i> path from start to finish, and each contributes an arrow with phase $S/\hbar$, where $S$ is the classical action along the path:</p>
+      <div class="eq">$$\phi(A\to B)=\sum_{\text{all paths}} e^{\,iS[\text{path}]/\hbar}.$$</div>
+      <p>This is Feynman’s path integral (thesis 1942, published 1948). The figure sums the paths that pass through every point of one plane. Paths far from the straight line have rapidly changing phase: their arrows curl into tight circles and cancel. <b>Only a narrow band around the path of stationary action survives, and that path is Newton’s trajectory.</b> Shrink the wavelength (or, in general, make $S \gg \hbar$) and the band narrows to a line: classical mechanics.</p>
+      <label class="sl" for="lam">Wavelength (smaller = more classical)</label>
+      <input id="lam" type="range" min="0" max="100" step="0.5" value="55">
+      <div class="ends"><span>short: bullets</span><span>long: electrons, light</span></div>
+      <p class="note" id="zoneText"></p>
+    </div>
+    <div class="card" style="padding:14px">
+      <canvas id="c1" style="display:block;width:100%;height:200px" aria-label="Paths from A to B through one plane"></canvas>
+      <canvas id="c2" style="display:block;width:100%;height:260px;margin-top:8px" aria-label="Spiral formed by adding all the path arrows"></canvas>
+      <div class="key"><span><i style="background:var(--tot)"></i>paths in the band that counts, and their arrows</span><span><i style="background:#b9b2a3"></i>paths that cancel</span><span><i style="background:var(--navy)"></i>total arrow</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards4{grid-template-columns:minmax(0,1fr)}}
+.cards4 .card{padding:16px 16px}
+.cards4 h3{font-size:19px;margin:0 0 6px}
+.cards4 p{font-size:16px;margin:0 0 .6em}
+.cards4 .f{font-size:15px;color:var(--navy2);background:var(--cream);border-radius:8px;padding:6px 10px}
+</style>
+<section id="other" class="sec">
+  <h2>The alternatives need not be holes</h2>
+  <p class="intro">The rule applies to <i>any</i> ways an event can happen that nothing records.</p>
+  <div class="cards4">
+    <div class="card"><h3>Identical particles</h3><p>Two identical particles scatter: “A to detector 1, B to detector 2” and the swapped version cannot be told apart. Add for bosons, subtract for fermions.</p><div class="f">$f(\theta)\pm f(\pi-\theta)$: at 90°, bosons double, fermions vanish. The minus sign is the exclusion principle.</div></div>
+    <div class="card"><h3>Interferometers</h3><p>In a Mach–Zehnder interferometer, light can take either arm. The two arms play the part of the two holes.</p><div class="f">Shift one arm by half a wavelength and the output switches ports.</div></div>
+    <div class="card"><h3>Crystals</h3><p>An X-ray or electron bounces off millions of atomic planes. Each plane is an alternative; they reinforce only at special angles.</p><div class="f">Bragg: $2a\sin\theta = n\lambda$.</div></div>
+    <div class="card"><h3>Atomic transitions</h3><p>An atom can get from one state to another through several intermediate states. Their amplitudes add and can cancel.</p><div class="f">Behind “dark states” and electromagnetically induced transparency.</div></div>
+  </div>
+</section>
+
+<style>
+.map{display:grid;gap:8px;margin:12px 0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center}
+.mrow > div{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:9px 12px;font-size:16px}
+.mrow .ar{text-align:center;color:var(--gold);font-weight:800;border:0;background:none;padding:0}
+.mhead > div{background:none;border:0;font-weight:700;color:var(--gold);padding:0 12px;font-size:15px}
+.bars{display:grid;gap:10px;margin-top:10px}
+.brow{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:16px}
+.btrack{height:22px;background:var(--rule);border-radius:4px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;background:var(--navy);transition:width .15s}
+</style>
+<section id="qubit" class="sec">
+  <h2>The double slit is a one-qubit computer</h2>
+  <div class="two">
+    <div>
+      <p>Rename the holes and you have a qubit. Splitting into two paths is a Hadamard gate; recombining them and looking at the output is the measurement. <b>The phase between the paths decides the answer.</b></p>
+      <div class="map">
+        <div class="mrow mhead"><div>Feynman, 37–7</div><div></div><div>Quantum computing</div></div>
+        <div class="mrow"><div>through hole 1 / hole 2</div><div class="ar">→</div><div>qubit state $|0\rangle$ / $|1\rangle$</div></div>
+        <div class="mrow"><div>probability $=|\phi|^2$</div><div class="ar">→</div><div>measuring gives each outcome with probability $|\text{amplitude}|^2$</div></div>
+        <div class="mrow"><div>indistinguishable ways: add amplitudes</div><div class="ar">→</div><div>a computation is engineered interference among routes through the circuit</div></div>
+        <div class="mrow"><div>which-way known: interference lost</div><div class="ar">→</div><div>any leak of information (decoherence) destroys the computation</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <canvas id="q1" style="display:block;width:100%;height:190px" aria-label="Interferometer: two paths, a phase shifter, two outputs"></canvas>
+      <label class="sl" for="ph" style="margin-top:8px">Phase between the two paths</label>
+      <input id="ph" type="range" min="0" max="360" step="1" value="60">
+      <div class="seg" role="group" aria-label="Lamp"><span class="lbl">A lamp watching the paths?</span><button type="button" data-l="0" class="on">Off</button><button type="button" data-l="1">On (decoherence)</button></div>
+      <div class="bars">
+        <div class="brow"><span>Output 0</span><div class="btrack"><div class="bfill" id="b0"></div></div><b id="v0">—</b></div>
+        <div class="brow"><span>Output 1</span><div class="btrack"><div class="bfill" id="b1b"></div></div><b id="v1">—</b></div>
+      </div>
+      <p class="note">$P(0)=\cos^2(\varphi/2)$, $P(1)=\sin^2(\varphi/2)$. With the lamp on, it’s 50–50 whatever the phase.</p>
+    </div>
+  </div>
+</section>
+
+<section id="grover" class="sec">
+  <h2>Computing by interference: Grover’s search</h2>
+  <p class="intro">Sixteen boxes, one holds the prize. A classical search opens 8 on average. Grover’s algorithm (1996) starts with equal amplitude in every box, then repeats two steps that make the prize’s amplitude grow, <b>like brightening one fringe of a pattern</b>. After three rounds you open the right box 96% of the time. Run it yourself.</p>
+  <div class="card">
+    <canvas id="g1" style="display:block;width:100%;height:300px" aria-label="Bar chart of the sixteen amplitudes"></canvas>
+    <div class="controls" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+      <div class="seg" style="margin-top:0">
+        <button type="button" class="btn" id="gO">1. Flip the prize’s sign</button>
+        <button type="button" class="btn" id="gD">2. Reflect about the average</button>
+        <button type="button" class="btn pri" id="gS">One full round</button>
+        <button type="button" class="btn" id="gR">Start over</button>
+      </div>
+      <div class="reads">
+        <div class="read"><div class="n" id="gP">6%</div><div class="l">chance of opening the prize box</div></div>
+        <div class="read"><div class="n" id="gK">0</div><div class="l">rounds done (best: 3)</div></div>
+        <div class="read wide" id="gT">Every box starts with amplitude 1/4, so each has a 1/16 chance.</div>
+      </div>
+    </div>
+    <p class="note">Bars show signed amplitudes (one axis, zero in the middle). The dashed line is the average amplitude, used by step 2. A fourth round overshoots and the chance falls to 58%: interference, not brute force.</p>
+  </div>
+</section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:900px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.num{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.num .q{font-size:15px;color:var(--gold);font-weight:700}
+.num .v{font:800 30px/1.1 "Playfair Display",serif;color:var(--navy);margin:4px 0}
+.num p{font-size:15px;margin:0;color:var(--muted)}
+.callout{background:var(--paper);border-left:4px solid var(--navy);border-radius:0 12px 12px 0;padding:12px 18px;margin-top:18px;max-width:80ch}
+</style>
+<section id="entangle" class="sec">
+  <h2>Why it’s hard to simulate: entanglement</h2>
+  <p class="intro">Interference alone isn’t enough; classical waves interfere too. The advantage needs <b>entanglement</b>: then the alternatives being summed are joint histories of all $n$ qubits, and there are $2^n$ amplitudes to keep track of.</p>
+  <div class="nums">
+    <div class="num"><div class="q">1 qubit</div><div class="v">2</div><p>amplitudes: the double slit</p></div>
+    <div class="num"><div class="q">10 qubits</div><div class="v">1,024</div><p>easy on a laptop</p></div>
+    <div class="num"><div class="q">50 qubits</div><div class="v">≈ 10<sup>15</sup></div><p>petabytes just to store them</p></div>
+    <div class="num"><div class="q">300 qubits</div><div class="v">≈ 2 × 10<sup>90</sup></div><p>more than the ≈ 10<sup>80</sup> atoms in the observable universe</p></div>
+  </div>
+  <div class="callout"><b>Not “trying every answer at once.”</b> A measurement returns one outcome, with probability $|\phi|^2$. Without well-arranged interference, superposition is just an expensive random-number generator.</div>
+  <div class="callout"><b>Error correction checks without asking which hole.</b> Any stray photon that could reveal a qubit’s state acts like Feynman’s lamp. Quantum error correction measures only combinations of qubits (“are these two the same?”) that reveal whether an error happened, never the data itself, so the interference survives.</div>
+</section>
+
+<style>
+.tl{margin:16px 0 0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:baseline;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+.row .y{font:800 22px/1 "Playfair Display",serif;color:var(--gold)}
+.row b{color:var(--navy)}
+.row.fey{border-left:4px solid var(--gold)}
+</style>
+<section id="history" class="sec">
+  <h2>Did Feynman propose quantum computing?</h2>
+  <p class="intro">Yes: he supplied the founding argument, though not alone, and the algorithms came from others. Feynman’s entries are marked in gold.</p>
+  <div class="tl">
+    <div class="row fey"><span class="y">1942–48</span><span><b>Feynman’s path integral.</b> His thesis (1942) and <i>Reviews of Modern Physics</i> paper (1948) rebuild quantum mechanics as a sum over all paths.</span></div>
+    <div class="row fey"><span class="y">1962</span><span><b>This lecture.</b> Chapter 37 states the rule for undergraduates: amplitudes for indistinguishable alternatives add.</span></div>
+    <div class="row"><span class="y">1980</span><span><b>Paul Benioff</b> shows a computer could be a purely quantum-mechanical system, a quantum Turing machine, without claiming a speed-up.</span></div>
+    <div class="row"><span class="y">1980</span><span><b>Yuri Manin</b>, in <i>Computable and Uncomputable</i>, suggests quantum automata might outperform classical ones; little known in the West.</span></div>
+    <div class="row fey"><span class="y">1981</span><span><b>Feynman, “Simulating Physics with Computers”</b> (MIT talk; published 1982). Classical computers can’t efficiently simulate quantum systems, so build computers from quantum parts. “Nature isn’t classical, dammit.”</span></div>
+    <div class="row fey"><span class="y">1985</span><span><b>Feynman, “Quantum Mechanical Computers.”</b> Sketches reversible quantum logic gates and computation as a quantum system’s natural evolution.</span></div>
+    <div class="row"><span class="y">1985</span><span><b>David Deutsch</b> defines the universal quantum computer and gives the first problem it solves faster than any classical machine.</span></div>
+    <div class="row"><span class="y">1994</span><span><b>Peter Shor</b>: an efficient quantum algorithm for factoring, which threatens most of today’s encryption. The field takes off.</span></div>
+    <div class="row"><span class="y">1996</span><span><b>Lov Grover</b>: quantum search, the algorithm you ran above.</span></div>
+  </div>
+</section>
+
+<style>
+#takeaway{margin-top:50px;background:var(--navy);color:#ece4d0;border-radius:16px;padding:26px 28px}
+#takeaway h2{color:#fff;font-size:clamp(28px,3.4vw,38px);margin:0 0 10px}
+#takeaway p{max-width:74ch;margin:0 0 .8em;font-size:19px}
+#takeaway b{color:#fff}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:var(--muted)}
+</style>
+<section id="takeaway">
+  <h2>Takeaway</h2>
+  <p><b>One rule runs through all of it: amplitudes for alternatives nobody records add, phases decide what survives, and looking destroys the interference.</b></p>
+  <p>With two holes it gives fringes. With every path it gives the path integral and, in the limit, Newton. With many entangled qubits and carefully chosen phases it gives a quantum computer, which is what Feynman proposed in 1981: let nature do the sum.</p>
+</section>
+</main>
+<footer>
+  <p>Companion page for the reader’s edition of <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37 (Caltech). Figures are idealized models drawn for this page. References: R. P. Feynman, <i>Rev. Mod. Phys.</i> 20 (1948); R. P. Feynman, <i>Int. J. Theor. Phys.</i> 21 (1982); R. P. Feynman, <i>Optics News</i> 11 (1985); P. Benioff, <i>J. Stat. Phys.</i> 22 (1980); Yu. Manin, <i>Computable and Uncomputable</i> (1980); D. Deutsch, <i>Proc. R. Soc. Lond. A</i> 400 (1985); P. Shor, FOCS (1994); L. Grover, STOC (1996).</p>
+</footer>
+<div id="tip" role="status"></div>
+
+<script>
+{
+const C = {p1:'#2f6fd1', p2:'#c2307a', tot:'#9a6e12', ink:'#1d1d1f', muted:'#5c5a55', rule:'#e2d9c3', navy:'#14284b', paper:'#fffdf7', grey:'#b9b2a3'};
+const TAU = Math.PI * 2;
+function setup(cv) {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  c.font = '13px "Source Serif 4", Georgia, serif'; c.lineCap = 'round'; c.lineJoin = 'round';
+  return {c, w, h};
+}
+function line(c, pts, col, wd, dash) { c.save(); c.strokeStyle = col; c.lineWidth = wd; if (dash) c.setLineDash(dash); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.restore(); }
+function arrow(c, x0, y0, x1, y1, col, wd) {
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0), hd = Math.min(11, L * 0.45);
+  c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = wd;
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - Math.cos(a) * hd * .6, y1 - Math.sin(a) * hd * .6); c.stroke();
+  if (L > 2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - hd * Math.cos(a - .42), y1 - hd * Math.sin(a - .42)); c.lineTo(x1 - hd * Math.cos(a + .42), y1 - hd * Math.sin(a + .42)); c.closePath(); c.fill(); }
+  c.restore();
+}
+function dot(c, x, y, col, r) { c.save(); c.fillStyle = col; c.strokeStyle = C.paper; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r || 5, 0, TAU); c.fill(); c.stroke(); c.restore(); }
+const tip = document.getElementById('tip');
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 12) + 'px'; };
+const hideTip = () => { tip.style.opacity = 0; };
+function segBind(sel, cb) { document.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => {
+  b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b); })); }
+
+/* ================= 1. arrows that add ================= */
+let ax = 0.3, watch = false;
+const env = x => Math.exp(-x * x / (2 * 2.4 * 2.4));
+const amp = x => { const a = env(x), d = TAU * x; return {a, d, re: a + a * Math.cos(-d), im: a * Math.sin(-d)}; };
+function A1() {
+  const {c, w, h} = setup(a1), gx = 26, wx = w * 0.45, sx = w - 22, my = h / 2, gap = h * 0.13;
+  const yOf = x => my - x / 3 * (h / 2 - 22);
+  c.fillStyle = C.navy; c.fillRect(gx - 16, my - 9, 26, 18);
+  c.fillStyle = C.ink; c.fillRect(wx - 4, 10, 8, my - gap - 9 - 10); c.fillRect(wx - 4, my - gap + 9, 8, 2 * gap - 18); c.fillRect(wx - 4, my + gap + 9, 8, h - 10 - (my + gap + 9));
+  c.fillStyle = C.muted; c.fillRect(sx, 10, 5, h - 20);
+  const dy = yOf(ax), h1 = [wx, my - gap], h2 = [wx, my + gap];
+  line(c, [[gx + 10, my], h1, [sx, dy]], C.p1, 2); line(c, [[gx + 10, my], h2, [sx, dy]], C.p2, 2);
+  dot(c, sx - 2, dy, C.tot, 6);
+  c.fillStyle = C.muted; c.textAlign = 'right'; c.fillText('1', wx - 10, my - gap + 4); c.fillText('2', wx - 10, my + gap + 4);
+  c.textAlign = 'left'; c.fillText('gun', gx - 16, my + 26);
+  c.textAlign = 'right'; c.fillText('detector', sx - 8, dy - 10);
+  if (watch) { c.fillStyle = C.tot; c.beginPath(); c.arc(wx + 22, my, 7, 0, TAU); c.fill();
+    for (let k = 0; k < 8; k++) { const t = k * Math.PI / 4; line(c, [[wx + 22 + 10 * Math.cos(t), my + 10 * Math.sin(t)], [wx + 22 + 15 * Math.cos(t), my + 15 * Math.sin(t)]], C.tot, 2); }
+    c.textAlign = 'center'; c.fillStyle = C.tot; c.fillText('lamp', wx + 22, my + 32); }
+}
+function A2() {
+  const {c, w, h} = setup(a2), {a, d} = amp(ax);
+  const R = Math.min((w - 60) / 2.1, h * 0.36), ox = 30, oy = h / 2;
+  c.strokeStyle = C.rule; c.beginPath(); c.moveTo(ox - 10, oy + .5); c.lineTo(w - 8, oy + .5); c.stroke();
+  const p1 = [ox + a * R, oy], p2v = [a * R * Math.cos(-d), -a * R * Math.sin(-d)];
+  if (!watch) {
+    const tipx = p1[0] + p2v[0], tipy = p1[1] + p2v[1];
+    arrow(c, ox, oy, p1[0], p1[1], C.p1, 3); arrow(c, p1[0], p1[1], tipx, tipy, C.p2, 3); arrow(c, ox, oy, tipx, tipy, C.tot, 3.5);
+    c.fillStyle = C.ink; c.font = 'italic 14px "Source Serif 4", Georgia, serif';
+    c.fillText('φ₁', ox + a * R * .45, oy - 8); c.fillText('φ₂', p1[0] + p2v[0] * .5 + 6, p1[1] + p2v[1] * .5 - 6);
+  } else {
+    arrow(c, ox, oy, p1[0], p1[1], C.p1, 3); arrow(c, ox, oy, ox + p2v[0], oy + p2v[1], C.p2, 3);
+    c.fillStyle = C.muted; c.textAlign = 'left'; c.fillText('Path is known: don’t join the arrows.', 10, h - 30); c.fillText('Add |φ₁|² + |φ₂|² instead.', 10, h - 12);
+  }
+  dot(c, ox, oy, C.navy, 3.5);
+}
+let a3hover = null;
+const g3 = (w, h) => ({L: 34, R: w - 10, T: 12, B: h - 34});
+function A3() {
+  const {c, w, h} = setup(a3), g = g3(w, h), X = x => g.L + (x + 3) / 6 * (g.R - g.L), Y = v => g.B - v / 4 * (g.B - g.T);
+  c.strokeStyle = C.rule; c.beginPath(); c.moveTo(g.L, g.B + .5); c.lineTo(g.R, g.B + .5); c.stroke();
+  c.fillStyle = C.muted; c.textAlign = 'right'; [0, 2, 4].forEach(v => c.fillText(v, g.L - 6, Y(v) + 4));
+  c.textAlign = 'center'; c.fillText('detector position (in fringe spacings)', (g.L + g.R) / 2, h - 8);
+  const xs = [], i12 = [], isum = [];
+  for (let i = 0; i <= 500; i++) { const x = -3 + 6 * i / 500, q = amp(x); xs.push(X(x)); i12.push(Y(q.re * q.re + q.im * q.im)); isum.push(Y(2 * q.a * q.a)); }
+  line(c, xs.map((x, i) => [x, watch ? i12[i] : isum[i]]), C.muted, 1.5, [5, 4]);
+  line(c, xs.map((x, i) => [x, watch ? isum[i] : i12[i]]), C.tot, 2.2);
+  const q = amp(ax), v = watch ? 2 * q.a * q.a : q.re * q.re + q.im * q.im;
+  c.strokeStyle = C.navy; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(ax), g.T); c.lineTo(X(ax), g.B); c.stroke(); c.setLineDash([]);
+  dot(c, X(ax), Y(v), C.tot, 6);
+  if (a3hover != null) { const qq = amp(a3hover), vv = watch ? 2 * qq.a * qq.a : qq.re * qq.re + qq.im * qq.im; dot(c, X(a3hover), Y(vv), C.navy, 4); }
+}
+function readA() {
+  const q = amp(ax), p12 = q.re * q.re + q.im * q.im, ps = 2 * q.a * q.a;
+  r1.textContent = p12.toFixed(2); r2.textContent = ps.toFixed(2);
+  const deg = ((q.d * 180 / Math.PI) % 360 + 360) % 360;
+  r3.innerHTML = watch ? '<b>Watching:</b> the arrows are not joined, so the measured probability is the sum of squares. The fringes are gone.'
+    : `Phase difference ${deg.toFixed(0)}°. ` + (deg < 40 || deg > 320 ? 'The arrows point the same way: <b>constructive</b>, up to twice the sum of squares.' : deg > 140 && deg < 220 ? 'The arrows point opposite ways: <b>destructive</b>, nearly zero.' : 'Partly aligned: in between.');
+}
+const drawA = () => { A1(); A2(); A3(); readA(); };
+xs.addEventListener('input', () => { ax = +xs.value; drawA(); });
+segBind('[data-w]', b => { watch = b.dataset.w === '1'; drawA(); });
+a3.addEventListener('pointermove', e => { const r = a3.getBoundingClientRect(), g = g3(r.width, r.height), x = (e.clientX - r.left - g.L) / (g.R - g.L) * 6 - 3;
+  if (x < -3 || x > 3) { a3hover = null; hideTip(); A3(); return; }
+  a3hover = x; A3(); const q = amp(x); showTip(e, `position ${x.toFixed(2)}<br>add amplitudes: ${(q.re * q.re + q.im * q.im).toFixed(2)}<br>add probabilities: ${(2 * q.a * q.a).toFixed(2)}`); });
+a3.addEventListener('pointerleave', () => { a3hover = null; hideTip(); A3(); });
+
+/* ================= 2. routes ================= */
+let nw = 1, nh = 2, bx = 0.6;
+const SP = 6, HS = 1.0, K = TAU / 0.35;
+function holesY(n) { return Array.from({length: n}, (_, i) => (i - (n - 1) / 2) * HS); }
+function routes() {   // every combination of one hole per wall
+  let rs = [[]]; const hy = holesY(nh);
+  for (let wI = 0; wI < nw; wI++) rs = rs.flatMap(r => hy.map(y => r.concat(y)));
+  return rs;
+}
+function routeLen(r, x) { let L = 0, px = 0, py = 0; r.forEach((y, i) => { const qx = (i + 1) * SP; L += Math.hypot(qx - px, y - py); px = qx; py = y; }); return L + Math.hypot((nw + 1) * SP - px, x - py); }
+function sumAt(rs, x) { let re = 0, im = 0; for (const r of rs) { const ph = K * routeLen(r, x); re += Math.cos(ph); im += Math.sin(ph); } return {re, im}; }
+function B1() {
+  const {c, w, h} = setup(b1), rs = routes(), Xs = X => 22 + X / ((nw + 1) * SP) * (w - 44), Ys = y => h / 2 - y / 4.4 * (h / 2 - 12);
+  c.globalAlpha = Math.max(.12, Math.min(.7, 6 / rs.length));
+  for (const r of rs) { const pts = [[Xs(0), Ys(0)]]; r.forEach((y, i) => pts.push([Xs((i + 1) * SP), Ys(y)])); pts.push([Xs((nw + 1) * SP), Ys(bx)]); line(c, pts, C.p1, 1.5); }
+  c.globalAlpha = 1;
+  for (let wI = 1; wI <= nw; wI++) { const x = Xs(wI * SP), hy = holesY(nh).map(Ys);
+    c.fillStyle = C.ink; let top = 8; for (const y of hy) { c.fillRect(x - 3, top, 6, Math.max(0, y - 5 - top)); top = y + 5; } c.fillRect(x - 3, top, 6, h - 8 - top); }
+  c.fillStyle = C.navy; c.fillRect(Xs(0) - 14, Ys(0) - 8, 16, 16);
+  c.fillStyle = C.muted; c.fillRect(Xs((nw + 1) * SP), 8, 4, h - 16); dot(c, Xs((nw + 1) * SP), Ys(bx), C.tot, 6);
+  nroutes.textContent = `${nh} hole${nh > 1 ? 's' : ''} × ${nw} wall${nw > 1 ? 's' : ''}: ${rs.length} route${rs.length > 1 ? 's' : ''}`;
+}
+function B2() {
+  const {c, w, h} = setup(b2), rs = routes(); let x = 0, y = 0; const pts = [[0, 0]];
+  for (const r of rs) { const ph = K * routeLen(r, bx); x += Math.cos(ph); y += Math.sin(ph); pts.push([x, y]); }
+  let mnx = 0, mxx = 0, mny = 0, mxy = 0; pts.forEach(p => { mnx = Math.min(mnx, p[0]); mxx = Math.max(mxx, p[0]); mny = Math.min(mny, p[1]); mxy = Math.max(mxy, p[1]); });
+  const s = Math.min((w - 40) / Math.max(1, mxx - mnx), (h - 40) / Math.max(1, mxy - mny)), ox = 20 + (w - 40 - (mxx - mnx) * s) / 2 - mnx * s, oy = 20 + (h - 40 - (mxy - mny) * s) / 2 + mxy * s;
+  const P = p => [ox + p[0] * s, oy - p[1] * s];
+  for (let i = 1; i < pts.length; i++) { const a = P(pts[i - 1]), b = P(pts[i]); arrow(c, a[0], a[1], b[0], b[1], C.p1, rs.length > 40 ? 1.2 : 2); }
+  const e = P(pts[pts.length - 1]); arrow(c, P([0, 0])[0], P([0, 0])[1], e[0], e[1], C.tot, 3.5); dot(c, P([0, 0])[0], P([0, 0])[1], C.navy, 3.5);
+  c.fillStyle = C.muted; c.textAlign = 'left'; c.fillText(`|sum|² ÷ ${rs.length}² = ${((x * x + y * y) / rs.length / rs.length).toFixed(2)}`, 8, h - 6);
+}
+let bPat = null;
+function B3() {
+  const {c, w, h} = setup(b3), rs = routes(), L = 38, R = w - 10, T = 10, B = h - 34;
+  if (!bPat || bPat.key !== nw + '-' + nh) { const v = []; for (let i = 0; i <= 260; i++) { const x = -4 + 8 * i / 260, q = sumAt(rs, x); v.push(q.re * q.re + q.im * q.im); } const mx = Math.max(...v) || 1; bPat = {key: nw + '-' + nh, v: v.map(t => t / mx), mx}; }
+  const X = x => L + (x + 4) / 8 * (R - L), Y = v => B - v * (B - T);
+  c.strokeStyle = C.rule; c.beginPath(); c.moveTo(L, B + .5); c.lineTo(R, B + .5); c.stroke();
+  c.fillStyle = C.muted; c.textAlign = 'right'; c.fillText('peak', L - 4, T + 4); c.fillText('0', L - 6, B + 4);
+  c.textAlign = 'center'; c.fillText('detector position (scaled to its own peak)', (L + R) / 2, h - 8);
+  line(c, bPat.v.map((v, i) => [X(-4 + 8 * i / 260), Y(v)]), C.tot, 2);
+  const q = sumAt(rs, bx); c.strokeStyle = C.navy; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(bx), T); c.lineTo(X(bx), B); c.stroke(); c.setLineDash([]);
+  dot(c, X(bx), Y((q.re * q.re + q.im * q.im) / bPat.mx), C.tot, 6);
+}
+const drawB = () => { B1(); B2(); B3(); };
+xb.addEventListener('input', () => { bx = +xb.value; drawB(); });
+segBind('[data-nw]', b => { nw = +b.dataset.nw; drawB(); });
+segBind('[data-nh]', b => { nh = +b.dataset.nh; drawB(); });
+
+/* ================= 3. path integral / classical limit ================= */
+const LMIN = 0.0015, LMAX = 0.12, lamOf = v => LMIN * Math.pow(LMAX / LMIN, v / 100);
+const YR = 0.5, NP = 900;
+function phase(y, lam) { return TAU / lam * (2 * Math.sqrt(1 + y * y) - 2); }
+function drawCl() {
+  const lam = lamOf(+document.getElementById('lam').value), yz = Math.sqrt(lam / 2) * 1.0;
+  { const {c, w, h} = setup(c1), Ax = 26, Bx = w - 26, Mx = w / 2, my = h / 2, Ys = y => my - y / YR * (h / 2 - 14);
+    c.strokeStyle = C.rule; c.beginPath(); c.moveTo(Mx + .5, 8); c.lineTo(Mx + .5, h - 8); c.stroke();
+    for (let i = 0; i <= 40; i++) { const y = -YR + 2 * YR * i / 40, inz = Math.abs(y) <= yz;
+      line(c, [[Ax, my], [Mx, Ys(y)], [Bx, my]], inz ? C.tot : C.grey, inz ? 1.6 : 1); }
+    if (yz < 2 * YR / 40) line(c, [[Ax, my], [Bx, my]], C.tot, 2);
+    dot(c, Ax, my, C.navy, 6); dot(c, Bx, my, C.navy, 6);
+    c.fillStyle = C.ink; c.font = '600 14px "Source Serif 4", Georgia, serif'; c.fillText('A', Ax - 6, my - 12); c.fillText('B', Bx - 4, my - 12); }
+  { const {c, w, h} = setup(c2), dy = 2 * YR / NP, pts = [[0, 0]], inzA = []; let x = 0, y = 0;
+    for (let i = 0; i < NP; i++) { const yy = -YR + (i + .5) * dy, ph = phase(yy, lam); x += Math.cos(ph) * dy; y += Math.sin(ph) * dy; pts.push([x, y]); inzA.push(Math.abs(yy) <= yz); }
+    let mnx = 0, mxx = 0, mny = 0, mxy = 0; pts.forEach(p => { mnx = Math.min(mnx, p[0]); mxx = Math.max(mxx, p[0]); mny = Math.min(mny, p[1]); mxy = Math.max(mxy, p[1]); });
+    const s = Math.min((w - 30) / (mxx - mnx || 1), (h - 30) / (mxy - mny || 1)), ox = 15 + (w - 30 - (mxx - mnx) * s) / 2 - mnx * s, oy = 15 + (h - 30 - (mxy - mny) * s) / 2 + mxy * s;
+    const P = p => [ox + p[0] * s, oy - p[1] * s];
+    for (let i = 1; i < pts.length; i++) { const a = P(pts[i - 1]), b = P(pts[i]); c.strokeStyle = inzA[i - 1] ? C.tot : C.grey; c.lineWidth = inzA[i - 1] ? 2.4 : 1.4; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    const a0 = P(pts[0]), e = P(pts[pts.length - 1]); arrow(c, a0[0], a0[1], e[0], e[1], C.navy, 3);
+    c.fillStyle = C.muted; c.textAlign = 'left'; c.fillText('each path adds a tiny arrow; the ends curl up and cancel', 8, h - 6); }
+  zoneText.innerHTML = `Paths that count lie within about <b>±${yz.toFixed(3)}</b> of the straight line (the band narrows like $\\sqrt{\\lambda}$). Everything outside spirals into cancellation.`;
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([zoneText]).catch(() => {});
+}
+document.getElementById('lam').addEventListener('input', drawCl);
+
+/* ================= 5. one-qubit interferometer ================= */
+let lamp = false;
+function drawQ() {
+  const phd = +ph.value, phr = phd * Math.PI / 180, p0 = lamp ? .5 : Math.cos(phr / 2) ** 2, p1 = 1 - p0;
+  b0.style.width = (p0 * 100) + '%'; b1b.style.width = (p1 * 100) + '%'; v0.textContent = Math.round(p0 * 100) + '%'; v1.textContent = Math.round(p1 * 100) + '%';
+  const {c, w, h} = setup(q1), x0 = 30, x1 = w * .3, x2 = w * .72, ty = 34, by = h - 34;
+  line(c, [[x0, (ty + by) / 2], [x1, (ty + by) / 2]], C.navy, 2.5);
+  line(c, [[x1, (ty + by) / 2], [x1 + 30, ty], [x2 - 30, ty], [x2, (ty + by) / 2]], C.p1, 2.5);
+  line(c, [[x1, (ty + by) / 2], [x1 + 30, by], [x2 - 30, by], [x2, (ty + by) / 2]], C.p2, 2.5);
+  line(c, [[x2, (ty + by) / 2], [w - 30, ty + 18]], C.navy, 2.5); line(c, [[x2, (ty + by) / 2], [w - 30, by - 18]], C.navy, 2.5);
+  [x1, x2].forEach(x => { c.save(); c.translate(x, (ty + by) / 2); c.rotate(Math.PI / 4); c.fillStyle = 'rgba(154,110,18,.35)'; c.fillRect(-14, -3, 28, 6); c.restore(); });
+  const pxm = (x1 + x2) / 2; c.fillStyle = C.paper; c.strokeStyle = C.tot; c.lineWidth = 2; c.fillRect(pxm - 26, by - 12, 52, 24); c.strokeRect(pxm - 26, by - 12, 52, 24);
+  c.fillStyle = C.ink; c.textAlign = 'center'; c.fillText('φ = ' + phd + '°', pxm, by + 4);
+  c.fillStyle = C.muted; c.fillText('path |0⟩ (hole 1)', pxm, ty - 10); c.fillText('split (H)', x1, by + 28); c.fillText('recombine (H)', x2, by + 28);
+  c.textAlign = 'left'; c.fillText('0', w - 24, ty + 22); c.fillText('1', w - 24, by - 14);
+  c.textAlign = 'center'; c.fillText('path |1⟩ (hole 2)', pxm, by + 28);
+  if (lamp) { c.fillStyle = C.tot; c.beginPath(); c.arc(pxm, (ty + by) / 2, 8, 0, TAU); c.fill(); c.fillStyle = C.ink; c.fillText('lamp', pxm, (ty + by) / 2 + 24); }
+}
+ph.addEventListener('input', drawQ);
+segBind('[data-l]', b => { lamp = b.dataset.l === '1'; drawQ(); });
+
+/* ================= 6. Grover ================= */
+const N = 16, PRIZE = 11; let gA, gK, gPhase, gHover = null;
+function gReset() { gA = Array(N).fill(1 / Math.sqrt(N)); gK = 0; gPhase = 0; gTxt('Every box starts with amplitude 1/4, so each has a 1/16 chance.'); drawG(); }
+function gTxt(t) { gT.textContent = t; }
+function gOracle() { if (gPhase === 1) return; gA[PRIZE] = -gA[PRIZE]; gPhase = 1; gTxt('Step 1: the prize box’s amplitude is flipped negative. The probabilities haven’t changed yet; only the phase has.'); drawG(); }
+function gDiffuse() { if (gPhase !== 1) { gTxt('Do step 1 first: flip the prize’s sign.'); return; }
+  const m = gA.reduce((s, v) => s + v, 0) / N; gA = gA.map(v => 2 * m - v); gPhase = 0; gK++;
+  const p = gA[PRIZE] ** 2;
+  gTxt(gK === 3 ? 'Three rounds: the prize now has 96% of the probability. Open a box!' : gK > 3 ? 'Past the best point: the rotation overshoots and the prize’s chance falls.' : `Step 2: every amplitude is reflected about the average. The negative prize bar ends up far above it. Chance now ${Math.round(p * 100)}%.`);
+  drawG(); }
+function drawG() {
+  const {c, w, h} = setup(g1), L = 44, R = w - 10, T = 14, B = h - 30, mid = (T + B) / 2, Y = v => mid - v * (B - T) / 2, bw = (R - L) / N;
+  c.strokeStyle = C.rule; [-1, -.5, .5, 1].forEach(v => { c.beginPath(); c.moveTo(L, Y(v) + .5); c.lineTo(R, Y(v) + .5); c.stroke(); });
+  c.strokeStyle = C.muted; c.beginPath(); c.moveTo(L, mid + .5); c.lineTo(R, mid + .5); c.stroke();
+  c.fillStyle = C.muted; c.textAlign = 'right'; [-1, -.5, 0, .5, 1].forEach(v => c.fillText(v, L - 6, Y(v) + 4));
+  gA.forEach((v, i) => { const x = L + i * bw + 3, y0 = Y(0), y1 = Y(v), top = Math.min(y0, y1), hh = Math.max(2, Math.abs(y1 - y0));
+    c.fillStyle = i === PRIZE ? C.tot : (gHover === i ? C.navy : C.p1); const r = Math.min(4, (bw - 6) / 2);
+    c.beginPath(); if (c.roundRect) c.roundRect(x, top, bw - 6, hh, v >= 0 ? [r, r, 0, 0] : [0, 0, r, r]); else c.rect(x, top, bw - 6, hh); c.fill(); });
+  const m = gA.reduce((s, v) => s + v, 0) / N; line(c, [[L, Y(m)], [R, Y(m)]], C.navy, 1.5, [6, 4]);
+  c.fillStyle = C.navy; c.textAlign = 'left'; c.fillText('average', R - 52, Y(m) - 6);
+  c.fillStyle = C.ink; c.textAlign = 'center'; c.fillText('prize', L + PRIZE * bw + bw / 2 - 3, h - 10);
+  c.fillStyle = C.muted; c.fillText('box 1', L + bw / 2 - 3, h - 10); c.fillText('box 16', L + 15 * bw + bw / 2 - 3, h - 10);
+  gP.textContent = Math.round(gA[PRIZE] ** 2 * 100) + '%'; gK_.textContent = gK;
+}
+const gK_ = document.getElementById('gK');
+gO.onclick = gOracle; gD.onclick = gDiffuse; gR.onclick = gReset;
+gS.onclick = () => { if (gPhase === 0) { gA[PRIZE] = -gA[PRIZE]; gPhase = 1; } gDiffuse(); };
+g1.addEventListener('pointermove', e => { const r = g1.getBoundingClientRect(), L = 44, R = r.width - 10, i = Math.floor((e.clientX - r.left - L) / ((R - L) / N));
+  if (i < 0 || i >= N) { gHover = null; hideTip(); drawG(); return; }
+  gHover = i; drawG(); showTip(e, `${i === PRIZE ? 'Prize box' : 'Box ' + (i + 1)}<br>amplitude ${gA[i].toFixed(3)}<br>chance ${(gA[i] ** 2 * 100).toFixed(1)}%`); });
+g1.addEventListener('pointerleave', () => { gHover = null; hideTip(); drawG(); });
+
+/* ================= start ================= */
+const all = () => { drawA(); drawB(); drawCl(); drawQ(); drawG(); };
+const ro = new ResizeObserver(() => { drawA(); drawB(); drawCl(); drawQ(); drawG(); });
+[a1, a2, a3, b1, b2, b3, c1, c2, q1, g1].forEach(cv => ro.observe(cv));
+document.fonts && document.fonts.ready.then(all);
+gReset(); all();
+}
+</script>
+</body>
+</html>

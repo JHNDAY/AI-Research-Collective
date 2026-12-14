@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum-correlated: what entanglement is</title>
+<meta name="claude:search" content="An illustrated explainer on entanglement for readers of Feynman's lecture on quantum behavior. It includes a quantum eraser simulator that contrasts entangled particles with pre-set answers, and an interactive panel showing why quantum mechanics adds amplitudes before squaring. Navy, gold and cream, like an annotated physics textbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, chtml: { scale: 1.02 }, options: { enableMenu: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{--navy:#14284b;--navy2:#1f3a66;--gold:#9a6e12;--goldsoft:#efe2bf;--cream:#faf6ec;--paper:#fffdf7;--ink:#1d1d1f;--muted:#5c5a55;--rule:#e2d9c3;
+  --p1:#2f6fd1;--p2:#c2307a;--tot:#9a6e12}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.65 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",serif;color:var(--navy);line-height:1.1}
+a{color:var(--navy2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{background:var(--navy);color:#f4ecd6;padding:34px 20px 30px;border-bottom:4px solid var(--gold)}
+.mast .in{max-width:1180px;margin:0 auto}
+.kick{color:#e9d29b;font-size:15px}
+.mast h1{color:#fff;font-size:clamp(34px,5vw,50px);margin:6px 0 12px}
+.lead{max-width:880px;font-size:19px;color:#ece4d0;margin:0}
+.lead b{color:#fff}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:12px 20px}
+nav.scroll a{flex:none;font-size:15px;text-decoration:none;border:1px solid var(--rule);background:var(--paper);border-radius:18px;padding:6px 14px;color:var(--ink)}
+nav.scroll a:hover{border-color:var(--gold)}
+@media (min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;background:var(--cream);max-width:none;padding-left:max(20px,calc((100% - 1180px)/2));padding-right:max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--rule)}}
+</style>
+<header class="mast"><div class="in">
+  <div class="kick">A companion to <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37, section 37–6: Watching the electrons</div>
+  <h1>Quantum-correlated: what entanglement is, and isn’t</h1>
+  <p class="lead">When the lamp’s photon scatters off the electron, the two become entangled. Does the photon then <i>determine</i> the electron? <b>Not quite: they share one state, so measuring either one fixes what you’ll find for the other, for whatever question you ask, without either sending anything to the other.</b> Try it in the eraser below.</p>
+</div></header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#eraser">Ask the photon</a><a href="#correlates">Correlates, not determines</a><a href="#words">Four short definitions</a>
+  <a href="#glue">The glue</a><a href="#arrows">Add arrows, then square</a><a href="#statphys">The bridge to statistical physics</a><a href="#bias">The classical habit</a>
+</nav>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:10px 20px 60px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+.sec{margin-top:50px}
+.sec > h2{font-size:clamp(28px,3.4vw,38px);margin:0 0 8px}
+.intro{max-width:74ch;margin:0 0 16px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.seg .lbl{font-weight:600;margin-right:4px;min-width:200px}
+.seg button{font:600 15px "Source Serif 4",serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+.seg button:hover,.seg button.on{background:var(--navy);color:#f4ecd6;border-color:var(--navy)}
+button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--navy2);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+label.sl{display:block;font-weight:600;margin-top:8px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:-8px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin-top:6px}
+.key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.key i.dot{width:8px;height:8px;border-radius:50%}
+.verdict{background:var(--cream);border-left:4px solid var(--navy);border-radius:0 10px 10px 0;padding:10px 14px;margin-top:12px;font-size:17px}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
+#tip{position:fixed;pointer-events:none;background:var(--navy);color:#f4ecd6;font-size:14px;line-height:1.35;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:20}
+.eq{background:var(--paper);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:6px 16px;margin:12px 0;overflow-x:auto;overflow-y:hidden}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+</style>
+<main>
+<section id="eraser" class="sec" style="margin-top:20px">
+  <h2>Ask the photon a question</h2>
+  <p class="intro">Each electron passes the holes and scatters one photon, leaving the pair in $\phi_1|\text{hole 1}\rangle|\gamma_1\rangle + \phi_2|\text{hole 2}\rangle|\gamma_2\rangle$. Choose what to ask the photon, then sort the electrons’ landing spots by the photon’s answer. Switch nature to <b>pre-set answers</b> to see what a pair of gloves would do.</p>
+  <div class="card">
+    <div class="seg" role="group" aria-label="Question for the photon"><span class="lbl">Question asked of the photon</span>
+      <button type="button" data-q="none" class="on">Don’t ask</button><button type="button" data-q="which">Which hole?</button><button type="button" data-q="erase">Erase the path (mix both)</button></div>
+    <div class="seg" role="group" aria-label="Nature"><span class="lbl">How nature works</span>
+      <button type="button" data-n="q" class="on">Entangled (quantum)</button><button type="button" data-n="g">Pre-set answers (gloves)</button></div>
+    <canvas id="ev" style="display:block;width:100%;height:330px;margin-top:10px" aria-label="Electron landing spots sorted by the photon's answer"></canvas>
+    <div class="key" id="evKey"></div>
+    <div class="verdict" id="evText"></div>
+    <p class="note">Simulated arrivals from the ideal model: two holes, orthogonal photon records. “Erase” asks the photon an equal mixture of “from hole 1” and “from hole 2,” so its answer says nothing about the hole.</p>
+  </div>
+</section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.three{grid-template-columns:minmax(0,1fr)}}
+.three .card h3{font-size:21px;margin:0 0 6px}
+.three .card p{font-size:17px;margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
+@media (max-width:900px){.vs{grid-template-columns:minmax(0,1fr)}}
+.vs .card h3{font-size:21px;margin:0 0 8px}
+.vs ul{margin:0;padding-left:1.2em;font-size:17px}
+.vs li{margin-bottom:.4em}
+.vs .gl{border-top:4px solid var(--muted)}
+.vs .qm{border-top:4px solid var(--gold)}
+</style>
+<section id="correlates" class="sec">
+  <h2>Correlates, not determines</h2>
+  <p class="intro">If you measure the photon and find it came from near hole 1, the electron will then be found at hole 1, every time. But “determines” makes it sound like cause and effect. Three things say otherwise:</p>
+  <div class="three">
+    <div class="card"><h3>Nothing is decided in advance</h3><p>Before any measurement, neither particle has a which-hole state. Only the pair does: “both hole 1” plus “both hole 2.”</p></div>
+    <div class="card"><h3>It runs both ways</h3><p>Measure the electron first and it tells you about the photon. Neither one is in charge.</p></div>
+    <div class="card"><h3>Nothing is sent</h3><p>Watching only the electrons, you see the same pattern whatever is done to the photon (the gold curve above never changes). The link appears only when results are compared.</p></div>
+  </div>
+  <div class="vs">
+    <div class="card gl"><h3>Classical correlation: the gloves</h3><ul>
+      <li>A left and a right glove go into two boxes; open one and you know the other.</li>
+      <li>The answers were fixed from the start.</li>
+      <li>There is only one question to ask: left or right?</li></ul></div>
+    <div class="card qm"><h3>Entanglement: quantum-correlated</h3><ul>
+      <li>Answers are not set in advance.</li>
+      <li>The correlation holds for whatever question you ask, even incompatible ones (which hole vs. which fringe).</li>
+      <li>Bell’s theorem: no pre-set answers can reproduce it. Experiment agrees (Nobel Prize, 2022).</li></ul></div>
+  </div>
+</section>
+
+<style>
+.defs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.defs{grid-template-columns:minmax(0,1fr)}}
+.def{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline}
+.def b{font:800 21px/1.2 "Playfair Display",serif;color:var(--navy)}
+.def span{font-size:18px}
+.def.star{border:2px solid var(--gold);grid-column:1/-1}
+</style>
+<section id="words" class="sec">
+  <h2>Four short definitions, and a slogan</h2>
+  <div class="defs">
+    <div class="def"><b>Superposition</b><span>one thing, several possibilities at once</span></div>
+    <div class="def"><b>Interference</b><span>possibilities of the same event adding like arrows, so they can reinforce or cancel</span></div>
+    <div class="def"><b>Entanglement</b><span>quantum-correlated: two things share one state</span></div>
+    <div class="def"><b>Decoherence</b><span>entanglement with the surroundings, which carries the interference away</span></div>
+    <div class="def star"><b>Slogan</b><span>“Each photon interferes only with itself” (Dirac). More precisely: alternative ways the <i>same event</i> can happen interfere.</span></div>
+  </div>
+</section>
+
+<style>
+.gluegrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+@media (max-width:900px){.gluegrid{grid-template-columns:minmax(0,1fr)}}
+.caveat{display:grid;gap:10px}
+.caveat .card{padding:14px 16px}
+.caveat h3{font-size:19px;margin:0 0 4px}
+.caveat p{font-size:16px;margin:0}
+</style>
+<section id="glue" class="sec">
+  <h2>Quantum mechanics glues the two into one system</h2>
+  <div class="gluegrid">
+    <div>
+      <p>Schrödinger, who named entanglement in 1935, put it this way: you can know everything there is to know about the pair while knowing nothing definite about either member. <b>The complete description belongs to the whole, not to the parts.</b></p>
+      <svg viewBox="0 0 460 170" role="img" aria-label="Electron and photon enclosed in one shared state">
+        <rect x="10" y="20" width="440" height="130" rx="65" fill="#efe2bf" stroke="#9a6e12" stroke-width="2"/>
+        <text x="230" y="44" text-anchor="middle" font-size="15" fill="#9a6e12" font-family="Source Serif 4, Georgia, serif">one shared state</text>
+        <circle cx="120" cy="95" r="24" fill="#14284b"/><text x="120" y="100" text-anchor="middle" font-size="15" fill="#fff" font-family="Source Serif 4, Georgia, serif">e⁻</text>
+        <text x="120" y="138" text-anchor="middle" font-size="14" fill="#1d1d1f" font-family="Source Serif 4, Georgia, serif">which hole</text>
+        <path d="M335 95 q10 -14 20 0 t20 0" fill="none" stroke="#9a6e12" stroke-width="3"/><circle cx="345" cy="95" r="24" fill="none" stroke="#9a6e12" stroke-width="2"/>
+        <text x="345" y="138" text-anchor="middle" font-size="14" fill="#1d1d1f" font-family="Source Serif 4, Georgia, serif">where it came from</text>
+        <path d="M150 95 H315" stroke="#5c5a55" stroke-dasharray="3 6" stroke-width="2"/>
+        <text x="232" y="88" text-anchor="middle" font-size="13" fill="#5c5a55" font-family="Source Serif 4, Georgia, serif">no force, no signal</text>
+      </svg>
+    </div>
+    <div class="caveat">
+      <div class="card"><h3>It’s not a force</h3><p>An interaction usually creates it, but once created it persists with no ongoing connection, even across kilometres. The glue is in the shared state.</p></div>
+      <div class="card"><h3>It carries no messages</h3><p>Doing something to one part sends nothing to the other; the glue shows only when both sides’ results are compared.</p></div>
+      <div class="card"><h3>It’s fragile</h3><p>Almost any stray contact spreads the entanglement into the surroundings. That’s why the electron–photon link is easy to make, and keeping qubits glued is the hardest part of building a quantum computer.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.arrgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:16px}
+@media (max-width:980px){.arrgrid{grid-template-columns:minmax(0,1fr)}}
+.arrgrid h3{font-size:19px;margin:0 0 4px}
+.arrgrid .sub{font-size:14px;color:var(--muted);margin:0 0 6px}
+.bars{display:grid;gap:12px;margin-top:6px}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:16px}
+.btrack{position:relative;height:24px;background:var(--cream);border-radius:4px}
+.btrack .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.bfill{position:absolute;top:0;height:100%;border-radius:4px}
+.mx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:260px}
+.mx div{aspect-ratio:1.4;border-radius:8px;display:grid;place-items:center;font-size:15px;border:1px solid var(--rule);text-align:center;padding:4px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+@media (max-width:760px){.ctl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="arrows" class="sec">
+  <h2>The one decisive change: add the arrows first, then square</h2>
+  <p class="intro">Classically, an event that can happen two exclusive ways has probability $P_1+P_2$. Quantum mechanically, for ways that nobody records:</p>
+  <div class="eq">$$P=|\phi_1+\phi_2|^2=|\phi_1|^2+|\phi_2|^2+2|\phi_1||\phi_2|\cos\delta .$$</div>
+  <p class="intro">The last term, the <b>cross term</b>, is everything new, and it can be negative. If something records which way, leaving records $|r_1\rangle$ or $|r_2\rangle$, the cross term is multiplied by how alike the records are:</p>
+  <div class="eq">$$P=|\phi_1|^2+|\phi_2|^2+2\,\mathrm{Re}\big(\phi_1\phi_2^{*}\,\langle r_2|r_1\rangle\big).$$</div>
+  <div class="card">
+    <div class="arrgrid">
+      <div><h3>The arrows</h3><p class="sub">Each way alone: 25%. Gold is the sum.</p><canvas id="ar" style="display:block;width:100%;height:220px" aria-label="Two amplitude arrows and their sum"></canvas></div>
+      <div><h3>The probability</h3><p class="sub">Classical part, cross term, total</p>
+        <div class="bars">
+          <div class="brow"><span>$|\phi_1|^2+|\phi_2|^2$</span><div class="btrack"><div class="mid"></div><div class="bfill" id="bc" style="background:var(--muted)"></div></div><b id="vc">50%</b></div>
+          <div class="brow"><span>cross term</span><div class="btrack"><div class="mid"></div><div class="bfill" id="bx"></div></div><b id="vx">—</b></div>
+          <div class="brow"><span><b>total $P$</b></span><div class="btrack"><div class="mid"></div><div class="bfill" id="bt" style="background:var(--tot)"></div></div><b id="vt">—</b></div>
+        </div>
+        <p class="note">Bars are centred on zero: the cross term can subtract. Classically, opening the second way can only raise $P$; here it can drive it to zero.</p>
+      </div>
+      <div><h3>The density matrix</h3><p class="sub">Diagonal: probabilities. Off-diagonal: coherences.</p><div class="mx" id="mx"></div>
+        <p class="note">A record multiplies the off-diagonals by the overlap; decoherence drives them to zero, leaving ordinary probability.</p></div>
+    </div>
+    <div class="ctl">
+      <div><label class="sl" for="dl">Angle between the arrows, δ</label><input id="dl" type="range" min="0" max="360" step="1" value="40">
+        <div class="ends"><span>0° aligned</span><span>180° opposite</span><span>360°</span></div></div>
+      <div><label class="sl" for="ov">How alike are the two records? $\langle r_2|r_1\rangle$</label><input id="ov" type="range" min="0" max="1" step="0.01" value="1">
+        <div class="ends"><span>0: perfect record</span><span>1: no record</span></div></div>
+    </div>
+    <div class="verdict" id="arText"></div>
+  </div>
+</section>
+
+<style>
+.st{display:grid;gap:8px;margin-top:6px}
+.strow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.strow > div{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:16px}
+.strow.h > div{background:none;border:0;font-weight:700;color:var(--gold);padding:0 12px;font-size:15px}
+@media (max-width:760px){.strow{grid-template-columns:minmax(0,1fr)}.strow.h{display:none}.strow > div:first-child{font-weight:700;color:var(--navy)}}
+</style>
+<section id="statphys" class="sec">
+  <h2>The bridge to statistical physics</h2>
+  <p class="intro">Same structure, different numbers: classical probability adds non-negative numbers, so possibilities only accumulate; quantum mechanics adds arrows, so possibilities can cancel.</p>
+  <div class="st">
+    <div class="strow h"><div></div><div>Classical (statistical physics)</div><div>Quantum (Feynman)</div></div>
+    <div class="strow"><div>Two exclusive ways</div><div>$P = P_1 + P_2$</div><div>$P = |\phi_1+\phi_2|^2$</div></div>
+    <div class="strow"><div>Along a route</div><div>multiply transition probabilities (Markov chain)</div><div>multiply amplitudes</div></div>
+    <div class="strow"><div>Over all routes</div><div>sum over paths: the Wiener integral of Brownian motion</div><div>sum over paths: Feynman’s path integral</div></div>
+    <div class="strow"><div>The state</div><div>a probability distribution (the diagonal)</div><div>a density matrix (diagonal plus coherences)</div></div>
+    <div class="strow"><div>The link</div><div colspan="2" style="grid-column:span 2">Replace real time with imaginary time and the Schrödinger equation becomes the diffusion equation (the Feynman–Kac connection). Decoherence turns the quantum column into the classical one.</div></div>
+  </div>
+</section>
+
+<style>
+#bias{margin-top:50px;background:var(--navy);color:#ece4d0;border-radius:16px;padding:26px 28px}
+#bias h2{color:#fff;font-size:clamp(28px,3.4vw,38px);margin:0 0 10px}
+#bias p{max-width:76ch;margin:0 0 .8em;font-size:18px}
+#bias b{color:#fff}
+.habits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:980px){.habits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.habits{grid-template-columns:minmax(0,1fr)}}
+.habit{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;font-size:16px}
+.habit h3{color:#e9d29b;font-size:18px;margin:0 0 4px}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:var(--muted)}
+</style>
+<section id="bias">
+  <h2>Why this feels so strange</h2>
+  <p>Feynman says it in the chapter: atomic behavior “appears peculiar and mysterious to everyone,” because all our intuition comes from large objects. <b>Newton isn’t wrong; he is what quantum mechanics looks like for big things. What has to go is the habit of treating Newton’s picture as the deep one.</b></p>
+  <div class="habits">
+    <div class="habit"><h3>Think in arrows</h3>Not “which way did it really go?” but “what are the alternatives, and are their arrows added or squared separately?”</div>
+    <div class="habit"><h3>Ask what got recorded</h3>Every puzzle in the chapter clears up once you ask whether a photon, wall or detector kept a record.</div>
+    <div class="habit"><h3>Let the rules explain</h3>Feynman insists there is no hidden machinery. The three principles of 37–7 are the deepest description we have.</div>
+    <div class="habit"><h3>Build intuition by use</h3>Quantum intuition comes from working examples until the rules feel natural, not from classical analogies.</div>
+  </div>
+</section>
+</main>
+<footer><p>Companion page for the reader’s edition of <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37 (Caltech). The eraser is an idealized simulation; dots are simulated arrivals. Background: E. Schrödinger, <i>Proc. Camb. Phil. Soc.</i> 31 (1935); A. Einstein, B. Podolsky and N. Rosen, <i>Phys. Rev.</i> 47 (1935); J. S. Bell, <i>Physics</i> 1 (1964); M. O. Scully and K. Drühl, <i>Phys. Rev. A</i> 25 (1982); 2022 Nobel Prize in Physics (Aspect, Clauser, Zeilinger).</p></footer>
+<div id="tip" role="status"></div>
+
+<script>
+{
+const C = {p1:'#2f6fd1', p2:'#c2307a', tot:'#9a6e12', ink:'#1d1d1f', muted:'#5c5a55', rule:'#e2d9c3', navy:'#14284b', paper:'#fffdf7'};
+const TAU = Math.PI * 2;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setup(cv) { const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h); c.font = '13px "Source Serif 4", Georgia, serif'; c.lineCap = 'round'; c.lineJoin = 'round'; return {c, w, h}; }
+function line(c, pts, col, wd, dash) { c.save(); c.strokeStyle = col; c.lineWidth = wd; if (dash) c.setLineDash(dash); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.restore(); }
+function arrow(c, x0, y0, x1, y1, col, wd) { const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0), hd = Math.min(11, L * .45);
+  c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = wd; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - Math.cos(a) * hd * .6, y1 - Math.sin(a) * hd * .6); c.stroke();
+  if (L > 2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - hd * Math.cos(a - .42), y1 - hd * Math.sin(a - .42)); c.lineTo(x1 - hd * Math.cos(a + .42), y1 - hd * Math.sin(a + .42)); c.closePath(); c.fill(); } c.restore(); }
+function segBind(sel, cb) { document.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => { b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b); })); }
+const tip = document.getElementById('tip');
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 12) + 'px'; };
+const hideTip = () => { tip.style.opacity = 0; };
+
+/* ================= eraser ================= */
+let Q = 'none', NAT = 'q';
+const U = 3.2, e1 = x => Math.exp(-((x - .55) ** 2) / (2 * 1.15 ** 2)), e2 = x => Math.exp(-((x + .55) ** 2) / (2 * 1.15 ** 2));
+const tot = x => (e1(x) + e2(x)) / 2;
+const cross = x => Math.sqrt(e1(x) * e2(x)) * Math.cos(TAU * x);
+// conditional densities for each photon answer (A, B); A+B = tot always
+function parts(x) {
+  if (Q === 'which') return [e1(x) / 2, e2(x) / 2];
+  if (Q === 'erase') return NAT === 'q' ? [(e1(x) + e2(x) + 2 * cross(x)) / 4, (e1(x) + e2(x) - 2 * cross(x)) / 4] : [tot(x) / 2, tot(x) / 2];
+  return [tot(x), 0];
+}
+let dots = [], timer = null, hoverX = null;
+function sampleX() { for (;;) { const x = (Math.random() * 2 - 1) * U; if (Math.random() < tot(x)) return x; } }
+function newDot() { const x = sampleX(), [a, b] = parts(x); return {x, k: Q === 'none' ? 0 : (Math.random() < a / (a + b) ? 1 : 2), j: Math.random()}; }
+function geo(w, h) { const L = w < 560 ? 70 : 122; return {L, R: w - 12, T: 14, B: h - 96}; }
+function drawE() {
+  const {c, w, h} = setup(ev), g = geo(w, h), X = x => g.L + (x + U) / (2 * U) * (g.R - g.L), Y = v => g.B - v / 1.05 * (g.B - g.T);
+  c.strokeStyle = C.rule; c.beginPath(); c.moveTo(g.L, g.B + .5); c.lineTo(g.R, g.B + .5); c.stroke();
+  c.fillStyle = C.muted; c.textAlign = 'center'; c.fillText('where the electron lands on the screen (in fringe spacings)', (g.L + g.R) / 2, g.B + 16);
+  const xs = [], A = [], B = [], T = [];
+  for (let i = 0; i <= 500; i++) { const x = -U + 2 * U * i / 500, [a, b] = parts(x); xs.push(X(x)); A.push(Y(a)); B.push(Y(b)); T.push(Y(tot(x))); }
+  if (Q !== 'none') { const same = Q === 'erase' && NAT === 'g'; line(c, xs.map((x, i) => [x, B[i]]), C.p2, 2); line(c, xs.map((x, i) => [x, A[i]]), C.p1, 2, same ? [7, 6] : null); }
+  line(c, xs.map((x, i) => [x, T[i]]), C.tot, 2.6);
+  // dot strips
+  const s1 = g.B + 30, sh = 26;
+  c.textAlign = 'left'; c.fillStyle = C.muted;
+  const sm = w < 560;
+  if (Q === 'none') { c.fillText(sm ? 'all' : 'all electrons', 4, s1 + 30); }
+  else { c.fillText(Q === 'which' ? (sm ? 'hole 1' : 'photon: hole 1') : (sm ? 'answer +' : 'photon: answer +'), 4, s1 + 14); c.fillText(Q === 'which' ? (sm ? 'hole 2' : 'photon: hole 2') : (sm ? 'answer −' : 'photon: answer −'), 4, s1 + sh + 26); }
+  for (const d of dots) {
+    let y; if (Q === 'none') y = s1 + d.j * (2 * sh); else y = (d.k === 1 ? s1 : s1 + sh + 12) + d.j * (sh - 6);
+    c.fillStyle = Q === 'none' ? 'rgba(20,40,75,.6)' : d.k === 1 ? 'rgba(47,111,209,.75)' : 'rgba(194,48,122,.75)';
+    c.fillRect(X(d.x) - .9, y, 1.8, 1.8);
+  }
+  if (hoverX != null) { const x = X(hoverX); c.strokeStyle = C.navy; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, g.T); c.lineTo(x, g.B); c.stroke(); c.setLineDash([]); }
+}
+function restart() {
+  clearTimeout(timer); dots = [];
+  const N = 2200;
+  if (reduce) { for (let i = 0; i < N; i++) dots.push(newDot()); drawE(); return; }
+  const step = () => { for (let i = 0; i < 45 && dots.length < N; i++) dots.push(newDot()); drawE(); if (dots.length < N) timer = setTimeout(step, 30); };
+  step();
+}
+function evWords() {
+  const k = document.getElementById('evKey'), t = document.getElementById('evText');
+  const sw = (col, txt, dot) => `<span><i class="${dot ? 'dot' : ''}" style="background:${col}"></i>${txt}</span>`;
+  k.innerHTML = sw(C.tot, 'all electrons together') + (Q === 'none' ? '' : sw(C.p1, Q === 'which' ? 'electrons whose photon said “hole 1”' : 'electrons whose photon answered +') + sw(C.p2, Q === 'which' ? 'electrons whose photon said “hole 2”' : 'electrons whose photon answered −'));
+  let s;
+  if (Q === 'none') s = '<b>No fringes.</b> The electron is entangled with its photon, so on its own it shows only the smooth, no-interference curve. That stays true whatever is later done to the photon: nothing is signalled to the electrons.';
+  else if (Q === 'which') s = NAT === 'q' ? '<b>Perfect correlation.</b> Photon says hole 1, electron landed in the hole-1 pattern; hole 2 likewise. This is what “determines” seems to mean, but read on.' : '<b>Same as quantum here.</b> Pre-set answers also give perfect which-hole correlation. On this one question, gloves and entanglement look identical.';
+  else s = NAT === 'q' ? '<b>Fringes reappear in each group.</b> Electrons whose photon answered + form a fringe pattern; those that answered − form the exact opposite pattern. Added together they cancel to the smooth gold curve. The correlation holds for this question too.' : '<b>No fringes in either group.</b> With pre-set answers each electron really went through one hole, so the photon’s “erase” answer is just a coin toss: both groups show the same smooth curve. Gloves can’t do what entanglement does.';
+  t.innerHTML = s;
+}
+segBind('[data-q]', b => { Q = b.dataset.q; evWords(); restart(); });
+segBind('[data-n]', b => { NAT = b.dataset.n; evWords(); restart(); });
+ev.addEventListener('pointermove', e => { const r = ev.getBoundingClientRect(), g = geo(r.width, r.height), x = (e.clientX - r.left - g.L) / (g.R - g.L) * 2 * U - U;
+  if (x < -U || x > U) { hoverX = null; hideTip(); drawE(); return; }
+  hoverX = x; drawE(); const [a, b] = parts(x);
+  showTip(e, `position ${x.toFixed(2)}<br>all electrons ${tot(x).toFixed(2)}` + (Q === 'none' ? '' : `<br>first group ${a.toFixed(2)}<br>second group ${b.toFixed(2)}`)); });
+ev.addEventListener('pointerleave', () => { hoverX = null; hideTip(); drawE(); });
+
+/* ================= arrows, cross term, density matrix ================= */
+function drawArrows() {
+  const d = +dl.value * Math.PI / 180, o = +ov.value;
+  const {c, w, h} = setup(ar), R = Math.min((w - 50) / 2.1, h * .4), ox = 26, oy = h / 2, a = .5; // |phi| = 0.5 each (25%)
+  c.strokeStyle = C.rule; c.beginPath(); c.moveTo(ox - 10, oy + .5); c.lineTo(w - 6, oy + .5); c.stroke();
+  const p1 = [ox + a * R * 2, oy], v2 = [a * R * 2 * Math.cos(d), -a * R * 2 * Math.sin(d)];
+  if (o > .02) {
+    c.globalAlpha = .25 + .75 * o;
+    arrow(c, ox, oy, p1[0], p1[1], C.p1, 3); arrow(c, p1[0], p1[1], p1[0] + v2[0], p1[1] + v2[1], C.p2, 3); arrow(c, ox, oy, p1[0] + v2[0], p1[1] + v2[1], C.tot, 3.5);
+    c.globalAlpha = 1;
+  }
+  if (o < .98) { c.globalAlpha = 1 - o * .7; arrow(c, ox, oy, ox + v2[0], oy + v2[1], C.p2, 2); arrow(c, ox, oy, p1[0], p1[1], C.p1, 2); c.globalAlpha = 1; }
+  c.fillStyle = C.navy; c.beginPath(); c.arc(ox, oy, 3.5, 0, TAU); c.fill();
+  c.fillStyle = C.muted; c.textAlign = 'left'; c.fillText(o > .98 ? 'joined head to tail: no record' : o < .02 ? 'not joined: a perfect record' : 'partly joined: a fuzzy record', 6, h - 8);
+  const cl = .5, cr = .5 * o * Math.cos(d), P = cl + cr;
+  const put = (el, v) => { const f = Math.abs(v) / 1 * 50; el.style.width = f + '%'; el.style.left = v >= 0 ? '50%' : (50 - f) + '%'; };
+  put(bc, cl); put(bt, P); put(bx, cr); bx.style.background = cr >= 0 ? C.navy : '#8a8378';
+  vc.textContent = '50%'; vx.textContent = (cr >= 0 ? '+' : '−') + Math.abs(cr * 100).toFixed(0) + '%'; vt.textContent = (P * 100).toFixed(0) + '%';
+  const deg = +dl.value;
+  arText.innerHTML = o < .02 ? '<b>A perfect record:</b> the cross term is gone and $P$ is 50%, ordinary probability, whatever the angle.'
+    : deg <= 15 || deg >= 345 ? `<b>Arrows aligned:</b> the cross term adds ${(cr * 100).toFixed(0)} points, so $P$ = ${(P * 100).toFixed(0)}%${o > .98 ? ', double the classical 50%' : ''}.`
+    : deg >= 165 && deg <= 195 ? `<b>Arrows opposite:</b> the cross term subtracts, so $P$ = ${(P * 100).toFixed(0)}%${o > .98 ? '. Two ways open, and the event never happens' : ''}.`
+    : `<b>In between:</b> $P$ = ${(P * 100).toFixed(0)}% (classical answer 50%).`;
+  const coh = .5 * o, ang = deg;
+  const cell = (main, sub, alpha, kind) => `<div style="background:${kind === 'd' ? `rgba(154,110,18,${alpha})` : `rgba(20,40,75,${alpha})`};color:${alpha > .45 ? '#fff' : 'var(--ink)'}"><span><b>${main}</b><br><small>${sub}</small></span></div>`;
+  mx.innerHTML = cell('0.50', 'hole 1', .55, 'd') + cell(coh.toFixed(2), `phase ${(-ang + 360) % 360}°`, coh * 1.4, 'o') + cell(coh.toFixed(2), `phase ${ang}°`, coh * 1.4, 'o') + cell('0.50', 'hole 2', .55, 'd');
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([arText]).catch(() => {});
+}
+dl.addEventListener('input', drawArrows); ov.addEventListener('input', drawArrows);
+
+const ro = new ResizeObserver(() => { drawE(); drawArrows(); });
+[ev, ar].forEach(cv => ro.observe(cv));
+document.fonts && document.fonts.ready.then(() => { drawE(); drawArrows(); });
+evWords(); restart(); drawArrows();
+}
+</script>
+</body>
+</html>

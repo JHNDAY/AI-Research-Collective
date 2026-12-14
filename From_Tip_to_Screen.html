@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From tip to screen: one electron's wave</title>
+<meta name="claude:search" content="An interactive companion page that follows one electron's Schrödinger wave from the emitter tip, through a double slit, to the detection screen. A live field simulation shows spherical wavefronts flattening at the wall, two new waves leaving the slits and adding, and dots building the fringe pattern, with five labelled steps and their equations. Navy, gold and cream, like an annotated physics textbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, chtml: { scale: 1.02 }, options: { enableMenu: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{color-scheme:light;--navy:#14284b;--navy2:#1f3a66;--gold:#9a6e12;--goldsoft:#efe2bf;--cream:#faf6ec;--paper:#fffdf7;--ink:#1d1d1f;--muted:#5c5a55;--rule:#e2d9c3;--p1:#2f6fd1;--p2:#c2307a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.65 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",serif;color:var(--navy);line-height:1.1}
+a{color:var(--navy2)}
+.mono{font-family:"Courier Prime",ui-monospace,monospace}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{background:var(--navy);color:#f4ecd6;padding:34px 20px 30px;border-bottom:4px solid var(--gold)}
+.mast .in{max-width:1180px;margin:0 auto}
+.kick{color:#e9d29b;font-size:15px}
+.mast h1{color:#fff;font-size:clamp(34px,5vw,50px);margin:6px 0 12px}
+.lead{max-width:880px;font-size:19px;color:#ece4d0;margin:0}
+.lead b{color:#fff}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:12px 20px}
+nav.scroll a{flex:none;font-size:15px;text-decoration:none;border:1px solid var(--rule);background:var(--paper);border-radius:18px;padding:6px 14px;color:var(--ink)}
+nav.scroll a:hover{border-color:var(--gold)}
+@media (min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;background:var(--cream);max-width:none;padding-left:max(20px,calc((100% - 1180px)/2));padding-right:max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--rule)}}
+</style>
+<header class="mast"><div class="in">
+  <div class="kick">A companion to <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37: the free-electron solution, followed from start to finish</div>
+  <h1>From tip to screen: one electron’s wave</h1>
+  <p class="lead">The free Schrödinger equation has one kind of solution: waves with $k=p/\hbar$. <b>Follow a single electron’s wave in five steps: it spreads from the tip, arrives flat at the wall, restarts at each slit, the two waves add, and the screen turns the sum into a probability.</b> Everything below is computed from those waves.</p>
+</div></header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#sim">The five steps</a><a href="#notice">What to notice</a><a href="#pages">Where it fits</a><a href="#takeaway">Takeaway</a>
+</nav>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:10px 20px 60px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+#sim{margin-top:20px}
+#cv{display:block;width:100%;height:460px;border-radius:8px;background:var(--paper);touch-action:pan-y}
+@media (max-width:700px){#cv{height:380px}}
+.below{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+@media (max-width:900px){.below{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.seg .lbl{font-weight:600;margin-right:4px}
+button{font:600 15px "Source Serif 4",serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+button:hover,button.on{background:var(--navy);color:#f4ecd6;border-color:var(--navy)}
+button.num{width:44px;padding:0;font:800 18px "Playfair Display",serif}
+button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--navy2);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+label.sl{display:block;font-weight:600;margin-top:4px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:-8px}
+.step h3{font-size:24px;margin:4px 0 6px}
+.step .eq{background:var(--cream);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:4px 14px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
+.step p{margin:0 0 .6em;font-size:17px}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.read{background:var(--cream);border-radius:10px;padding:10px 12px}
+.read .n{font:800 28px/1 "Playfair Display",serif;color:var(--navy)}
+.read .l{font-size:14px;color:var(--muted);margin-top:4px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+</style>
+<section id="sim" aria-label="Simulation">
+  <div class="card">
+    <canvas id="cv" aria-label="The electron's wave from the tip through two slits to the screen, with arrivals building up on the screen"></canvas>
+    <div class="below">
+      <div class="step">
+        <div class="seg" role="group" aria-label="Step"><span class="lbl">Step</span>
+          <button type="button" class="num" data-s="1">1</button><button type="button" class="num" data-s="2">2</button><button type="button" class="num" data-s="3">3</button><button type="button" class="num" data-s="4">4</button><button type="button" class="num" data-s="5">5</button><button type="button" data-s="0" class="on">Whole picture</button></div>
+        <div id="stepBox" aria-live="polite"></div>
+      </div>
+      <div>
+        <div class="seg" role="group" aria-label="Source"><span class="lbl">Source</span>
+          <button type="button" data-b="steady" class="on">Steady beam</button><button type="button" data-b="one">One electron at a time</button></div>
+        <p class="note" id="beamNote" style="margin:-2px 0 10px"></p>
+        <div class="seg" role="group" aria-label="What to show"><span class="lbl">Show</span>
+          <button type="button" data-m="wave" class="on">The wave, Re ψ</button><button type="button" data-m="prob">Probability, |ψ|²</button></div>
+        <div class="seg">
+          <button type="button" id="bPlay">Pause</button>
+          <button type="button" id="bFire">Fire electrons</button>
+          <button type="button" id="bClear">Clear the screen</button>
+          <button type="button" id="bWatch" aria-pressed="false">Watch which slit</button>
+        </div>
+        <label class="sl" for="sLam">Wavelength $\lambda = h/p$</label>
+        <input id="sLam" type="range" min="1.6" max="4" step="0.05" value="2.0">
+        <div class="ends"><span>short: faster electron</span><span>long: slower</span></div>
+        <label class="sl" for="sD">Slit separation $d$</label>
+        <input id="sD" type="range" min="5" max="18" step="0.5" value="11">
+        <div class="reads">
+          <div class="read"><div class="n mono" id="rF">—</div><div class="l">fringe spacing on the screen, $\lambda L/d$ (same units as $\lambda$)</div></div>
+          <div class="read"><div class="n mono" id="rN">0</div><div class="l">electrons detected, one dot each</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">An idealized two-dimensional model, not to scale: the slits are narrow line sources, so waves fade as $1/\sqrt r$ in place of $1/r$. Gold is a crest of Re ψ, navy a trough. Dots are simulated arrivals drawn from $|\psi|^2$ at the screen.</p>
+  </div>
+</section>
+
+<style>
+.sec{margin-top:50px}
+.sec > h2{font-size:clamp(28px,3.4vw,38px);margin:0 0 8px}
+.intro{max-width:72ch;margin:0 0 16px}
+.three{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1100px){.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.three{grid-template-columns:minmax(0,1fr)}}
+.three .card{padding:16px 18px}
+.three h3{font-size:21px;margin:0 0 6px}
+.three p{font-size:17px;margin:0 0 .5em}
+.try{font-size:15px;color:var(--navy2);background:var(--cream);border-radius:8px;padding:6px 10px}
+</style>
+<section id="notice" class="sec">
+  <h2>What to notice</h2>
+  <div class="three">
+    <div class="card"><h3>The packet outruns its crests</h3><p>One electron is a short packet. Its envelope, where the electron probably is, moves at the group velocity $d\omega/dk = p/m$. The crests move at the phase velocity $\omega/k = p/2m$, half as fast, so they appear at the front and slide out the back.</p><div class="try">Try: one electron at a time, and follow the two markers.</div></div>
+    <div class="card"><h3>The clock drops out</h3><p>Every part of the wave carries the same factor $e^{-i\omega t}$, with $\hbar\omega = p^2/2m$. In the wave view the crests march; in the probability view nothing moves, because $|e^{-i\omega t}|^2 = 1$. A steady beam is a stationary state.</p><div class="try">Try: play, then switch between the two views.</div></div>
+    <div class="card"><h3>Bright lines are hyperbolas</h3><p>Behind the wall, brightness is highest where $r_A - r_B$ is a whole number of wavelengths. Those curves are hyperbolas with the slits as foci; far away they straighten into rays at $\sin\theta = n\lambda/d$.</p><div class="try">Try: the probability view with step 4.</div></div>
+    <div class="card"><h3>A record removes the cross term</h3><p>With the detectors on, the two waves are no longer added. The probabilities add instead: $|\psi_A|^2+|\psi_B|^2$, with no $\cos k(r_A-r_B)$ term, and the dots fill in smoothly.</p><div class="try">Try: fire electrons, then watch which slit.</div></div>
+  </div>
+</section>
+
+<style>
+.map{display:grid;gap:8px;margin-top:12px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.2fr);gap:8px;align-items:center}
+.mrow > div{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:9px 12px;font-size:16px}
+.mrow .ar{text-align:center;color:var(--gold);font-weight:800;border:0;background:none;padding:0}
+.mhead > div{background:none;border:0;font-weight:700;color:var(--gold);padding:0 12px;font-size:15px}
+@media (max-width:640px){.mrow{grid-template-columns:minmax(0,1fr)}.mrow .ar{display:none}.mhead{display:none}}
+</style>
+<section id="pages" class="sec">
+  <h2>Where each step sits in the companion pages</h2>
+  <p class="intro">The same waves, seen from four angles.</p>
+  <div class="map">
+    <div class="mrow mhead"><div>In this page</div><div></div><div>Companion page</div></div>
+    <div class="mrow"><div>Steps 1–2: arcs from the tip flatten at the wall</div><div class="ar">→</div><div><a href="https://claude.ai/artifact/AKXr7DiudryTsKdFThNBxH">Quantum Computing in Waves</a>: the source-to-slit geometry popup</div></div>
+    <div class="mrow"><div>Step 4: each slit’s phase is $k \times$ distance</div><div class="ar">→</div><div><a href="https://claude.ai/artifact/CmLgsZv5SDdevNeCKhJXWF">Amplitudes add</a>: the arrows $\phi_1$, $\phi_2$ and the sum over routes</div></div>
+    <div class="mrow"><div>Step 5: the far screen reads sideways momentum</div><div class="ar">→</div><div><a href="https://claude.ai/artifact/DVEQrLwUEFeAjzC5NHuU8R">Uncertainty and the double slit</a>: fringes plotted against $p_y$</div></div>
+    <div class="mrow"><div>Watching: the record kills the cross term</div><div class="ar">→</div><div><a href="https://claude.ai/artifact/M3qTZTqJqBzSaNvE1SdrEi">Quantum-correlated</a>: the record overlap $\langle r_2|r_1\rangle$</div></div>
+  </div>
+</section>
+
+<style>
+#takeaway{margin-top:50px;background:var(--navy);color:#ece4d0;border-radius:16px;padding:26px 28px}
+#takeaway h2{color:#fff;font-size:clamp(28px,3.4vw,38px);margin:0 0 10px}
+#takeaway p{max-width:74ch;margin:0 0 .8em;font-size:19px}
+#takeaway b{color:#fff}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:var(--muted)}
+</style>
+<section id="takeaway">
+  <h2>Takeaway</h2>
+  <p><b>Spheres from the tip, planes at the wall, two new sets of spheres from the slits, a sum, then a square.</b> Nothing else happens. The fringes come from the linearity of the Schrödinger equation and the phase $kr$ each wave picks up on its way.</p>
+  <p>The electron is detected at one spot. The wave tells you only where that spot is likely to be.</p>
+</section>
+</main>
+<footer><p>Companion page for the reader’s edition of <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 37 (Caltech). Idealized model drawn for this page: point-like slits, an emission cone at the tip, and a forward-tilt factor $(1+\cos\theta)/2$ on each slit’s wave (the Fresnel–Kirchhoff obliquity factor). Real electron wavelengths are a few picometres, and real sources sit far farther from the slits.</p></footer>
+
+<script>
+{
+const C = {paper:[255,253,247], gold:[154,110,18], navy:[20,40,75], p1:[47,111,209], p2:[194,48,122], ink:'#1d1d1f', muted:'#5c5a55', rule:'#e2d9c3'};
+const TAU = Math.PI * 2, CELL = 2;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = document.getElementById('cv');
+const st = {lam: 2.0, d: 11, mode: 'wave', watch: false, play: !reduce, fire: false, step: 0, t: 0, beam: 'steady', tp: 0, landed: false, crestN: null, flash: null};
+const sig = () => 2.2 * st.lam, vel = () => G.worldW / 7.5;   // packet width, group velocity (world units per second)
+const env = u => Math.exp(-u * u / (2 * sig() * sig()));
+const centre = () => -3 * sig() + vel() * st.tp;
+let G = null, dots = [], off = document.createElement('canvas');
+
+const STEPS = [
+  {t: 'The whole picture', eq: '$$\\text{tip}\\;\\to\\;\\text{plane wave}\\;\\to\\;\\psi_A+\\psi_B\\;\\to\\;|\\psi_A+\\psi_B|^2$$',
+   b: 'Pick a step to spotlight it. Every colour on the canvas is the real part of one solution of $i\\hbar\\,\\partial_t\\psi = -\\tfrac{\\hbar^2}{2m}\\nabla^2\\psi$, shown at one instant.'},
+  {t: '1. The tip sends out a spherical wave', eq: '$$\\psi \\approx \\frac{e^{\\,i(kr-\\omega t)}}{r},\\qquad k=\\frac{p}{\\hbar},\\quad \\hbar\\omega=\\frac{p^2}{2m}$$',
+   b: 'The phase depends only on the distance $r$ from the tip, so the crests are circles around it, one wavelength $\\lambda = h/p$ apart. The beam leaves in a cone. (In this flat slice the amplitude fades as $1/\\sqrt r$.)'},
+  {t: '2. Near the wall it is almost a plane wave', eq: '$$\\psi \\approx e^{\\,i(kx-\\omega t)}$$',
+   b: 'Far from the tip, the small patch holding both slits sees nearly straight, parallel crests. <b>Both slits sit on the same crest, so the two new waves start in step.</b> Here the tip is close, so a little curve remains; in a real experiment it is far flatter.'},
+  {t: '3. The wall restarts the wave at each slit', eq: '$$\\psi = 0 \\text{ on the wall};\\quad \\text{each slit} \\to \\text{a new source, same } k$$',
+   b: 'The solid wall blocks the wave; only the openings let it through. Each narrow slit acts as a fresh source (Huygens–Fresnel). The bounce is elastic, so the energy, the wavelength and $k$ are unchanged. Only the centre moves.'},
+  {t: '4. Two waves, added', eq: '$$\\psi = \\psi_A+\\psi_B \\approx a\\,\\frac{e^{ikr_A}}{\\sqrt{r_A}} + a\\,\\frac{e^{ikr_B}}{\\sqrt{r_B}}$$',
+   b: 'The equation is linear, so the two waves pass through each other unchanged and simply add. Where crest meets crest they reinforce; where crest meets trough they cancel. Switch on <i>Watch which slit</i> and the two waves are drawn separately, in blue and magenta, because they are no longer added.'},
+  {t: '5. The screen turns the sum into a probability', eq: '$$P(y) \\propto |\\psi_A+\\psi_B|^2 = |\\psi_A|^2+|\\psi_B|^2+2|\\psi_A||\\psi_B|\\cos k(r_A-r_B)$$',
+   b: 'Each electron lands at one spot, chosen with probability $|\\psi|^2$. The last term, the cross term, makes the fringes. Fire electrons to watch the pattern build dot by dot; a record of the slit removes the cross term.'}
+];
+
+/* ---------- geometry and precomputed field ---------- */
+const cone = th => Math.exp(-((th / 0.42) ** 2));
+function layout() {
+  const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const FW = Math.round(W * (W < 640 ? 0.72 : 0.8)), s = Math.max(4.5, FW / 100), worldW = FW / s;
+  G = {W, H, dpr, FW, s, worldW, tipX: 0.05 * worldW, Xw: 0.46 * worldW, Xs: worldW - 0.3, gw: Math.ceil(FW / CELL), gh: Math.ceil(H / CELL)};
+  off.width = G.gw; off.height = G.gh;
+  G.img = off.getContext('2d').createImageData(G.gw, G.gh);
+  compute();
+}
+const px = x => x * G.s, py = y => G.H / 2 - y * G.s;
+function slitSources() {
+  const k = TAU / st.lam, L0 = G.Xw - G.tipX;
+  return [st.d / 2, -st.d / 2].map(ys => { const R = Math.hypot(L0, ys), amp = cone(Math.atan2(ys, L0)) * Math.sqrt(L0 / R), ph = k * R;
+    return {ys, R, ar: amp * Math.cos(ph), ai: amp * Math.sin(ph)}; });
+}
+function slitWave(S, x, y, k) {
+  const rs = Math.hypot(x - G.Xw, y - S.ys), rr = Math.max(rs, 0.6), ob = (1 + (x - G.Xw) / rr) / 2, g = Math.sqrt(4 / rr) * ob, c = Math.cos(k * rs), sn = Math.sin(k * rs);
+  return [g * (S.ar * c - S.ai * sn), g * (S.ar * sn + S.ai * c)];
+}
+function compute() {
+  const {gw, gh, s, H, tipX, Xw} = G, n = gw * gh, k = TAU / st.lam, L0 = Xw - tipX, S = slitSources();
+  G.RE = new Float32Array(n); G.IM = new Float32Array(n); G.RA = new Float32Array(n); G.IA = new Float32Array(n); G.RB = new Float32Array(n); G.IB = new Float32Array(n);
+  G.REG = new Uint8Array(n); G.PL = new Float32Array(n); G.PA = new Float32Array(n); G.PB = new Float32Array(n);
+  G.Lscr = S[0].R + (G.Xs - Xw);
+  for (let j = 0; j < gh; j++) { const y = (H / 2 - (j + .5) * CELL) / s;
+    for (let i = 0; i < gw; i++) { const x = (i + .5) * CELL / s, q = j * gw + i;
+      if (x < Xw - 0.35) {
+        const r = Math.max(Math.hypot(x - tipX, y), 0.8), amp = cone(Math.atan2(y, x - tipX)) * Math.sqrt(L0 / r);
+        G.RE[q] = amp * Math.cos(k * r); G.IM[q] = amp * Math.sin(k * r); G.REG[q] = 0; G.PL[q] = Math.hypot(x - tipX, y);
+      } else if (x < Xw + 0.35) { G.REG[q] = 1; }
+      else { const a = slitWave(S[0], x, y, k), b = slitWave(S[1], x, y, k);
+        G.RA[q] = a[0]; G.IA[q] = a[1]; G.RB[q] = b[0]; G.IB[q] = b[1]; G.RE[q] = a[0] + b[0]; G.IM[q] = a[1] + b[1]; G.REG[q] = 2;
+        G.PA[q] = S[0].R + Math.hypot(x - Xw, y - S[0].ys); G.PB[q] = S[1].R + Math.hypot(x - Xw, y - S[1].ys); }
+    }
+  }
+  // screen distribution
+  const NB = 320, yTop = H / 2 / s, q = [], c = [];
+  for (let i = 0; i < NB; i++) { const y = yTop - (i + .5) / NB * 2 * yTop, a = slitWave(S[0], G.Xs, y, k), b = slitWave(S[1], G.Xs, y, k);
+    q.push((a[0] + b[0]) ** 2 + (a[1] + b[1]) ** 2); c.push(a[0] ** 2 + a[1] ** 2 + b[0] ** 2 + b[1] ** 2); }
+  const mx = Math.max(...q, ...c) || 1, cdf = arr => { const out = []; let t = 0; arr.forEach(v => { t += v; out.push(t); }); return out.map(v => v / t); };
+  G.scr = {NB, yTop, q: q.map(v => v / mx), c: c.map(v => v / mx), cq: cdf(q), cc: cdf(c)};
+  document.getElementById('rF').textContent = (st.lam * (G.Xs - G.Xw) / st.d).toFixed(1);
+}
+
+/* ---------- drawing ---------- */
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+function render() {
+  if (!G) return;
+  const {gw, gh, img, W, H, FW, s} = G, D = img.data, wave = st.mode === 'wave', one = st.beam === 'one';
+  // steady beam: an arbitrary display clock; one electron: omega = k v / 2, so crests move at half the packet's speed
+  const om = one ? (TAU / st.lam) * vel() / 2 : TAU / 1.4, tt = one ? st.tp : st.t, ct = Math.cos(om * tt), sn = Math.sin(om * tt), c0 = one ? centre() : 0;
+  for (let q = 0, n = gw * gh; q < n; q++) {
+    const reg = G.REG[q]; let col = C.paper;
+    if (reg !== 1) {
+      let aR, aI, bR = 0, bI = 0;
+      if (reg === 0) { const e = one ? env(G.PL[q] - c0) : 1; aR = e * G.RE[q]; aI = e * G.IM[q]; }
+      else { const eA = one ? env(G.PA[q] - c0) : 1, eB = one ? env(G.PB[q] - c0) : 1; aR = eA * G.RA[q]; aI = eA * G.IA[q]; bR = eB * G.RB[q]; bI = eB * G.IB[q]; }
+      const sep = reg === 2 && st.watch;
+      if (wave) {
+        if (sep) { const vA = Math.max(0, Math.tanh(1.3 * (aR * ct + aI * sn))), vB = Math.max(0, Math.tanh(1.3 * (bR * ct + bI * sn)));
+          col = mix(mix(C.paper, C.p1, vA * .75), C.p2, vB * .6); }
+        else { const v = Math.tanh(1.3 * ((aR + bR) * ct + (aI + bI) * sn)); col = v > 0 ? mix(C.paper, C.gold, v * .9) : mix(C.paper, C.navy, -v * .85); }
+      } else {
+        const P = sep ? aR * aR + aI * aI + bR * bR + bI * bI : (aR + bR) ** 2 + (aI + bI) ** 2, t = 1 - Math.exp(-0.9 * P);
+        col = t < .55 ? mix(C.paper, C.gold, t / .55) : mix(C.gold, C.navy, (t - .55) / .45);
+      }
+    }
+    const o = q * 4; D[o] = col[0]; D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = 255;
+  }
+  off.getContext('2d').putImageData(img, 0, 0);
+  const c = cv.getContext('2d'); c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+  c.fillStyle = '#fffdf7'; c.fillRect(0, 0, W, H);
+  c.imageSmoothingEnabled = true; c.drawImage(off, 0, 0, gw * CELL, gh * CELL);
+  c.fillStyle = '#fffdf7'; c.fillRect(FW, 0, W - FW, H);
+  c.font = '14px "Source Serif 4", Georgia, serif'; c.lineCap = 'round';
+  // wall with two slits
+  const xw = px(G.Xw), ww = Math.max(5, 0.7 * s), gap = Math.max(3, 0.6 * s), yA = py(st.d / 2), yB = py(-st.d / 2);
+  c.fillStyle = '#14284b';
+  c.fillRect(xw - ww / 2, 0, ww, yA - gap); c.fillRect(xw - ww / 2, yA + gap, ww, yB - yA - 2 * gap); c.fillRect(xw - ww / 2, yB + gap, ww, H - yB - gap);
+  // tip
+  c.beginPath(); c.arc(px(G.tipX), py(0), 7, 0, TAU); c.fill();
+  // screen line
+  const xs = px(G.Xs); c.fillStyle = '#5c5a55'; c.fillRect(xs - 2, 6, 4, H - 12);
+  // labels
+  const lab = (t, x, y, al, col) => { c.textAlign = al || 'left'; c.lineWidth = 4; c.strokeStyle = 'rgba(255,253,247,.9)'; c.strokeText(t, x, y); c.fillStyle = col || '#1d1d1f'; c.fillText(t, x, y); };
+  lab('tip', px(G.tipX), py(0) + 26, 'center');
+  lab('slit A', xw + ww, yA - 10, 'left', '#2f6fd1'); lab('slit B', xw + ww, yB + 20, 'left', '#c2307a');
+  if (st.watch) { c.fillStyle = '#9a6e12'; [yA, yB].forEach(y => { c.beginPath(); c.arc(xw + ww / 2 + 12, y, 6, 0, TAU); c.fill(); }); lab('detectors on', xw + 22, H / 2 + 5); }
+  drawPanel(c);
+  if (one) drawPacket(c, lab);
+  drawStep(c, lab);
+}
+function drawPacket(c, lab) {
+  const c0 = centre(), L0 = G.Xw - G.tipX, sg = sig(), v = vel(), y0 = py(0);
+  if (st.crestN === null || st.crestN * st.lam + v * st.tp / 2 < c0 - 1.6 * sg) st.crestN = Math.ceil((c0 + 1.6 * sg - v * st.tp / 2) / st.lam);
+  const rc = st.crestN * st.lam + v * st.tp / 2;
+  if (c0 > 0 && c0 < L0 - 1) {
+    const xe = px(G.tipX + c0); c.fillStyle = '#14284b';
+    c.beginPath(); c.moveTo(xe, y0 + 10); c.lineTo(xe - 7, y0 + 22); c.lineTo(xe + 7, y0 + 22); c.closePath(); c.fill();
+    lab('packet: v', xe, y0 + 38, 'center', '#14284b');
+  }
+  if (rc > 0 && rc < L0 - 1) {
+    const xc = px(G.tipX + rc); c.strokeStyle = '#9a6e12'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(xc, y0 - 34); c.lineTo(xc, y0 - 12); c.stroke();
+    c.fillStyle = '#9a6e12'; c.beginPath(); c.moveTo(xc, y0 - 8); c.lineTo(xc - 6, y0 - 16); c.lineTo(xc + 6, y0 - 16); c.closePath(); c.fill();
+    lab('one crest: v/2', xc, y0 - 42, 'center', '#9a6e12');
+  }
+  if (st.flash) { const age = (performance.now() - st.flash.t0) / 1000;
+    if (age < 1.2) { c.strokeStyle = `rgba(20,40,75,${1 - age / 1.2})`; c.lineWidth = 2.5; c.beginPath(); c.arc(px(G.Xs), st.flash.y, 5 + age * 22, 0, TAU); c.stroke();
+      c.fillStyle = '#14284b'; c.beginPath(); c.arc(px(G.Xs), st.flash.y, 4, 0, TAU); c.fill(); }
+    else st.flash = null; }
+}
+function drawPanel(c) {
+  const {W, H, FW} = G, x0 = FW + 8, pw = W - FW - 12, cw = pw * 0.5, d0 = x0 + cw + 10, dw = W - 6 - d0, S = G.scr;
+  c.strokeStyle = '#e2d9c3'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0 + .5, 6); c.lineTo(x0 + .5, H - 6); c.stroke();
+  const path = (arr, col, wd, dash) => { c.save(); c.strokeStyle = col; c.lineWidth = wd; if (dash) c.setLineDash(dash); c.beginPath();
+    arr.forEach((v, i) => { const y = py(S.yTop - (i + .5) / S.NB * 2 * S.yTop), x = x0 + v * cw; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.restore(); };
+  path(S.c, '#5c5a55', 1.4, [5, 4]);
+  path(st.watch ? S.c : S.q, '#9a6e12', 2.4);
+  c.fillStyle = 'rgba(20,40,75,.7)';
+  for (const p of dots) c.fillRect(d0 + p.j * dw, p.y - .9, 1.8, 1.8);
+  c.font = '13px "Source Serif 4", Georgia, serif'; c.fillStyle = '#5c5a55'; c.textAlign = 'left';
+  c.fillText('chance', x0 + 4, 16); c.fillText('hits', d0, 16);
+}
+function drawStep(c, lab) {
+  const {W, H, FW, Xw, Xs, tipX} = G, L0 = Xw - tipX, xw = px(Xw);
+  const badge = (n, x) => { c.fillStyle = st.step === n ? '#14284b' : '#9a6e12'; c.beginPath(); c.arc(x, 20, 12, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '800 14px "Playfair Display", serif'; c.fillText(n, x, 25); c.font = '14px "Source Serif 4", Georgia, serif'; };
+  if (st.step) {
+    const R = [null, [0, px(tipX + .4 * L0)], [px(tipX + .55 * L0), xw - 2], [xw - .06 * FW, xw + .06 * FW], [xw + 2, FW], [px(Xs) - 8, W]][st.step];
+    c.fillStyle = 'rgba(250,246,236,.78)'; c.fillRect(0, 0, R[0], H); c.fillRect(R[1], 0, W - R[1], H);
+    c.strokeStyle = '#14284b'; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.strokeRect(R[0] + 1, 1, R[1] - R[0] - 2, H - 2); c.setLineDash([]);
+    if (st.step === 2) { const yA = py(st.d / 2), yB = py(-st.d / 2); c.strokeStyle = '#14284b'; c.lineWidth = 2; c.setLineDash([2, 5]); c.beginPath(); c.moveTo(xw - 10, yA); c.lineTo(xw - 10, yB); c.stroke(); c.setLineDash([]);
+      lab('same phase at A and B', xw - 16, H / 2 + 5, 'right', '#14284b'); }
+  }
+  [[1, px(tipX + .2 * L0)], [2, px(tipX + .78 * L0)], [3, xw], [4, px(Xw + .5 * (Xs - Xw))], [5, FW + (W - FW) / 2]].forEach(([n, x]) => badge(n, x));
+}
+
+/* ---------- step text ---------- */
+const box = document.getElementById('stepBox');
+function showStep() {
+  const S = STEPS[st.step];
+  box.innerHTML = `<h3>${S.t}</h3><div class="eq">${S.eq}</div><p>${S.b}</p>`;
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
+}
+
+/* ---------- electrons ---------- */
+function fireOne() {
+  const S = G.scr, cdf = st.watch ? S.cc : S.cq, r = Math.random(); let lo = 0, hi = S.NB - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (cdf[m] < r) lo = m + 1; else hi = m; }
+  const y = S.yTop - (lo + Math.random()) / S.NB * 2 * S.yTop;
+  dots.push({y: py(y), j: Math.random()}); if (dots.length > 6000) dots.shift();
+}
+const nOut = document.getElementById('rN'); let nHit = 0;
+function clearDots() { dots = []; nHit = 0; nOut.textContent = 0; }
+
+/* ---------- loop ---------- */
+let last = performance.now(), dirty = true;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (st.play) { st.t += dt; dirty = true;
+    if (st.beam === 'one' && G) { st.tp += dt; const c0 = centre();
+      if (!st.landed && c0 > G.Lscr) { fireOne(); nHit++; nOut.textContent = nHit.toLocaleString('en-US'); st.flash = {y: dots[dots.length - 1].y, t0: now}; st.landed = true; }
+      if (c0 > G.Lscr + 4 * sig() + vel() * .6) relaunch(); } }
+  if (st.fire && G && st.beam === 'steady') { for (let i = 0; i < 5; i++) fireOne(); nHit += 5; nOut.textContent = nHit.toLocaleString('en-US'); dirty = true; }
+  if (dirty) { render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+const redraw = () => { dirty = true; };
+function relaunch() { st.tp = 0; st.landed = false; st.crestN = null; }
+const beamNote = document.getElementById('beamNote');
+const NOTES = {steady: 'A long, steady stream: the wave fills the whole picture and only the crests move.',
+  one: 'One short packet per electron. The navy marker rides with the packet at v = p/m; the gold one rides a single crest at v/2. Each packet ends as one dot. Spreading of the packet is left out.'};
+
+/* ---------- controls ---------- */
+const group = (sel, cb) => document.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x === b)); cb(b); }));
+group('[data-s]', b => { st.step = +b.dataset.s; showStep(); redraw(); });
+group('[data-m]', b => { st.mode = b.dataset.m; redraw(); });
+group('[data-b]', b => { st.beam = b.dataset.b; beamNote.textContent = NOTES[st.beam]; relaunch();
+  if (st.beam === 'one') { st.fire = false; bFire.textContent = 'Fire electrons'; bFire.classList.remove('on'); if (!st.play) setPlay(true); }
+  bFire.disabled = st.beam === 'one'; bFire.style.opacity = st.beam === 'one' ? .45 : 1; redraw(); });
+beamNote.textContent = NOTES.steady;
+const bPlay = document.getElementById('bPlay'), bFire = document.getElementById('bFire'), bWatch = document.getElementById('bWatch');
+const setPlay = v => { st.play = v; bPlay.textContent = v ? 'Pause' : 'Play'; bPlay.classList.toggle('on', v); };
+bPlay.addEventListener('click', () => setPlay(!st.play));
+bFire.addEventListener('click', () => { st.fire = !st.fire; bFire.textContent = st.fire ? 'Stop firing' : 'Fire electrons'; bFire.classList.toggle('on', st.fire); });
+document.getElementById('bClear').addEventListener('click', () => { clearDots(); redraw(); });
+bWatch.addEventListener('click', () => { st.watch = !st.watch; bWatch.classList.toggle('on', st.watch); bWatch.setAttribute('aria-pressed', st.watch); bWatch.textContent = st.watch ? 'Stop watching' : 'Watch which slit'; clearDots(); redraw(); });
+const sLam = document.getElementById('sLam'), sD = document.getElementById('sD');
+sLam.addEventListener('input', () => { st.lam = +sLam.value; compute(); clearDots(); redraw(); });
+sD.addEventListener('input', () => { st.d = +sD.value; compute(); clearDots(); redraw(); });
+
+const ro = new ResizeObserver(() => { layout(); clearDots(); redraw(); }); ro.observe(cv);
+setPlay(st.play); showStep(); layout(); requestAnimationFrame(frame);
+document.fonts && document.fonts.ready.then(redraw);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Computing in Waves</title>
+<meta name="claude:search" content="An interactive broadsheet-style explainer of quantum computing built on wave intuition. Readers open one or both slits in Young's double-slit experiment, with each slit's waves in its own colour a source-size slider that fades the fringes, and a popup that zooms from the source's spreading cone to flat wavefronts at the slits, rotate a qubit, add amplitudes as arrows, measure entangled pairs and step through Grover's search to watch wrong answers cancel. Styled like a classic newspaper feature in navy, gold and cream.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a thoughtful Sunday feature for curious adults
+   IDEA a broadsheet science page whose figures are live physics demonstrations
+   PICTURE the double-slit experiment, fringes on the screen, with a "watch the slits" switch
+   COLOUR cream paper, navy ink, gold for waves and amplitudes, brick red for negative amplitude
+   TYPE Playfair Display headlines, Source Serif body, Courier Prime for figures
+   LAYOUT masthead and lede over a full-width hero figure; numbered columns below; stack under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#f7f2e5,#0d1630);--ink:light-dark(#14213d,#efe6cf);--soft:light-dark(#5a6378,#a9b0c4);--gold:light-dark(#b08a1e,#e0bb4a);--red:light-dark(#a8323f,#e07080);--panel:light-dark(#fffaf0,#14203f);--sa:light-dark(#2f6db5,#7fb0ee);--sb:light-dark(#c95a1e,#f29a62);--rule:light-dark(#14213d33,#efe6cf33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mono{font-family:"Courier Prime",ui-monospace,monospace}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+button,input{font:inherit}
+button{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:3px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--gold) 22%,var(--panel))}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--gold);height:44px}
+svg text{font:14px "Courier Prime",monospace;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{border-bottom:3px double var(--ink);padding-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px}
+.mast h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.mast p{margin:0;color:var(--soft);font-size:16px;max-width:34em}
+.hero{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:stretch}
+.hero .fig{min-height:420px;background:var(--panel);border:1px solid var(--rule)}
+.side h2{font-size:26px;margin-bottom:8px}
+.side p{margin:0 0 12px}
+.key{display:flex;flex-direction:column;gap:6px;margin:12px 0 16px;font-size:15px}
+.key span::before{content:"";display:inline-block;width:26px;height:0;border-top:3px solid var(--gold);vertical-align:middle;margin-right:8px}
+.key span.a::before{border-top-color:var(--sa)}
+.key span.b::before{border-top-color:var(--sb)}
+.key span.q::before{border-top-color:var(--ink)}
+.key span.c::before{border-top:2px dashed var(--soft)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seg button{flex:1 1 auto;padding:0 12px}
+button:disabled{opacity:.45;cursor:default}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero .fig{min-height:340px}}
+</style>
+<header class="band" style="padding-bottom:12px">
+<div class="wrap">
+<div class="mast">
+<h1>Quantum computing, explained in waves</h1>
+<p>Every quantum computer is a carefully programmed version of one famous experiment. Start there.</p>
+</div>
+<section class="hero">
+<div class="fig" id="slitFig"><svg id="slit" role="img" aria-label="Double-slit experiment with interference fringes"></svg></div>
+<div class="side">
+<h2>Young's double-slit experiment</h2>
+<p>Thomas Young shone light through two slits around 1801 and saw stripes, proof that light is a wave. In 1961 Claus Jönsson repeated it with electrons, and in 1989 Akira Tonomura's team at Hitachi sent electrons through one at a time.</p>
+<p>Send particles one at a time through two slits. Each one lands at a single spot, yet over time they build a pattern of bright and dark stripes. Each particle's <em>amplitude</em> travels both routes, and the two routes add like waves.</p>
+<div class="key"><span class="a">Waves from slit A</span><span class="b">Waves from slit B</span><span class="q">Result on the screen</span><span class="c">Classical: probabilities simply add</span></div>
+<div class="seg" role="group" aria-label="Which slits are open"><button id="oA" aria-pressed="false">Slit A only</button><button id="oBoth" class="on" aria-pressed="true">Both slits</button><button id="oB" aria-pressed="false">Slit B only</button></div>
+<label for="sep">Slit separation</label>
+<input id="sep" type="range" min="20" max="90" value="46">
+<label for="src">Source size (larger means a less coherent beam)</label>
+<input id="src" type="range" min="0" max="100" value="0">
+<p class="mono" id="visOut" style="font-size:15px;margin:0 0 8px">Fringe contrast: 100%</p>
+<p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button id="watch" aria-pressed="false">Watch which slit</button><button id="geoBtn">Source-to-slit geometry</button></p>
+<p style="font-size:15px;color:var(--soft)">A bigger source lights the slits with waves of mixed phase, so the stripes fade. Slits closer together tolerate a bigger source.</p>
+<p id="watchNote" style="font-size:15px;color:var(--soft)">Turn on the detectors and the stripes vanish. Knowing the route destroys the interference. That is measurement.</p>
+</div>
+</section>
+</div>
+</header>
+
+<style>
+.sec{border-top:1px solid var(--rule)}
+.sec .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start}
+.sec h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:12px}
+.num{font-family:"Playfair Display",serif;color:var(--gold);font-size:20px;display:block;margin-bottom:4px}
+.sec p{margin:0 0 12px;max-width:36em}
+.panel{background:var(--panel);border:1px solid var(--rule);padding:18px;border-radius:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:22px;background:color-mix(in srgb,var(--ink) 8%,transparent);position:relative}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);transition:width .25s}
+.bar .t i.c{background:var(--soft)}
+.bar b{text-align:right;font-weight:400;white-space:nowrap}
+.eq{font-size:16px;background:color-mix(in srgb,var(--gold) 12%,transparent);padding:8px 12px;margin:10px 0;overflow-wrap:anywhere}
+@media(max-width:820px){.sec .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band sec">
+<div class="wrap">
+<div>
+<span class="num">I.</span>
+<h2>A qubit is a spinning coin</h2>
+<p>A regular bit is a coin lying flat: heads or tails, 0 or 1. A qubit is a coin still spinning, a blend of both with a definite lean.</p>
+<p>The blend is described by two <strong>amplitudes</strong>, α for 0 and β for 1. Squaring each gives the odds of what you'll see when you look. This is Schrödinger's wavefunction with only two places to be.</p>
+<div class="eq mono" id="qEq">ψ = 0.71|0⟩ + 0.71|1⟩</div>
+<p>Looking stops the coin. You only ever see 0 or 1; the blend shows up only as statistics.</p>
+</div>
+<div class="panel">
+<div class="fig" style="min-height:260px"><svg id="bloch" role="img" aria-label="Qubit state arrow between 0 and 1"></svg></div>
+<label for="theta">Tilt the qubit</label>
+<input id="theta" type="range" min="0" max="180" value="90">
+<div class="bars" id="qBars"></div>
+<div class="row"><button id="meas1">Measure 100 copies</button><span id="tally" class="mono" style="font-size:15px">Not measured yet</span></div>
+</div>
+</div>
+</section>
+
+<section class="band sec">
+<div class="wrap">
+<div>
+<span class="num">II.</span>
+<h2>The secret: amplitudes can cancel</h2>
+<p>The popular line is that a quantum computer "tries every answer at once." Not quite. If you set up every possibility and look, you get one random answer, which is useless.</p>
+<p>The real power is <strong>interference</strong>. Amplitudes are arrows with a direction (a phase). Two arrows pointing the same way add up; opposite arrows cancel, like noise-canceling headphones.</p>
+<p>Ordinary probabilities can never cancel, because they're never negative. That one difference is the whole game.</p>
+</div>
+<div class="panel">
+<div class="fig" style="min-height:240px"><svg id="phasor" role="img" aria-label="Two amplitude arrows adding"></svg></div>
+<label for="phase">Phase difference between the two paths: <span id="phVal" class="mono">0°</span></label>
+<input id="phase" type="range" min="0" max="360" value="0">
+<div class="bars" id="pBars"></div>
+</div>
+</div>
+</section>
+
+<style>
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.cell{border:1px solid var(--rule);padding:10px;text-align:center}
+.cell .k{font-size:15px;color:var(--soft)}
+.cell .v{font-size:28px;font-family:"Playfair Display",serif}
+.big{font-family:"Playfair Display",serif;font-size:clamp(26px,4vw,40px);line-height:1.1;overflow-wrap:anywhere}
+</style>
+<section class="band sec">
+<div class="wrap">
+<div>
+<span class="num">III.</span>
+<h2>Entanglement: one wave for many qubits</h2>
+<p>Entangled qubits no longer have separate stories. Their wavefunction won't split into "this one" times "that one," just as two particles share one ψ(x₁, x₂).</p>
+<p>Measure the pairs below. Independent coins give all four outcomes. Entangled coins always agree, though each one alone is still a 50-50 surprise.</p>
+<p>This is also where the power comes from. Without entanglement you could track each qubit separately with a couple of numbers. With it, you need every combination, and that count doubles with each qubit.</p>
+<label for="nq">Number of entangled qubits: <span id="nqVal" class="mono">50</span></label>
+<input id="nq" type="range" min="1" max="300" value="50">
+<div class="big" id="nqOut"></div>
+<p id="nqNote" style="color:var(--soft);font-size:15px;margin-top:6px"></p>
+</div>
+<div class="panel">
+<div class="row"><button id="indep" class="on" aria-pressed="true">Independent pair</button><button id="bell" aria-pressed="false">Entangled pair</button></div>
+<div class="eq mono" id="pairEq"></div>
+<div class="grid4" id="pairGrid"></div>
+<div class="row"><button id="measPair">Measure 200 pairs</button><button id="clrPair">Clear</button></div>
+</div>
+</div>
+</section>
+
+<style>
+.gfig{min-height:280px}
+.status{font-size:16px;margin:10px 0}
+</style>
+<section class="band sec">
+<div class="wrap">
+<div>
+<span class="num">IV.</span>
+<h2>The algorithm: choreograph the waves</h2>
+<p>Here is Grover's search, the cleanest example. Eight boxes, one prize. All eight start with equal amplitude, so a look now finds the prize only 1 time in 8.</p>
+<p><strong>Mark</strong> flips the sign of the prize's amplitude; it now points the opposite way (red). The odds haven't changed yet.</p>
+<p><strong>Amplify</strong> reflects every amplitude about the average. The flipped one jumps up, the rest shrink. Repeat twice and the prize is nearly certain, about √N steps instead of N.</p>
+<p>No answer was "tried." The wrong answers were steered into canceling each other.</p>
+</div>
+<div class="panel">
+<div class="fig gfig"><svg id="grover" role="img" aria-label="Amplitudes of eight boxes in Grover's search"></svg></div>
+<div class="status mono" id="gStat"></div>
+<div class="row"><button id="gMark">Mark</button><button id="gAmp">Amplify</button><button id="gMeas">Measure</button><button id="gReset">Reset</button></div>
+</div>
+</div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.cols h3{font-size:22px;margin-bottom:8px}
+.cols p,.cols li{font-size:16px}
+.cols ul{margin:0;padding-left:1.1em}
+.foot{border-top:3px double var(--ink);margin-top:28px;padding-top:14px;font-size:15px;color:var(--soft)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec">
+<div class="wrap" style="display:block">
+<div class="cols">
+<div><h3>Why it's so hard to build</h3><p>The coin must stay untouched while it spins. A stray photon, a vibration, a whiff of heat all "look" at it and stop the spin early. This is <em>decoherence</em>. Hence refrigerators colder than deep space, and huge effort on error correction, which spreads one reliable qubit across many fragile ones using entanglement.</p></div>
+<div><h3>What it's good for</h3><ul><li>Simulating molecules and materials, which are quantum systems themselves</li><li>Factoring large numbers (Shor's algorithm), a threat to today's encryption</li><li>Some search and optimization problems</li></ul><p>It is not a faster laptop. Email and spreadsheets gain nothing.</p></div>
+<div><h3>The one-line version</h3><p style="font-family:'Playfair Display',serif;font-size:21px;line-height:1.35">A regular computer checks doors one at a time. A quantum computer sends waves down every corridor and arranges them to cancel everywhere except at the exit.</p></div>
+</div>
+<p class="foot">Physics note: the qubit is ψ = α|0⟩ + β|1⟩, with probabilities |α|² and |β|² (the Born rule). Gates are unitary operators, the same kind of evolution as e^(−iHt/ħ) from the Schrödinger equation. The demonstrations here use real amplitudes; actual hardware also uses complex phases.</p>
+</div>
+</section>
+
+<style>
+#geoDlg{width:min(94vw,980px);max-height:92vh;overflow:auto;padding:0;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:4px}
+#geoDlg::backdrop{background:#0008}
+.gd{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding:22px}
+.gd h3{font-size:26px;margin-bottom:10px}
+.gd p{margin:0 0 10px;font-size:16px}
+.gd .fig{min-height:360px;border:1px solid var(--rule);background:var(--bg)}
+.gclose{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px 12px 0}
+@media(max-width:720px){.gd{grid-template-columns:minmax(0,1fr)}.gd .fig{min-height:280px}}
+</style>
+<dialog id="geoDlg" aria-labelledby="geoTitle">
+<div class="gclose"><button id="geoClose">Close</button></div>
+<div class="gd">
+<div>
+<div class="fig"><svg id="geo" role="img" aria-label="Spherical wavefronts from the source flattening near the slits"></svg></div>
+<label for="zoom">Zoom in toward the slits: <span id="zoomOut" class="mono">×1</span></label>
+<input id="zoom" type="range" min="0" max="100" value="0">
+<p class="mono" id="bendOut" style="font-size:15px"></p>
+</div>
+<div>
+<h3 id="geoTitle">From a spreading cone to a flat wave</h3>
+<p>The tip sends out each electron as a wave spreading into a cone. Its wavefronts are spheres centred on the tip: the gold arcs.</p>
+<p>Drag the zoom toward the slits. The arcs flatten until, across the tiny region holding both slits, they are effectively straight and parallel: a plane wave. The main figure shows only this last, flat stretch.</p>
+<p>It is the same reason the Earth looks flat to someone standing on it: a small patch of a huge sphere.</p>
+<p>Each electron gets its own wave. Electrons are not coherent with one another; each one interferes only with itself.</p>
+<p style="font-size:14px;color:var(--soft)">Not to scale. In real experiments the source is about 100,000 times farther from the slits than the slits are from each other, and the wavelength is a few picometres. The lenses that collect and steer the beam are left out.</p>
+</div>
+</div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- Hero: double slit ---------- */
+const slit=$('slit');let watching=false,mode='both';
+const drawSlit=()=>{
+  const W=slit.clientWidth,H=slit.clientHeight;if(!W||!H)return;
+  const d=+$('sep').value*(H/420),cy=H/2,narrow=W<520;
+  const sx=W*0.05,bx=W*0.2,scr=W*0.55,pr=W-24,pw=pr-scr-8;
+  const yA=cy-d/2,yB=cy+d/2,openA=mode!='B',openB=mode!='A',both=openA&&openB;
+  let o='';
+  for(let x=sx+12;x<bx;x+=14)o+=`<line x1="${x}" y1="${cy-70}" x2="${x}" y2="${cy+70}" stroke="var(--gold)" stroke-opacity=".45" stroke-width="1.5"/>`;
+  o+=`<circle cx="${sx}" cy="${cy}" r="${(5+(+$('src').value)*0.14).toFixed(1)}" fill="var(--gold)"/>`;
+  o+=`<defs><clipPath id="cp"><rect x="${bx}" y="0" width="${scr-bx}" height="${H}"/></clipPath></defs><g clip-path="url(#cp)">`;
+  [[yA,'var(--sa)',openA],[yB,'var(--sb)',openB]].forEach(([y,col,on])=>{if(!on)return;for(let r=14;r<scr-bx+40;r+=14)o+=`<circle cx="${bx}" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-opacity="${(0.75*(1-r/(scr-bx+60))).toFixed(3)}" stroke-width="1.6"/>`});
+  o+='</g>';
+  const gap=6,bar=(a,b)=>b>a?`<rect x="${bx-4}" y="${a}" width="8" height="${b-a}" fill="var(--ink)"/>`:'';
+  o+=bar(10,yA-gap)+bar(yA+gap,yB-gap)+bar(yB+gap,H-10);
+  if(!openA)o+=bar(yA-gap,yA+gap);
+  if(!openB)o+=bar(yB-gap,yB+gap);
+  o+=`<text x="${bx-24}" y="${yA+5}" style="fill:var(--sa)">A</text><text x="${bx-24}" y="${yB+5}" style="fill:var(--sb)">B</text>`;
+  if(watching&&both)o+=`<circle cx="${bx+16}" cy="${yA}" r="6" fill="var(--red)"/><circle cx="${bx+16}" cy="${yB}" r="6" fill="var(--red)"/>`;
+  const s=0.36*H,eA=y=>Math.exp(-(((y-yA)/s)**2)),eB=y=>Math.exp(-(((y-yB)/s)**2));
+  const F=H*9/(d+1),src=+$('src').value,V=Math.exp(-((src/100*(+$('sep').value)/90*2.2)**2));
+  $('visOut').textContent=both&&!watching?`Fringe contrast: ${Math.round(V*100)}%`:'Fringe contrast: no fringes';
+  const I=y=>{if(mode=='A')return eA(y)/2;if(mode=='B')return eB(y)/2;const c=(eA(y)+eB(y))/2;return watching?c:Math.max(0,c+V*Math.sqrt(eA(y)*eB(y))*Math.cos(2*Math.PI*(y-cy)/F))};
+  const col=mode=='A'?'var(--sa)':mode=='B'?'var(--sb)':'var(--ink)';
+  const step=3;let pq='',pc='';
+  for(let y=14;y<=H-14;y+=step){
+    const q=I(y),c=(eA(y)+eB(y))/2;
+    o+=`<rect x="${scr-6}" y="${y}" width="12" height="${step}" fill="${col}" opacity="${Math.min(1,q*0.6).toFixed(3)}"/>`;
+    pq+=(pq?'L':'M')+(scr+10+q/2*pw).toFixed(1)+','+y;
+    pc+=(pc?'L':'M')+(scr+10+c/2*pw).toFixed(1)+','+y;
+  }
+  o+=`<line x1="${scr}" y1="10" x2="${scr}" y2="${H-10}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  o+=`<path d="${pq}L${scr+10},${H-14}L${scr+10},14Z" fill="${col}" fill-opacity=".15"/>`;
+  o+=`<path d="${pq}" fill="none" stroke="${col}" stroke-width="3"/>`;
+  if(both)o+=`<path d="${pc}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  o+=`<text x="${sx-4}" y="${cy+90}">source</text>`;
+  if(!narrow)o+=`<text x="${bx+10}" y="26">${both?'two slits':'one slit open'}</text>`;
+  o+=`<text x="${scr+10}" y="${H-20}">${narrow?'screen':'brightness on screen'}</text>`;
+  slit.innerHTML=o;
+};
+const roSlit=new ResizeObserver(drawSlit);roSlit.observe(slit);
+$('sep').addEventListener('input',drawSlit);
+$('src').addEventListener('input',drawSlit);
+const notes={both:'Turn on the detectors and the stripes vanish. Knowing the route destroys the interference. That is measurement.',A:'With only slit A open there is nothing to interfere with: one smooth hump, and half as much light reaches the screen.',B:'With only slit B open there is nothing to interfere with: one smooth hump, and half as much light reaches the screen.'};
+const setMode=m=>{mode=m;[['oA','A'],['oBoth','both'],['oB','B']].forEach(([id,v])=>{$(id).classList.toggle('on',m==v);$(id).setAttribute('aria-pressed',m==v)});$('watch').disabled=m!='both';$('watchNote').textContent=notes[m];drawSlit()};
+$('oA').addEventListener('click',()=>setMode('A'));
+$('oBoth').addEventListener('click',()=>setMode('both'));
+$('oB').addEventListener('click',()=>setMode('B'));
+$('watch').addEventListener('click',e=>{watching=!watching;e.currentTarget.classList.toggle('on',watching);e.currentTarget.setAttribute('aria-pressed',watching);e.currentTarget.textContent=watching?'Stop watching':'Watch which slit';drawSlit()});
+
+/* ---------- Geometry popup ---------- */
+const geo=$('geo'),dlg=$('geoDlg');
+const drawGeo=()=>{
+  const W=geo.clientWidth,H=geo.clientHeight;if(!W||!H)return;
+  const z=+$('zoom').value/100,w=1.3*Math.pow(0.012/1.3,z),k=W/w,x0=1-w*0.82,hw=w*H/W/2;
+  const X=x=>((x-x0)*k).toFixed(1),Y=y=>(H/2-y*k).toFixed(1);
+  const th=15*Math.PI/180,D=w/10,t=Math.tan(th);
+  let o=`<polygon points="${X(0)},${Y(0)} ${X(1)},${Y(t)} ${X(1)},${Y(-t)}" fill="var(--gold)" fill-opacity=".08"/>`;
+  o+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(t)}" stroke="var(--gold)" stroke-opacity=".5" stroke-dasharray="4 4"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(-t)}" stroke="var(--gold)" stroke-opacity=".5" stroke-dasharray="4 4"/>`;
+  const kmin=Math.max(1,Math.ceil(x0/D)),kmax=Math.floor(1/D);
+  for(let i=kmin;i<=kmax&&i-kmin<40;i++){
+    const r=i*D,pm=Math.min(th,Math.asin(Math.min(1,hw*1.2/r)));let p='';
+    for(let j=0;j<=60;j++){const a=-pm+2*pm*j/60;p+=(j?'L':'M')+X(r*Math.cos(a))+','+Y(r*Math.sin(a))}
+    o+=`<path d="${p}" fill="none" stroke="var(--gold)" stroke-width="2"/>`;
+  }
+  const bx=+X(1),s=0.0025,g=Math.max(3,0.0008*k),ya=+Y(s),yb=+Y(-s);
+  if(yb-ya>2*g+6){
+    o+=`<rect x="${bx}" y="0" width="7" height="${ya-g}" fill="var(--ink)"/><rect x="${bx}" y="${ya+g}" width="7" height="${yb-ya-2*g}" fill="var(--ink)"/><rect x="${bx}" y="${yb+g}" width="7" height="${H-yb-g}" fill="var(--ink)"/>`;
+    o+=`<text x="${bx-30}" y="${ya+5}" style="fill:var(--sa)">A</text><text x="${bx-30}" y="${yb+5}" style="fill:var(--sb)">B</text>`;
+  }else{
+    o+=`<rect x="${bx}" y="0" width="7" height="${H/2-4}" fill="var(--ink)"/><rect x="${bx}" y="${H/2+4}" width="7" height="${H/2-4}" fill="var(--ink)"/>`;
+    o+=`<text x="${bx-8}" y="${H/2-14}" text-anchor="end">slits, too close to see</text>`;
+  }
+  if(+X(0)>-10)o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="7" fill="var(--gold)"/><text x="${+X(0)+4}" y="${H/2+28}">source tip</text>`;
+  else o+=`<text x="12" y="24">← source far off to the left</text>`;
+  geo.innerHTML=o;
+  const bend=(hw**2/2)/D;
+  $('zoomOut').textContent='×'+(1.3/w).toFixed(1/w<10?1:0);
+  $('bendOut').textContent=`Wavefront curvature across this view: ${bend<0.1?bend.toFixed(2):bend.toFixed(1)} wavelengths${bend<0.05?', effectively flat':''}`;
+};
+const roGeo=new ResizeObserver(drawGeo);roGeo.observe(geo);
+$('zoom').addEventListener('input',drawGeo);
+$('geoBtn').addEventListener('click',()=>{try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}drawGeo()});
+$('geoClose').addEventListener('click',()=>{try{dlg.close()}catch(e){dlg.removeAttribute('open')}});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+/* ---------- I: qubit ---------- */
+const bloch=$('bloch');
+const bars=(el,rows)=>{el.innerHTML=rows.map(r=>`<div class="bar"><span>${r[0]}</span><span class="t"><i class="${r[3]||''}" style="width:${Math.min(100,r[1]*100).toFixed(1)}%"></i></span><b class="mono">${r[2]}</b></div>`).join('')};
+const drawQ=()=>{
+  const th=+$('theta').value*Math.PI/180,a=Math.cos(th/2),b=Math.sin(th/2);
+  $('qEq').textContent=`ψ = ${a.toFixed(2)}|0⟩ + ${b.toFixed(2)}|1⟩`;
+  bars($('qBars'),[['P(0) = α²',a*a,(a*a*100).toFixed(0)+'%'],['P(1) = β²',b*b,(b*b*100).toFixed(0)+'%']]);
+  const W=bloch.clientWidth,H=bloch.clientHeight;if(!W)return;
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-34;
+  const ex=cx+R*Math.sin(th),ey=cy-R*Math.cos(th);
+  bloch.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--rule)" stroke-width="2"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R*0.22}" fill="none" stroke="var(--rule)" stroke-dasharray="4 4"/>
+  <line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" stroke="var(--rule)"/>
+  <line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="${ex}" cy="${ey}" r="8" fill="var(--gold)"/>
+  <text x="${cx+10}" y="${cy-R-8}">|0⟩ heads</text><text x="${cx+10}" y="${cy+R+22}">|1⟩ tails</text>`;
+};
+const roB=new ResizeObserver(drawQ);roB.observe(bloch);
+$('theta').addEventListener('input',()=>{drawQ();$('tally').textContent='Not measured yet'});
+$('meas1').addEventListener('click',()=>{
+  const th=+$('theta').value*Math.PI/180,p0=Math.cos(th/2)**2;let z=0;
+  for(let i=0;i<100;i++)if(Math.random()<p0)z++;
+  $('tally').textContent=`Saw 0: ${z} times · 1: ${100-z} times`;
+});
+
+/* ---------- II: phasors ---------- */
+const ph=$('phasor');
+const drawP=()=>{
+  const deg=+$('phase').value,f=deg*Math.PI/180;$('phVal').textContent=deg+'°';
+  const q=(1+Math.cos(f));
+  bars($('pBars'),[['Classical',0.5,'1.00','c'],['Quantum',q/2,q.toFixed(2)]]);
+  const W=ph.clientWidth,H=ph.clientHeight;if(!W)return;
+  const L=Math.min(W/4.6,H/2.6),ox=W/2-L,oy=H/2+ (W<520?10:0);
+  const x1=ox+L,y1=oy,x2=x1+L*Math.cos(f),y2=y1-L*Math.sin(f);
+  const ar=(xa,ya,xb,yb,c,w)=>{const a=Math.atan2(yb-ya,xb-xa),h=12;if(Math.hypot(xb-xa,yb-ya)<4)return `<circle cx="${xa}" cy="${ya}" r="6" fill="${c}"/>`;return `<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${xb},${yb}L${xb-h*Math.cos(a-0.4)},${yb-h*Math.sin(a-0.4)}L${xb-h*Math.cos(a+0.4)},${yb-h*Math.sin(a+0.4)}Z" fill="${c}"/>`};
+  ph.innerHTML=`<line x1="20" y1="${oy}" x2="${W-20}" y2="${oy}" stroke="var(--rule)"/>`+
+   ar(ox,oy,x1,y1,'var(--ink)',3)+ar(x1,y1,x2,y2,'var(--ink)',3)+ar(ox,oy,x2,y2,'var(--gold)',5)+
+   `<text x="${ox}" y="${oy+26}">path A</text><text x="${Math.min(x2,W-120)}" y="${y2<oy?y2-12:y2+26}">path B</text>`+
+   `<text x="20" y="22">${q<0.05?'Arrows cancel: dark fringe':q>1.95?'Arrows reinforce: bright fringe':'Gold arrow = total amplitude'}</text>`;
+};
+const roP=new ResizeObserver(drawP);roP.observe(ph);
+$('phase').addEventListener('input',drawP);
+
+/* ---------- III: entanglement ---------- */
+let ent=false,cnt=[0,0,0,0];
+const drawPair=()=>{
+  $('pairEq').textContent=ent?'ψ = 0.71|00⟩ + 0.71|11⟩   (won\'t factor)':'ψ = (0.71|0⟩+0.71|1⟩) × (0.71|0⟩+0.71|1⟩)';
+  const tot=cnt.reduce((a,b)=>a+b,0);
+  $('pairGrid').innerHTML=['00','01','10','11'].map((k,i)=>`<div class="cell"><div class="k mono">both read ${k}</div><div class="v">${cnt[i]}</div><div class="k">${tot?Math.round(cnt[i]/tot*100)+'%':'–'}</div></div>`).join('');
+};
+const setEnt=v=>{ent=v;cnt=[0,0,0,0];$('bell').classList.toggle('on',v);$('indep').classList.toggle('on',!v);$('bell').setAttribute('aria-pressed',v);$('indep').setAttribute('aria-pressed',!v);drawPair()};
+$('indep').addEventListener('click',()=>setEnt(false));
+$('bell').addEventListener('click',()=>setEnt(true));
+$('clrPair').addEventListener('click',()=>{cnt=[0,0,0,0];drawPair()});
+$('measPair').addEventListener('click',()=>{for(let i=0;i<200;i++){if(ent)cnt[Math.random()<.5?0:3]++;else cnt[Math.floor(Math.random()*4)]++}drawPair()});
+drawPair();
+const fmt=n=>{if(n<=40)return (2**n).toLocaleString('en-US');const e=n*Math.log10(2),k=Math.floor(e);return (10**(e-k)).toFixed(1)+' × 10'+String(k).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')};
+const drawN=()=>{
+  const n=+$('nq').value;$('nqVal').textContent=n;
+  $('nqOut').textContent=fmt(n)+' amplitudes';
+  const bytes=n*Math.log10(2)+Math.log10(16);
+  const units=[[24,'yottabytes'],[21,'zettabytes'],[18,'exabytes'],[15,'petabytes'],[12,'terabytes'],[9,'gigabytes'],[6,'megabytes'],[3,'kilobytes'],[0,'bytes']];
+  let note;
+  if(n>=266)note='More than the number of atoms in the observable universe (about 10⁸⁰). No classical computer could ever hold this list.';
+  else{const u=units.find(u=>bytes>=u[0])||units[8];const v=10**(bytes-u[0]);note=bytes>27?'Far beyond all the storage on Earth.':`To store them on an ordinary computer: about ${v<10?v.toFixed(1):Math.round(v).toLocaleString('en-US')} ${u[1]}.`}
+  $('nqNote').textContent=note;
+};
+$('nq').addEventListener('input',drawN);drawN();
+
+/* ---------- IV: Grover ---------- */
+const N=8,prize=5,gsv=$('grover');let amp,steps,hit=-1,marked=false;
+const reset=()=>{amp=Array(N).fill(1/Math.sqrt(N));steps=0;hit=-1;marked=false;drawG()};
+const drawG=()=>{
+  const p=amp[prize]**2;
+  $('gStat').textContent=`Rounds: ${steps} · chance of finding prize: ${(p*100).toFixed(0)}%`+(hit>=0?` · measured box ${hit+1}${hit==prize?' — the prize!':''}`:'');
+  const W=gsv.clientWidth,H=gsv.clientHeight;if(!W)return;
+  const top=24,bot=40,zero=top+(H-top-bot)/2,sc=(H-top-bot)/2,bw=(W-40)/N;
+  let o=`<line x1="20" y1="${zero}" x2="${W-20}" y2="${zero}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const mean=amp.reduce((a,b)=>a+b,0)/N;
+  amp.forEach((a,i)=>{
+    const x=20+i*bw+bw*0.18,w=bw*0.64,h=Math.abs(a)*sc,y=a>=0?zero-h:zero;
+    o+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1)}" fill="${a<0?'var(--red)':'var(--gold)'}" ${hit==i?'stroke="var(--ink)" stroke-width="3"':''}/>`;
+    o+=`<text x="${x+w/2}" y="${H-14}" text-anchor="middle">${i==prize?'★':i+1}</text>`;
+  });
+  o+=`<line x1="20" y1="${zero-mean*sc}" x2="${W-20}" y2="${zero-mean*sc}" stroke="var(--soft)" stroke-dasharray="5 4"/>`;
+  o+=`<text x="${W-20}" y="${zero-mean*sc-8}" text-anchor="end">average</text>`;
+  gsv.innerHTML=o;
+};
+const roG=new ResizeObserver(drawG);roG.observe(gsv);
+$('gMark').addEventListener('click',()=>{amp[prize]=-amp[prize];marked=!marked;hit=-1;drawG()});
+$('gAmp').addEventListener('click',()=>{const m=amp.reduce((a,b)=>a+b,0)/N;amp=amp.map(a=>2*m-a);if(marked)steps++;marked=false;hit=-1;drawG()});
+$('gMeas').addEventListener('click',()=>{let r=Math.random(),s=0;hit=N-1;for(let i=0;i<N;i++){s+=amp[i]**2;if(r<s){hit=i;break}}drawG()});
+$('gReset').addEventListener('click',reset);
+reset();
+}
+</script>
+</body>
+</html>
