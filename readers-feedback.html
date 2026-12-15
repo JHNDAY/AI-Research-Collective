@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reader's Edition — Feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14284b;--gold:#b8892b;--gold-soft:#e9d6a8;--cream:#faf6ec;--paper:#fffdf7;--ink:#1d1d1f;--muted:#5c5a55;--rule:#e2d9c3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:20px/1.6 "Source Serif 4",Georgia,serif}
+.top{background:var(--navy);color:#f4ecd6;border-bottom:3px solid var(--gold);padding:14px 20px;font:600 19px "Playfair Display",serif}
+main{max-width:680px;margin:28px auto;padding:0 18px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:26px 26px 22px}
+h1{font:800 1.7em/1.15 "Playfair Display",serif;color:var(--navy);margin:0 0 6px}
+.book{color:var(--muted);margin:0 0 20px}
+.book b{color:var(--ink)}
+label{display:block;font-weight:600;margin:18px 0 6px}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #c9bc9a;border-radius:9px;background:#fff;color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+input:focus,textarea:focus{outline:3px solid var(--gold-soft);border-color:var(--gold)}
+.stars{display:flex;gap:4px;font-size:34px;line-height:1}
+.stars label{margin:0;font-weight:400}
+.stars input{position:absolute;opacity:0;pointer-events:none}
+.stars input:focus-visible+span{outline:3px solid var(--gold-soft)}
+.stars span{cursor:pointer;color:#cfc3a3}
+.stars span.on{color:var(--gold)}
+.hp{position:absolute;left:-9999px}
+.note{font-size:.8em;color:var(--muted);margin:18px 0 0}
+button{font:600 19px "Source Serif 4",serif;min-height:48px;padding:0 24px;border-radius:10px;border:0;background:var(--navy);color:#f4ecd6;cursor:pointer;margin-top:22px}
+button:disabled{opacity:.55;cursor:default}
+.msg{margin-top:14px;font-weight:600}
+.msg.err{color:#b23b2b}
+.thanks{text-align:center;padding:30px 10px}
+.thanks h1{margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="top">Reader's Edition · Feedback</div>
+<main>
+  <div class="card" id="card">
+    <h1>How is the reader working for you?</h1>
+    <p class="book" id="bookLine">Your comments go straight to the person who made this reader’s edition.</p>
+    <form id="f" novalidate>
+      <label>Overall, how useful is it? <small>(optional)</small></label>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Rating, 1 to 5 stars">
+        <label><input type="radio" name="rating" value="1" aria-label="1 star"><span>★</span></label>
+        <label><input type="radio" name="rating" value="2" aria-label="2 stars"><span>★</span></label>
+        <label><input type="radio" name="rating" value="3" aria-label="3 stars"><span>★</span></label>
+        <label><input type="radio" name="rating" value="4" aria-label="4 stars"><span>★</span></label>
+        <label><input type="radio" name="rating" value="5" aria-label="5 stars"><span>★</span></label>
+      </div>
+
+      <label for="comments">Your feedback</label>
+      <textarea id="comments" name="comments" placeholder="What worked, what didn’t, any problems or errors you noticed…"></textarea>
+
+      <label for="suggestions">Suggestions <small>(optional)</small></label>
+      <textarea id="suggestions" name="suggestions" placeholder="Ideas for making the reader better…"></textarea>
+
+      <label for="name">Your name <small>(optional)</small></label>
+      <input type="text" id="name" name="name" autocomplete="name">
+
+      <label for="email">Email, if you’d like a reply <small>(optional)</small></label>
+      <input type="email" id="email" name="email" autocomplete="email">
+
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="note">Your approximate location (city and country) is recorded with your feedback.</p>
+      <button type="submit" id="send">Send feedback</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </div>
+</main>
+<script>
+// The address of the Apps Script web app that writes rows to the Google Sheet (ends in /exec).
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxPqPeuy4DAyxXiEspkix80uUP420EMDPzMWbwr1Vqx48kXAtAbbJp39ElkuJcrvqr4lQ/exec';
+
+var q = new URLSearchParams(location.search);
+var book = q.get('book') || '', author = q.get('author') || '';
+if (book) document.getElementById('bookLine').innerHTML = 'About <b></b>' + (author ? ' by <span></span>' : '') + '. Your comments go straight to the person who made this reader’s edition.';
+if (book) { document.querySelector('#bookLine b').textContent = book; if (author) document.querySelector('#bookLine span').textContent = author; }
+
+var stars = document.querySelectorAll('#stars span');
+document.getElementById('stars').addEventListener('change', function (e) {
+  var n = +e.target.value; stars.forEach(function (s, i) { s.classList.toggle('on', i < n); });
+});
+
+// Approximate place of the person sending feedback: city, region, country from their internet
+// address (ipapi.co); if that lookup fails, the time zone set on their device.
+function getLocation() {
+  function zone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; } }
+  var lookup = fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) { return [d.city, d.region, d.country_name].filter(Boolean).join(', ') || zone(); })
+    .catch(zone);
+  var timeout = new Promise(function (res) { setTimeout(function () { res(zone()); }, 4000); });
+  return Promise.race([lookup, timeout]);
+}
+
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, msg = document.getElementById('msg'), btn = document.getElementById('send');
+  msg.className = 'msg'; msg.textContent = '';
+  if (f.website.value) return;                      // a robot filled the hidden field
+  var text = f.comments.value.trim(), sugg = f.suggestions.value.trim();
+  if (!text && !sugg) { msg.className = 'msg err'; msg.textContent = 'Please write a few words of feedback or a suggestion first.'; f.comments.focus(); return; }
+  if (ENDPOINT.indexOf('PASTE') === 0) { msg.className = 'msg err'; msg.textContent = 'This feedback page is not connected to its sheet yet.'; return; }
+  var data = new URLSearchParams({
+    book: book,
+    rating: (f.querySelector('input[name=rating]:checked') || {}).value || '',
+    comments: text.slice(0, 5000), suggestions: sugg.slice(0, 5000),
+    name: f.name.value.trim().slice(0, 200), email: f.email.value.trim().slice(0, 200)
+  });
+  btn.disabled = true; btn.textContent = 'Sending…';
+  getLocation()
+    .then(function (where) { data.set('location', where); return fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: data }); })
+    .then(function () {
+      document.getElementById('card').innerHTML = '<div class="thanks"><h1>Thank you!</h1><p>Your feedback was sent. You can close this tab and go back to reading.</p></div>';
+    })
+    .catch(function () {
+      btn.disabled = false; btn.textContent = 'Send feedback';
+      msg.className = 'msg err'; msg.textContent = 'It didn’t send. Please check your internet connection and try again.';
+    });
+});
+</script>
+</body>
+</html>
