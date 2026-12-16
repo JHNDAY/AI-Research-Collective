@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How RoboBees are built</title>
+<meta name="claude:search" content="An illustrated, step-by-step explainer of how Harvard's RoboBee insect robots are made with pop-up MEMS laminate fabrication. The viewer steps through stacking material layers, laminating and laser-cutting them, folding the flat stack into 3D like a pop-up book, and making many robots on one sheet. Navy, gold and cream broadsheet style with animated diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e3,#0f1a2e);--ink:light-dark(#14213d,#efe6d2);--navy:light-dark(#14213d,#0a1222);--gold:#c9a227;--soft:light-dark(#e9dfc6,#1b2a45);--mute:light-dark(#4a5570,#b8b0a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#efe6d2;padding:34px 0 26px;border-bottom:4px solid var(--gold)}
+header h1{font-size:clamp(32px,5.5vw,52px);font-weight:800}
+header p{max-width:68ch;margin:14px 0 0;color:#d9cfb8}
+header b{color:var(--gold);font-weight:600}
+</style>
+<header><div class="wrap">
+<h1>RoboBees are folded, not etched</h1>
+<p>Harvard's insect-sized pollinator robots use <b>pop-up MEMS</b>: flat sheets of mixed materials are stacked, bonded, laser-cut and then folded into a 3D body in one motion, like a children's pop-up book. Despite the "MEMS" name, no silicon wafers are involved.</p>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;padding:28px 0 10px;align-items:center}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--soft);border-radius:6px;padding:10px}
+.fig svg{display:block;width:100%;height:auto}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.steps button{font:600 15px "Source Serif 4",Georgia,serif;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14213d}
+.steps button:focus-visible,.ctl:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.panel h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+.panel p{margin:0 0 12px;max-width:60ch}
+.num{font:800 15px "Playfair Display",serif;color:var(--gold)}
+.ctl{font:600 15px "Source Serif 4",serif;min-height:44px;padding:8px 16px;border:0;border-radius:4px;background:var(--navy);color:#efe6d2;cursor:pointer;margin-right:8px}
+:root[data-theme=dark] .ctl{background:#2a3b5e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ctl{background:#2a3b5e}}
+</style>
+<main class="wrap">
+<section class="stage">
+  <div class="fig"><svg id="svg" viewBox="0 0 600 420" role="img" aria-label="Animated diagram of the current fabrication step"></svg></div>
+  <div class="panel">
+    <div class="steps" id="steps"></div>
+    <div id="text"></div>
+    <button class="ctl" id="prev">Previous</button><button class="ctl" id="next">Next step</button>
+  </div>
+</section>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:26px 0 40px;border-top:3px solid var(--ink)}
+.facts div{padding:16px 18px 10px 0;border-bottom:1px solid var(--mute)}
+.facts strong{display:block;font:800 clamp(30px,4vw,44px)/1 "Playfair Display",serif;color:var(--gold)}
+.facts span{color:var(--mute);font-size:15px}
+.note{font-size:14px;color:var(--mute);margin:-24px 0 40px}
+</style>
+<section class="facts">
+  <div><strong>18</strong><span>laminated layers in the prototype stack</span></div>
+  <div><strong>6</strong><span>material types: carbon fiber, Kapton, titanium, brass, ceramic, adhesive</span></div>
+  <div><strong>2.4 mm</strong><span>height of the popped-up prototype structure</span></div>
+  <div><strong>1 motion</strong><span>to fold the whole flat stack into 3D</span></div>
+</section>
+<p class="note">Diagrams are simplified illustrations: the stack shows a few representative layers, and the fold shows the principle, not the real RoboBee geometry. Source: Harvard Wyss Institute and Harvard SEAS descriptions of pop-up MEMS fabrication.</p>
+</main>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('svg');
+const mats=[
+ {n:'Carbon fiber',c:'#2b2b2b'},{n:'Adhesive',c:'#8fb8d8'},{n:'Kapton (plastic film)',c:'#d98c1f'},
+ {n:'Adhesive',c:'#8fb8d8'},{n:'Titanium',c:'#9aa3ad'},{n:'Brass',c:'#c9a227'},
+ {n:'Ceramic',c:'#efe9dc'},{n:'Adhesive',c:'#8fb8d8'},{n:'Carbon fiber',c:'#2b2b2b'}];
+const steps=[
+ {t:'Stack the sheets',p:['The robot starts as flat sheets of very different materials: stiff carbon fiber for the frame, flexible Kapton plastic film for hinges, metals like titanium and brass, ceramic, and adhesive layers to bond them.','The prototypes used 18 layers in all. Each sheet does a different job, which is something a silicon wafer, made of one brittle material, cannot do.']},
+ {t:'Laminate and laser-cut',p:['The stack is pressed and bonded into a single thin laminate.','A laser then cuts a complex pattern through it. Where only the stiff layers are cut away, the flexible Kapton remains as a tiny hinge.']},
+ {t:'Pop up in one motion',p:['The cut laminate is still flat. Pulling it lifts the whole structure into its 3D shape at once, the way a pop-up book page stands up when you open it.','This replaced the old method of folding and gluing each tiny part by hand with a fine wire dipped in superglue.']},
+ {t:'Make many at once',p:['Because everything is cut and folded from a sheet, dozens of microrobots can be made side by side on one sheet.','That turns a slow, artisanal craft into something closer to automated mass production.']}];
+let cur=0,raf=0;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const txt=(x,y,s,a,p)=>{const e=el('text',Object.assign({x,y,'font-family':'Source Serif 4, Georgia, serif','font-size':15,fill:'currentColor'},a||{}),p);e.textContent=s;return e};
+svg.style.color='var(--ink)';
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+function anim(ms,fn){cancelAnimationFrame(raf);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(rm){fn(1);return}const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/ms);fn(ease(k));if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const quad=(x,y,w,d)=>`${x},${y} ${x+w},${y} ${x+w+d},${y-d*.55} ${x+d},${y-d*.55}`;
+
+function stack(lam){
+ svg.innerHTML='';
+ const gs=mats.map((m,i)=>{const g=el('g');el('polygon',{points:quad(70,0,300,110),fill:m.c,stroke:'#14213d','stroke-width':1,opacity:m.n=='Adhesive'?.75:1},g);el('rect',{x:70,y:0,width:300,height:4,fill:m.c,stroke:'#14213d','stroke-width':.6},g);return g});
+ const labels=mats.map((m,i)=>txt(500,0,m.n,{'font-size':14}));
+ const lines=mats.map(()=>el('line',{stroke:'var(--mute)','stroke-width':1}));
+ const cuts=el('g',{opacity:0});
+ [[150,0],[230,0],[310,0]].forEach(([x])=>el('line',{x1:x,y1:0,x2:x+110,y2:-60,stroke:'#d6127e','stroke-width':2.5,'stroke-dasharray':'6 5'},cuts));
+ const cutLbl=txt(70,400,'',{fill:'#b0105f','font-weight':600});
+ const draw=k=>{
+  const gap=lam?36-32*k:36,base=368;
+  gs.forEach((g,i)=>{const y=base-(mats.length-1-i)*0-i*gap+ (lam?0:0);g.setAttribute('transform',`translate(0 ${y})`);
+   const ly=y-30;labels[i].setAttribute('y',ly+5);labels[i].setAttribute('opacity',lam?1-k:1);
+   lines[i].setAttribute('x1',430);lines[i].setAttribute('y1',ly);lines[i].setAttribute('x2',494);lines[i].setAttribute('y2',ly);lines[i].setAttribute('opacity',lam?1-k:1)});
+  if(lam){const topY=base-(mats.length-1)*gap;cuts.setAttribute('transform',`translate(0 ${topY})`);cuts.setAttribute('opacity',Math.max(0,k*2-1));cutLbl.textContent=k>.6?'Laser cut lines through the bonded laminate':'Pressing layers together...'}
+ };
+ if(lam){svg.appendChild(cuts);anim(1800,draw)}else{draw(0);txt(70,400,'Representative layers, shown pulled apart',{fill:'var(--mute)','font-size':14})}
+}
+
+function popup(){
+ svg.innerHTML='';
+ const by=320,hx=[170,360],L=120,c='#2b2b2b';
+ el('rect',{x:60,y:by,width:470,height:10,fill:c,rx:2});
+ txt(60,by+36,'Base plate',{fill:'var(--mute)','font-size':14});
+ const legs=hx.map(()=>el('line',{stroke:c,'stroke-width':10,'stroke-linecap':'round'}));
+ const top=el('line',{stroke:c,'stroke-width':10,'stroke-linecap':'round'});
+ const hinges=[...hx.map(x=>el('circle',{cx:x,cy:by,r:7,fill:'#d98c1f',stroke:'#14213d'})),el('circle',{r:7,fill:'#d98c1f',stroke:'#14213d'}),el('circle',{r:7,fill:'#d98c1f',stroke:'#14213d'})];
+ const lbl=txt(300,60,'',{'text-anchor':'middle','font-size':17,'font-weight':600});
+ txt(60,390,'Orange dots: Kapton flexure hinges',{fill:'#b86f10','font-size':14,'font-weight':600});
+ anim(2600,k=>{
+  const th=(Math.PI/2)*(1-k)*0.97; // from nearly flat to upright
+  const tops=hx.map((x,i)=>{const tx=x+L*Math.sin(th),ty=by-L*Math.cos(th);legs[i].setAttribute('x1',x);legs[i].setAttribute('y1',by);legs[i].setAttribute('x2',tx);legs[i].setAttribute('y2',ty);return[tx,ty]});
+  top.setAttribute('x1',tops[0][0]);top.setAttribute('y1',tops[0][1]);top.setAttribute('x2',tops[1][0]);top.setAttribute('y2',tops[1][1]);
+  hinges[2].setAttribute('cx',tops[0][0]);hinges[2].setAttribute('cy',tops[0][1]);hinges[3].setAttribute('cx',tops[1][0]);hinges[3].setAttribute('cy',tops[1][1]);
+  lbl.textContent=k<.05?'Flat laminate':k<1?'Pulling: every hinge folds together':'Popped up: a rigid 3D structure';
+ });
+}
+
+function sheet(){
+ svg.innerHTML='';
+ el('rect',{x:40,y:30,width:520,height:340,fill:'#d98c1f',opacity:.25,stroke:'#14213d','stroke-width':1.5,rx:4});
+ txt(40,400,'One laminate sheet, many robots cut and popped up in parallel',{fill:'var(--mute)','font-size':14});
+ const bees=[];
+ for(let r=0;r<5;r++)for(let col=0;col<8;col++){
+  const g=el('g',{transform:`translate(${85+col*62} ${78+r*64})`,opacity:0});
+  el('ellipse',{cx:0,cy:0,rx:7,ry:14,fill:'#2b2b2b'},g);
+  el('ellipse',{cx:-15,cy:-6,rx:14,ry:6,fill:'#9fc3df',opacity:.85,transform:'rotate(-20 -15 -6)'},g);
+  el('ellipse',{cx:15,cy:-6,rx:14,ry:6,fill:'#9fc3df',opacity:.85,transform:'rotate(20 15 -6)'},g);
+  bees.push(g)}
+ anim(2200,k=>bees.forEach((g,i)=>g.setAttribute('opacity',Math.min(1,Math.max(0,k*bees.length*1.4-i*1.0)))));
+}
+
+const draws=[()=>stack(false),()=>stack(true),popup,sheet];
+const sb=document.getElementById('steps');
+sb.innerHTML=steps.map((s,i)=>`<button id="s${i}" aria-pressed="false">${i+1}. ${s.t}</button>`).join('');
+function go(i){cur=Math.max(0,Math.min(steps.length-1,i));
+ steps.forEach((_,j)=>document.getElementById('s'+j).setAttribute('aria-pressed',j===cur));
+ const s=steps[cur];document.getElementById('text').innerHTML=`<div class="num">Step ${cur+1} of ${steps.length}</div><h2>${s.t}</h2>`+s.p.map(p=>`<p>${p}</p>`).join('');
+ document.getElementById('next').textContent=cur===steps.length-1?'Replay step':'Next step';
+ draws[cur]();}
+steps.forEach((_,j)=>document.getElementById('s'+j).addEventListener('click',()=>go(j)));
+document.getElementById('next').addEventListener('click',()=>go(cur===steps.length-1?cur:cur+1)||0);
+document.getElementById('prev').addEventListener('click',()=>go(cur-1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+go(0);
+}
+</script>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body>
+</html>
