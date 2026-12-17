@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Immersive Reading - Setup and Use</title>
+<meta name="claude:search" content="A setup and use guide for Immersive Reading, a set of skills that turn long documents into navigable reader's editions. It walks through finding a free classic, installing the reading skills and following the step-by-step build, with a link and short description for each. Styled with a navy header, gold accents and serif type on a parchment ground.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e1,#0f1a2e);--ink:light-dark(#14213d,#efe7d4);--navy:light-dark(#14213d,#0a1222);--acc:#c9a227;--card:light-dark(#fffaf0,#18264a);--line:light-dark(#d9cdb0,#2b3c66);--mute:light-dark(#3d4a66,#cfc5ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Serif 4",Georgia,serif}
+header{background:var(--navy);color:#f6f0e1;border-bottom:4px solid var(--acc);padding:28px 20px 26px}
+.w{max-width:900px;margin:0 auto}
+h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.1}
+h1{font-size:clamp(30px,5vw,46px);margin:0 0 10px}
+header p{margin:0;max-width:62ch;color:#e6d9b8}
+main{padding:32px 20px 64px}
+ol{list-style:none;padding:0;margin:0;counter-reset:s}
+ol{display:grid;gap:12px}
+li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:18px 20px;border:1px solid var(--line);background:var(--card);border-radius:6px}
+li::before{content:counter(s);font:700 34px/1 "Playfair Display",serif;color:var(--acc)}
+h2{margin:0 0 8px;font-size:22px}
+li p{margin:0 0 12px;color:var(--mute)}
+a.btn{display:inline-block;padding:12px 22px;background:var(--acc);color:#14213d;text-decoration:none;font-weight:600;border-radius:6px}
+a.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.note{margin-top:28px;font-size:15px;color:var(--mute)}
+</style></head><body>
+<header><div class="w"><h1>Immersive Reading: Setup and Use</h1>
+<p>Turn any long document, whether literary, historical or technical, into a reader's edition with an outline, bookmarks, focus mode, notes and Ask Claude. Three steps get you from a text to a finished edition.</p></div></header>
+<main class="w"><ol>
+<li><div><h2>See how an edition is built</h2>
+<p>How to download the skills and how to install them in your Claude.</p>
+<a class="btn" href="https://jhnday.github.io/AI-Research-Collective/Reader's%20Edition%20%E2%80%94%20Step%20by%20Step">Installing Reader Creation Skills</a></div></li>
+<li><div><h2>Using Reading Skill to create an immersive reading environment</h2>
+<p>A guide to the four skills that turn any long document into an immersive reader's edition. The base reader works on novels, plays, speeches, histories, papers and manuals, from text, PDF, EPUB, Word or HTML. The play, historical and technical customizers add features for each kind of text. Install <b>readers-edition-base</b> first, then ask in one line: "Make a reader's edition of this and customize it as a play."</p>
+<a class="btn" href="https://jhnday.github.io/AI-Research-Collective/Reading%20Skills%20guide.html">Reading Skills guide</a></div></li>
+<li><div><h2>Find a document to read</h2>
+<p>Public-domain classics grouped into American fiction, British fiction, world classics, short stories, and ideas and history, each linked to a free plain-text file on Project Gutenberg. Download a .txt file, attach it in a new Claude chat, and ask for a reader's edition.</p>
+<a class="btn" href="https://jhnday.github.io/AI-Research-Collective/free-classics.html">Free classics</a></div></li>
+</ol>
+<p class="note">Tip: run the base skill on your document first, then ask for the play, historical or technical customization on the result.</p>
+</main></body></html>
