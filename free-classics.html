@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free classics for reader's editions</title>
+<meta name="claude:search" content="A reading list of public-domain classics, each linked to its free plain-text download on Project Gutenberg, for making reader's editions in Claude. Grouped into American fiction, British fiction, world classics in translation, short stories, and ideas and history, with a search box and download steps. Navy, gold and cream broadsheet style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e1,#0f1a2e);--ink:light-dark(#14213d,#efe7d4);--soft:light-dark(#4a5672,#b9b2a0);--navy:#14213d;--gold:#c9a227;--goldtx:light-dark(#8a6a00,#e0bd4a);--card:light-dark(#fffaf0,#18264a);--line:light-dark(#d9cdb0,#2b3c66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.08;margin:0}
+a{color:var(--goldtx)}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#f6f0e1;border-bottom:4px solid var(--gold);padding:34px 20px 30px}
+.in{max-width:1080px;margin:0 auto}
+header h1{font-size:clamp(34px,5.5vw,52px)}
+header p{margin:12px 0 0;color:#e6d9b8;max-width:64ch;font-size:18px}
+header .count{display:flex;gap:28px;flex-wrap:wrap;margin-top:22px}
+header .count div{font-family:"Playfair Display",serif;font-size:32px;color:var(--gold);line-height:1}
+header .count span{display:block;font:15px "Source Serif 4",serif;color:#e6d9b8;margin-top:4px}
+</style>
+<header><div class="in">
+<h1>Free classics for reader's editions</h1>
+<p>Every book below is public domain in the United States and free to download as a plain-text file from Project Gutenberg, ready to attach in Claude for a reader's edition.</p>
+<div class="count" id="count"></div>
+</div></header>
+
+<style>
+nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.bar .in{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;padding:10px 20px}
+nav.bar a{text-decoration:none;color:var(--ink);font-weight:600;font-size:15.5px;padding:8px 0;white-space:nowrap}
+nav.bar a:hover{color:var(--goldtx)}
+nav.bar input{margin-left:auto;font:16px "Source Serif 4",serif;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:min(210px,100%);min-height:44px}
+@media(max-width:700px){nav.bar{position:static}nav.bar input{margin-left:0;width:100%}}
+</style>
+<nav class="bar"><div class="in" id="nav"><input id="q" type="search" placeholder="Search title or author" aria-label="Search title or author"></div></nav>
+
+<style>
+main{max-width:1080px;margin:0 auto;padding:26px 20px 60px}
+.how{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:8px;padding:22px 24px}
+.how h2{font-size:26px;margin-bottom:10px}
+.how ol{margin:0;padding-left:1.3em}.how li{margin:6px 0}
+.how aside{font-size:15.5px;color:var(--soft)}
+.how aside p{margin:0 0 10px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="how" aria-labelledby="how">
+<div>
+<h2 id="how">How to download a book</h2>
+<ol>
+<li>Click the book's <b>Gutenberg</b> link below.</li>
+<li>On its page, click <b>Plain Text UTF-8</b>. Your browser opens or saves a .txt file.</li>
+<li>If the text opens in the browser, save it with Ctrl+S (Windows) or Cmd+S (Mac), keeping the .txt ending.</li>
+<li>In a new Claude chat, attach the file and type <b>Make a reader's edition of this book.</b></li>
+</ol>
+</div>
+<aside>
+<p>Gutenberg files begin and end with a license notice. The skill skips the opening notice, but you may want to tell Claude to drop the closing one too.</p>
+<p>Books published in 1930 or earlier are public domain in the US; the 1920s titles may still be under copyright in other countries.</p>
+<p>Need the skill? <a href="https://jhnday.github.io/AI-Research-Collective/readers-edition.zip">Download readers-edition.zip</a> · <a href="https://jhnday.github.io/AI-Research-Collective/readers-edition-steps.html">Step-by-step install</a></p>
+</aside>
+</section>
+
+<style>
+section.list{margin-top:40px}
+section.list h2{font-size:clamp(26px,3.6vw,34px);padding-bottom:8px;border-bottom:2px solid var(--gold);display:flex;align-items:baseline;gap:12px}
+section.list h2 small{font:15px "Source Serif 4",serif;color:var(--soft)}
+section.list .note{color:var(--soft);margin:10px 0 0;max-width:70ch}
+.rows{list-style:none;margin:8px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.5fr) 70px auto;gap:6px 18px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--line)}
+.rows.wide li{grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 70px minmax(0,2fr) auto}
+.rows .t{font-weight:600}
+.rows .a{color:var(--soft)}
+.rows .y{font-variant-numeric:tabular-nums;color:var(--soft)}
+.rows .i{font-size:15.5px;font-style:italic}
+.rows a.dl{justify-self:end;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--gold);border-radius:5px;padding:6px 12px;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.rows a.dl:hover{background:var(--gold);color:var(--navy)}
+@media(max-width:700px){.rows li,.rows.wide li{grid-template-columns:minmax(0,1fr) auto}.rows .t{grid-column:1/2}.rows a.dl{grid-row:1/3;grid-column:2}.rows .a,.rows .y,.rows .i{grid-column:1/2}.rows .y{display:none}.rows .a::after{content:attr(data-y)}}
+.empty{margin-top:30px;color:var(--soft);display:none}
+footer{margin-top:44px;color:var(--soft);font-size:15.5px}
+</style>
+<div id="lists"></div>
+<p class="empty" id="empty">No titles match that search.</p>
+<footer>To find any other title, search the <a href="https://www.gutenberg.org/ebooks/">Project Gutenberg catalog</a>.</footer>
+</main>
+
+<script>
+{
+const G=n=>'https://www.gutenberg.org/ebooks/'+n;
+const S=[
+{id:'american',name:'American fiction',books:[
+['The Great Gatsby','F. Scott Fitzgerald','1925',64317],['The Age of Innocence','Edith Wharton','1920',541],['My Ántonia','Willa Cather','1918',242],['Ethan Frome','Edith Wharton','1911',4517],['The Call of the Wild','Jack London','1903',215],['The Awakening','Kate Chopin','1899',160],['The Red Badge of Courage','Stephen Crane','1895',73],['Adventures of Huckleberry Finn','Mark Twain','1884',76],['Little Women','Louisa May Alcott','1868',514],['Walden','Henry David Thoreau','1854',205],["Uncle Tom's Cabin",'Harriet Beecher Stowe','1852',203],['Moby-Dick','Herman Melville','1851',2701],['The Scarlet Letter','Nathaniel Hawthorne','1850',33]]},
+{id:'british',name:'British fiction',books:[
+['Mrs. Dalloway','Virginia Woolf','1925',71865],['Heart of Darkness','Joseph Conrad','1899',219],['Dracula','Bram Stoker','1897',345],['The Time Machine','H. G. Wells','1895',35],['The Adventures of Sherlock Holmes','Arthur Conan Doyle','1892',1661],['The Picture of Dorian Gray','Oscar Wilde','1890',174],['Strange Case of Dr Jekyll and Mr Hyde','Robert Louis Stevenson','1886',43],['Middlemarch','George Eliot','1871',145],['Great Expectations','Charles Dickens','1861',1400],['A Tale of Two Cities','Charles Dickens','1859',98],['Jane Eyre','Charlotte Brontë','1847',1260],['Wuthering Heights','Emily Brontë','1847',768],['Frankenstein','Mary Shelley','1818',84],['Persuasion','Jane Austen','1817',105],['Pride and Prejudice','Jane Austen','1813',1342]]},
+{id:'world',name:'World classics in translation',note:'These are older public-domain translations. Their English can feel dated next to a modern translation.',books:[
+['The Metamorphosis','Franz Kafka','1915',5200],['Anna Karenina','Leo Tolstoy','1878',1399],['Crime and Punishment','Fyodor Dostoevsky','1866',2554],['Les Misérables','Victor Hugo','1862',135],['Madame Bovary','Gustave Flaubert','1857',2413],['The Count of Monte Cristo','Alexandre Dumas','1844',1184],['Don Quixote','Miguel de Cervantes','1605',996]]},
+{id:'stories',name:'Short stories',wide:true,note:"Most famous stories come inside a collection, so the reader's edition gives each story its own chapter. A single story makes a short edition of one or two chapters.",books:[
+['Men Without Women','Ernest Hemingway','1927',69683,'“Hills Like White Elephants,” “The Killers”'],['in our time (Paris edition)','Ernest Hemingway','1924',61085,'18 short vignettes, edited by Ezra Pound'],['The Garden Party and Other Stories','Katherine Mansfield','1922',1429,'“The Garden Party,” “Miss Brill”'],['Tales of the Jazz Age','F. Scott Fitzgerald','1922',6695,'“The Curious Case of Benjamin Button”'],['Winesburg, Ohio','Sherwood Anderson','1919',416,'Linked stories of one small town'],['Dubliners','James Joyce','1914',2814,'“Araby,” “The Dead”'],['The Gift of the Magi','O. Henry','1905',7256,'The title story alone'],["The Monkey's Paw",'W. W. Jacobs','1902',12122,'The title story alone'],['The Lady with the Dog and Other Stories','Anton Chekhov','1899',13415,'“The Lady with the Dog,” “The Black Monk”'],['The Yellow Wallpaper','Charlotte Perkins Gilman','1892',1952,'The title story alone'],['An Occurrence at Owl Creek Bridge','Ambrose Bierce','1890',375,'The title story alone'],['Bartleby, the Scrivener','Herman Melville','1853',11231,'The title story alone'],['The Works of Edgar Allan Poe, Volume 2','Edgar Allan Poe','1840s',2148,'“The Tell-Tale Heart,” “The Cask of Amontillado,” “The Pit and the Pendulum”'],['The Legend of Sleepy Hollow','Washington Irving','1820',41,'The title story alone']]},
+{id:'ideas',name:'Ideas, history and politics',books:[
+['Narrative of the Life of Frederick Douglass','Frederick Douglass','1845',23],['Democracy in America, Volume 1','Alexis de Tocqueville','1835',815],['On the Origin of Species','Charles Darwin','1859',1228],['The Federalist Papers','Hamilton, Madison and Jay','1788',1404],['The Wealth of Nations','Adam Smith','1776',3300],['Common Sense','Thomas Paine','1776',147],['The Prince','Niccolò Machiavelli','1532',1232],['Meditations','Marcus Aurelius','c. 180',2680]]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const total=S.reduce((n,s)=>n+s.books.length,0);
+document.getElementById('count').innerHTML=`<div>${total}<span>free titles</span></div><div>${S.length}<span>collections</span></div><div>$0<span>to download</span></div>`;
+document.getElementById('nav').insertAdjacentHTML('afterbegin',S.map(s=>`<a href="#${s.id}">${esc(s.name)}</a>`).join(''));
+document.getElementById('lists').innerHTML=S.map(s=>`<section class="list" id="${s.id}"><h2>${esc(s.name)} <small>${s.books.length} titles</small></h2>${s.note?`<p class="note">${esc(s.note)}</p>`:''}<ul class="rows${s.wide?' wide':''}">${s.books.map(b=>`<li data-k="${esc((b[0]+' '+b[1]).toLowerCase())}"><span class="t">${esc(b[0])}</span><span class="a" data-y=" · ${esc(b[2])}">${esc(b[1])}</span><span class="y">${esc(b[2])}</span>${s.wide?`<span class="i">${esc(b[4])}</span>`:''}<a class="dl" href="${G(b[3])}" target="_blank" rel="noopener">Gutenberg ↗</a></li>`).join('')}</ul></section>`).join('');
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let any=0;
+ document.querySelectorAll('section.list').forEach(sec=>{let n=0;sec.querySelectorAll('li').forEach(li=>{const ok=!v||li.dataset.k.includes(v);li.hidden=!ok;if(ok)n++;});sec.hidden=n===0;any+=n;});
+ document.getElementById('empty').style.display=any?'none':'block';});
+}
+</script>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body>
+</html>
