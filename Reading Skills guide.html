@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader's Edition skills guide</title>
+<style>
+:root{--navy:#14284b;--gold:#b8892b;--cream:#faf6ec;--paper:#fffdf7;--ink:#1d1d1f;--muted:#5c5a55;--rule:#e2d9c3;--code:#f3ecdb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+header{background:var(--navy);color:#fff;padding:28px 24px}
+header h1{margin:0 auto;max-width:900px;font-size:1.7em;font-weight:600}
+header p{margin:6px auto 0;max-width:900px;color:#d9c9a0}
+main{max-width:900px;margin:0 auto;padding:24px}
+.flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin-bottom:26px;font-size:.95em}
+.flow b{color:var(--navy)}
+.flow .arrow{color:var(--gold);font-size:1.3em}
+section.skill{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--gold);border-radius:10px;padding:20px 24px;margin:0 0 22px}
+section.skill h2{margin:0;color:var(--navy);font-size:1.35em}
+.tag{display:inline-block;font:600 .72em/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.use{color:var(--muted);margin:4px 0 12px}
+h3{font-size:1em;color:var(--navy);margin:16px 0 6px;font-family:system-ui,sans-serif;letter-spacing:.02em}
+ul{margin:0;padding-left:22px}
+li{margin:3px 0}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin:6px 0;white-space:pre-wrap;font:14px/1.5 Consolas,"Courier New",monospace}
+.note{font-size:.9em;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.93em;margin-top:8px}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--cream)}
+button.featbtn{font:600 .92em system-ui,sans-serif;color:var(--navy);background:var(--cream);border:1px solid var(--gold);border-radius:8px;padding:7px 14px;margin:14px 0 4px;cursor:pointer}
+button.featbtn:hover{background:#f1e6c8}
+.featwin{position:fixed;z-index:50;width:560px;height:420px;min-width:280px;min-height:180px;max-width:96vw;max-height:92vh;resize:both;overflow:hidden;
+  background:var(--paper);border:1px solid var(--rule);border-top:4px solid var(--gold);border-radius:10px;box-shadow:0 12px 40px rgba(20,40,75,.28);display:flex;flex-direction:column}
+.featwin .bar{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:8px 12px;cursor:move;user-select:none;font:600 .95em system-ui,sans-serif}
+.featwin .bar span{flex:1}
+.featwin .bar button{background:none;border:0;color:#fff;font-size:1.3em;line-height:1;cursor:pointer;padding:0 4px}
+.featwin .body{overflow:auto;padding:14px 20px 18px;flex:1}
+.featwin .hint{font:.78em system-ui,sans-serif;color:var(--muted);padding:0 20px 8px}
+footer{max-width:900px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:.88em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reader's Edition skills</h1>
+  <p>Four skills that turn any long document into an immersive reader's edition: what each one does, and how to invoke it.</p>
+</header>
+<main>
+
+<section class="skill" style="border-left-color:var(--navy)">
+  <div class="tag">Reader and customizer in one line</div>
+  <h2>Base reader + customizer together</h2>
+  <p class="use">Attach the document and name the customizer in the same request. Claude builds the base reader, then customizes it, and publishes once.</p>
+  <pre>Make a reader's edition of this and customize it as [a play | a historical text | a technical text].</pre>
+  <p class="note">The base reader can also be run by itself ("Make a reader's edition of this."), and it is included in every customized reader: each customizer builds on the base reader and adds its own features.</p>
+</section>
+
+<p class="note">Install readers-edition-base first: the three customizers use its scripts and template. A customizer never changes the author's words and never adds, removes or reorders passages, so readers' notes and bookmarks stay attached when a reader is customized or rebuilt. Your original <i>readers-edition</i> skill is separate and unchanged.</p>
+
+<!-- ============ BASE ============ -->
+<section class="skill">
+  <div class="tag">Base reader · install first</div>
+  <h2>readers-edition-base</h2>
+  <p class="use">Use it for any long document: a novel, play, speech, history, paper, report or manual, as plain text, Markdown, PDF, EPUB, Word (.docx) or HTML.</p>
+
+  <h3>Features</h3>
+  <ul>
+    <li><b>Reading from any format.</b> Text is pulled from PDF, EPUB, Word and HTML. Running heads, page numbers and footers are removed, and paragraphs broken across pages are rejoined.</li>
+    <li><b>PDFs read by their fonts.</b> Headings, boxes, paragraphs and note numbers (shown as superscripts, as in<sup>208</sup> or Na<sup>+</sup>) come out right. A scanned PDF with no text is detected and reported.</li>
+    <li><b>Outline and navigation.</b> Parts, chapters, acts, scenes and numbered sections are found automatically. A contents sidebar, chapter cards and section drill-down are added, and ← → keys move between sections.</li>
+    <li><b>Figures and tables.</b> A PDF's figures are kept as pictures and its tables are set as real tables, with merged cells, notes, and tables continued across pages. Each one is placed after the passage that first mentions it, and "Fig. 2" and "Table 1" become links. Click a picture to see it full size.</li>
+    <li><b>The file's own pictures.</b> EPUB, Word and HTML files keep their pictures and captions, each where it stood in the text.</li>
+    <li><b>Footnotes and references.</b> Footnotes caught at page breaks are set apart, and a numbered reference list becomes one entry per reference.</li>
+    <li><b>Ask Claude.</b> Select words to get a margin note explaining them. The Ask button asks about the whole chapter.</li>
+    <li><b>Notes and bookmarks.</b> Annotate lets readers write their own notes. Mark bookmarks the line being read, and Return goes back to it.</li>
+    <li><b>Focus mode</b> (F key) hides everything but the text. A−/A+ change the text size, and ☾ switches to dark mode.</li>
+    <li><b>Feedback link.</b> The link opens the feedback form. Each reply becomes a row in your Google Sheet, with the book and the document type (for example "base + historical (speech)").</li>
+    <li><b>Ready for a customizer.</b> The skill saves a <code>reader.json</code> beside the page, which is what the customizers start from. Pages are published as private artifacts.</li>
+  </ul>
+
+  <h3>How to invoke it</h3>
+  <pre>Make a reader's edition of this.</pre>
+</section>
+
+<!-- ============ PLAY ============ -->
+<section class="skill">
+  <div class="tag">Customizer</div>
+  <h2>readers-edition-play</h2>
+  <p class="use">Use it for plays: Shakespeare, Greek drama, modern scripts.</p>
+
+  <h3>Features</h3>
+  <ul>
+    <li><b>Speeches under speaker names</b>, with verse line breaks kept.</li>
+    <li><b>Stage directions</b> set apart in italics, both whole lines and bracketed asides within a speech.</li>
+    <li><b>Characters page</b>, grouped (the king's party, the rebels…), with one line on each character.</li>
+    <li><b>Hover cards</b> on speaker names, so you can see who is speaking.</li>
+    <li><b>Act and scene titles</b> that say what happens, such as "The Quarrel and the Banishment", instead of bare numbers.</li>
+    <li><b>Ask Claude for drama</b>: notes cover the language, staging, character and dramatic irony.</li>
+  </ul>
+
+  <h3>How to invoke it</h3>
+  <pre>Make a reader's edition of this and customize it as a play.</pre>
+</section>
+
+<!-- ============ HISTORICAL ============ -->
+<section class="skill">
+  <div class="tag">Customizer</div>
+  <h2>readers-edition-historical</h2>
+  <p class="use">Use it for historical texts: speeches, letters, documents, histories, biographies.</p>
+
+  <h3>Features</h3>
+  <ul>
+    <li><b>People in the Text page</b>, grouped (allies, opponents, officials…), with life dates and each person's part in the text. Groups can also hold laws, terms or events.</li>
+    <li><b>Hover cards on names</b>: the first mention of each person in every section shows who they were.</li>
+    <li><b>Timeline panel</b>: the dated events the text relies on, in order. Click an event to jump to its passage. The events of the chapter being read are highlighted.</li>
+    <li><b>Map panel</b>: the places that matter, drawn into the page from built-in country and US state outlines, so it works offline. You can zoom and pan, and clicking a place lists the chapters that mention it. Place names in the text are linked too.</li>
+    <li><b>Wikimedia pictures</b>: portraits beside the main people, on the People page and in their hover cards, and pictures of places and events after the passages they belong to. They are freely licensed only, each shows its credit, and they are embedded in the page.</li>
+    <li><b>Ask Claude for history</b>: notes explain people, events and terms, give the context of the time, and say how historians have read the passage since.</li>
+  </ul>
+
+  <h3>How to invoke it</h3>
+  <pre>Make a reader's edition of this and customize it as a historical text.</pre>
+</section>
+
+<!-- ============ TECHNICAL ============ -->
+<section class="skill">
+  <div class="tag">Customizer</div>
+  <h2>readers-edition-technical</h2>
+  <p class="use">Use it for technical and scientific texts: papers, textbooks, manuals, popular science.</p>
+
+  <h3>Features</h3>
+  <ul>
+    <li><b>Key Terms page</b>: a glossary grouped by topic, in plain language. The first use of each term in every section shows its meaning on hover.</li>
+    <li><b>In brief summaries</b> of one to three sentences at the top of each part and long section. They are labelled as the edition's own words, not the author's.</li>
+    <li><b>Working cross-references</b>: "§ 3", "Section 5", "Chapter IV", "Fig. 2" and "table 3" become links. A figure link scrolls to the figure and flashes it.</li>
+    <li><b>Figures and tables checked and completed.</b> The PDF's own figures and tables (found by the base skill) are reviewed. Figures cropped from a scanned PDF, tables re-set when the extraction flattened them, simple diagrams redrawn, and Wikimedia pictures fill the gaps, all with captions saying where each comes from.</li>
+    <li><b>Garbled figure text folded away.</b> Stray formula pieces and labels from a scan go into one closed box, so they don't interrupt the reading.</li>
+    <li><b>Ask Claude for science</b>: notes say plainly what a passage claims, explain its terms, symbols and experiments, and note where the field has moved on.</li>
+  </ul>
+
+  <h3>How to invoke it</h3>
+  <pre>Make a reader's edition of this and customize it as a technical text.</pre>
+  <p class="note">For a scanned book, attach the PDF as well as the text, so the figures can be cropped from its pages.</p>
+</section>
+
+<h2 style="color:var(--navy);font-size:1.2em">At a glance</h2>
+<table>
+  <tr><th>Skill</th><th>Use it for</th><th>Adds</th></tr>
+  <tr><td>readers-edition-base</td><td>Any document</td><td>Outline, navigation, figures and tables, Ask Claude, notes, bookmarks, Focus, Feedback</td></tr>
+  <tr><td>readers-edition-play</td><td>Plays</td><td>Speakers, stage directions, Characters page, scene titles</td></tr>
+  <tr><td>readers-edition-historical</td><td>Speeches, letters, histories, biographies</td><td>People page, Timeline, Map, Wikimedia portraits</td></tr>
+  <tr><td>readers-edition-technical</td><td>Papers, textbooks, popular science</td><td>Key Terms, In brief, cross-reference links, figures</td></tr>
+</table>
+
+</main>
+<footer>Readers are published as private artifacts. Keep readers of copyrighted books private.</footer>
+<script>
+// Features open in a window that can be moved (drag its title bar) and resized (drag its corner); Esc or × closes it
+(function(){
+  let z = 50, n = 0;
+  document.querySelectorAll('section.skill').forEach(sec => {
+    const h = [...sec.querySelectorAll('h3')].find(x => x.textContent.trim() === 'Features'); if (!h) return;
+    const ul = h.nextElementSibling; const name = sec.querySelector('h2').textContent;
+    const btn = document.createElement('button'); btn.className = 'featbtn'; btn.type = 'button'; btn.textContent = 'Features \u25B8';
+    btn.setAttribute('aria-haspopup', 'dialog'); h.replaceWith(btn); ul.remove();
+    let win = null;
+    btn.onclick = () => {
+      if (win) { win.style.zIndex = ++z; return; }
+      win = document.createElement('div'); win.className = 'featwin'; win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', name + ' features');
+      win.innerHTML = '<div class="bar"><span></span><button type="button" aria-label="Close">\u00D7</button></div><div class="body"></div><div class="hint">Drag the title bar to move \u00B7 drag the corner to resize</div>';
+      win.querySelector('.bar span').textContent = name + ' \u2014 features';
+      win.querySelector('.body').appendChild(ul);
+      const off = (n++ % 5) * 28;
+      win.style.left = Math.max(10, Math.min(innerWidth - 580, innerWidth / 2 - 280 + off)) + 'px';
+      win.style.top = Math.max(10, 80 + off) + 'px'; win.style.zIndex = ++z;
+      document.body.appendChild(win);
+      const close = () => { win.remove(); win = null; btn.focus(); };
+      win.querySelector('.bar button').onclick = close; win._close = close;
+      win.addEventListener('pointerdown', () => { win.style.zIndex = ++z; });
+      const bar = win.querySelector('.bar');
+      bar.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        const r = win.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+        bar.setPointerCapture(e.pointerId);
+        const mv = ev => { win.style.left = Math.min(innerWidth - 60, Math.max(-r.width + 80, ev.clientX - dx)) + 'px';
+                           win.style.top = Math.min(innerHeight - 40, Math.max(0, ev.clientY - dy)) + 'px'; };
+        const up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
+        bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+      });
+    };
+  });
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return;
+    const ws = [...document.querySelectorAll('.featwin')]; if (!ws.length) return;
+    ws.sort((a, b) => b.style.zIndex - a.style.zIndex)[0]._close(); });
+})();
+</script>
+</body>
+</html>
