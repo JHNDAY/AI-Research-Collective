@@ -78,7 +78,7 @@ button:disabled{opacity:.55;cursor:default}
 var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxPqPeuy4DAyxXiEspkix80uUP420EMDPzMWbwr1Vqx48kXAtAbbJp39ElkuJcrvqr4lQ/exec';
 
 var q = new URLSearchParams(location.search);
-var book = q.get('book') || '', author = q.get('author') || '';
+var book = q.get('book') || '', author = q.get('author') || '', doctype = q.get('type') || '';
 if (book) document.getElementById('bookLine').innerHTML = 'About <b></b>' + (author ? ' by <span></span>' : '') + '. Your comments go straight to the person who made this reader’s edition.';
 if (book) { document.querySelector('#bookLine b').textContent = book; if (author) document.querySelector('#bookLine span').textContent = author; }
 
@@ -109,6 +109,7 @@ document.getElementById('f').addEventListener('submit', function (e) {
   if (ENDPOINT.indexOf('PASTE') === 0) { msg.className = 'msg err'; msg.textContent = 'This feedback page is not connected to its sheet yet.'; return; }
   var data = new URLSearchParams({
     book: book,
+    type: doctype,
     rating: (f.querySelector('input[name=rating]:checked') || {}).value || '',
     comments: text.slice(0, 5000), suggestions: sugg.slice(0, 5000),
     name: f.name.value.trim().slice(0, 200), email: f.email.value.trim().slice(0, 200)
