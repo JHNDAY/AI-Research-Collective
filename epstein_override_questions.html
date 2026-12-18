@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Override: Five Questions for Discussion</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: measured, fair to every side, questions not verdicts
+   IDEA: one congressional vote, five ways to argue about what it means
+   PICTURE: a broadsheet front page where every story is a question
+   COLOUR and TYPE: cream newsprint, navy ink, gold rules; Playfair / Libre Caslon / Courier Prime
+   LAYOUT: masthead, vote strip, lead question full width, four questions below in a two-column grid */
+:root{--paper:#f6f0e1;--paper2:#ece3cc;--ink:#14213d;--ink2:#3a4560;--gold:#b8923a;--gold2:#8a6a1f;--red:#8b1e1e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 'Libre Caslon Text',Georgia,serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+.mast{text-align:center;border-top:4px double var(--gold);border-bottom:4px double var(--gold);padding:14px 0 18px}
+.dateline,.kicker,.label,.btn,summary{font-family:'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem}
+.mast h1{font:900 clamp(2.3rem,5.5vw,3.8rem)/1.05 'Playfair Display',serif;margin:.25em 0 .2em}
+.deck{font:italic 500 1.25rem/1.4 'Playfair Display',serif;color:var(--ink2);max-width:780px;margin:0 auto .6em}
+.dateline{color:var(--ink2)}
+/* vote strip */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border-bottom:1px solid var(--ink);margin:0 0 22px}
+.stat{padding:14px 16px;text-align:center;border-right:1px solid var(--gold)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font:900 2.1rem/1.1 'Playfair Display',serif}
+.stat span{font:.78rem 'Courier Prime',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.stat .red{color:var(--red)}
+.tools{text-align:right;margin:-6px 0 14px}
+.btn{min-height:44px;font-weight:700;background:var(--ink);color:var(--paper);border:0;padding:10px 16px;cursor:pointer}
+/* questions */
+.lead{border-top:4px solid var(--gold);border-bottom:1px solid var(--ink);padding:18px 4px 22px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:0 40px}
+.grid .q{border-top:4px solid var(--gold);padding:16px 0 22px;border-bottom:1px solid var(--ink)}
+@media(min-width:900px){.grid .q:nth-child(odd){padding-right:20px;border-right:1px solid var(--gold);margin-right:-20px}}
+.kicker{color:var(--gold2);font-weight:700}
+.num{display:inline-block;background:var(--ink);color:var(--paper);padding:2px 9px;margin-right:8px}
+.q h2{font:700 1.6rem/1.25 'Playfair Display',serif;margin:.35em 0 .45em}
+.lead h2{font-size:clamp(1.8rem,3.4vw,2.4rem)}
+.followup{font:italic 500 1.1rem/1.45 'Playfair Display',serif;color:var(--ink2);margin:.2em 0 .7em}
+.bgbtn{margin-top:6px}
+.panel{position:fixed;z-index:20;background:var(--paper);border:1px solid var(--ink);border-top:5px solid var(--gold);box-shadow:0 12px 40px rgba(20,33,61,.35);
+ display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:300px;min-height:200px;max-width:96vw;max-height:94vh}
+.phead{cursor:move;user-select:none;touch-action:none;background:var(--ink);color:var(--paper);padding:8px 10px 8px 16px;display:flex;align-items:center;gap:10px}
+.phead .ttl{flex:1;font:700 1rem/1.3 'Playfair Display',serif}
+.phead .kicker{color:var(--gold);display:block;font-size:.7rem}
+.phead button{min-width:44px;min-height:44px;background:none;border:1px solid var(--gold);color:var(--paper);font-size:1.5rem;cursor:pointer;line-height:1}
+.pbody{overflow:auto;padding:14px 20px 18px;flex:1;columns:2 320px;column-gap:36px;column-rule:1px solid var(--gold)}
+.pbody .pull,.pbody .sides{column-span:all}
+.grip{position:absolute;right:2px;bottom:0;font-size:.8rem;color:var(--gold2);pointer-events:none}
+.body p{margin:.5em 0}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;break-inside:avoid}
+.side{background:var(--paper2);padding:10px 12px;font-size:.95rem;line-height:1.5}
+.side .label{display:block;color:var(--gold2);font-weight:700;margin-bottom:4px}
+.pull{font:italic 500 1.2rem/1.4 'Playfair Display',serif;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);padding:8px 0;margin:12px 0;break-inside:avoid}
+.pull cite{display:block;font:normal .75rem 'Courier Prime',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-top:4px}
+.foot{margin-top:28px;border-top:4px double var(--gold);padding-top:12px;font-size:.9rem;color:var(--ink2)}
+@media(max-width:600px){.sides{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.pbody{columns:1}}
+@media print{.body[hidden]{display:block!important}.tools,.bgbtn{display:none}}
+</style></head><body><div class="wrap">
+
+<header class="mast">
+  <div class="dateline">Friday, December 18, 2026 · Congress · BOLLI Current Events</div>
+  <h1>The Override</h1>
+  <div class="deck">Congress overturns the President's veto of the Epstein files bill. Five questions on what the vote means.</div>
+  <div class="dateline">Drawn from The New York Times (Luke Broadwater) and The Washington Post (Anna Liss-Roy &amp; Mariana Alfaro), Dec. 17, 2026</div>
+</header>
+
+<section class="strip" aria-label="The vote in numbers">
+  <div class="stat"><b>415–5</b><span>House override vote</span></div>
+  <div class="stat"><b>98–1</b><span>Senate override vote</span></div>
+  <div class="stat"><b class="red">1st</b><span>Override of Trump this term</span></div>
+  <div class="stat"><b>~3.5M</b><span>Pages DOJ says it released under the 2025 law</span></div>
+</section>
+
+<div class="tools"><button class="btn" id="closeAll">Close all popups</button></div>
+
+<!-- QUESTION 1: LEAD -->
+<article class="q lead">
+  <div class="kicker"><span class="num">1</span>Power &amp; the Party</div>
+  <h2>Is this the moment President Trump's hold on the Republican Party began to break, or a one-issue exception?</h2>
+  <p class="followup">What would you need to see in the next few months to call it a real turning point?</p>
+  <button class="btn bgbtn">Background ▸</button><div class="body" hidden>
+    <p>On the same day, Republicans overrode the veto, Senate Republicans sharply questioned Commerce Secretary Howard Lutnick over the Nvidia chip-export scandal, and Republican leaders left Eric Ueland, the President's pick to run the Government Accountability Office, out of a year-end confirmation package after Sen. Thom Tillis objected. The Times suggests historians may mark Dec. 17 as the day the grip started to slip.</p>
+    <div class="pull">"A real demonstration of weakness from a president who has usually had the whip in his hand."<cite>Kyle Kondik, UVA Center for Politics</cite></div>
+    <p>But the same lawmakers often aimed their criticism around him. Rep. Anna Paulina Luna blamed the Justice Department's advice for the veto; Sen. John Kennedy told Lutnick he was hurting the President. The Times reads that blame-shifting as a sign his dominance has not fully faded. The President himself said he wasn't surprised by the votes.</p>
+    <div class="sides">
+      <div class="side"><span class="label">The case for "turning point"</span>Near-unanimous defiance, the first override of his second term, after a midterm loss and with lame-duck status setting in.</div>
+      <div class="side"><span class="label">The case for "exception"</span>Epstein files are uniquely popular with voters; many Republicans still defended the President personally while voting against him.</div>
+    </div>
+  </div>
+</article>
+
+<div class="grid">
+
+<!-- QUESTION 2 -->
+<article class="q">
+  <div class="kicker"><span class="num">2</span>Conscience or Constituents</div>
+  <h2>Speaker Johnson called it a terrible bill, then voted to override. Should lawmakers vote their own judgment or their voters' wishes?</h2>
+  <p class="followup">Is "following the will of the House" leadership, or the absence of it?</p>
+  <button class="btn bgbtn">Background ▸</button><div class="body" hidden>
+    <p>Johnson said the President had valid concerns and talked about writing a different anti-trafficking bill with "real teeth," but declined to explain his own override vote beyond saying he followed the chamber's will. Sen. Kevin Cramer said the veto message raised reasonable points, yet voters back home clearly want more transparency.</p>
+    <p>The President offered his own read: in their place he would probably vote the same way, because it relieves them of the burden, while he has a duty to protect the Constitution.</p>
+    <div class="sides">
+      <div class="side"><span class="label">Representation view</span>Members answer to constituents; on an issue this popular, a near-unanimous vote reflects the public.</div>
+      <div class="side"><span class="label">Judgment view</span>A leader who believes a bill is harmful owes voters a vote against it, and an explanation.</div>
+    </div>
+  </div>
+</article>
+
+<!-- QUESTION 3 -->
+<article class="q">
+  <div class="kicker"><span class="num">3</span>Transparency vs. Privacy</div>
+  <h2>Where should the line fall between exposing powerful wrongdoers and protecting people who merely appear in the files?</h2>
+  <p class="followup">Who should decide what is redacted: the Justice Department, Congress, or the courts?</p>
+  <button class="btn bgbtn">Background ▸</button><div class="body" hidden>
+    <p>The new law lets state attorneys general, members of Congress and Epstein's victims sue the federal government over withheld or redacted records. The Justice Department, which says it fully complied with the 2025 law, calls this bill deeply flawed, and a Post headline reports Attorney General Blanche says DOJ will fight it in court.</p>
+    <p>Rep. Clay Higgins objected to releasing unverified tips; Rep. Andy Ogles said innocent people have been hurt simply by being named. Survivor Annie Farmer welcomed the override as a check on abuse of power. Authorities have not accused the President of taking part in Epstein's crimes.</p>
+    <div class="sides">
+      <div class="side"><span class="label">For more disclosure</span>Survivors and critics say DOJ's compliance fell short and secrecy has shielded powerful men for years.</div>
+      <div class="side"><span class="label">For more protection</span>Raw files mix proven facts with rumor; witnesses and bystanders can be harmed by release.</div>
+    </div>
+  </div>
+</article>
+
+<!-- QUESTION 4 -->
+<article class="q">
+  <div class="kicker"><span class="num">4</span>The Veto Decision</div>
+  <h2>The President signed the first Epstein bill in 2025. Why veto this one, knowing it would likely be overridden?</h2>
+  <p class="followup">Principle, miscalculation, or something personal?</p>
+  <button class="btn bgbtn">Background ▸</button><div class="body" hidden>
+    <p>The President called the bill unconstitutional and said it would endanger witnesses' privacy; the White House counsel and Attorney General wrote to congressional leaders urging them not to override. Sen. Susan Collins called it an odd decision. A person close to the White House told the Post it was politically unwise on the eve of a Democratic takeover and blamed the legislative team for not counting votes first.</p>
+    <p>The bill's House author, Rep. Thomas Massie, is a longtime adversary who lost his primary to a Trump-backed challenger. He had urged the President simply to let it become law, and afterward said the President, not he, had lost.</p>
+    <div class="sides">
+      <div class="side"><span class="label">Principled stand</span>A president may veto on constitutional grounds even when he expects to lose.</div>
+      <div class="side"><span class="label">Strategic error</span>Critics say a sure-to-fail veto spotlighted the issue and handed a rival a win.</div>
+    </div>
+  </div>
+</article>
+
+<!-- QUESTION 5 -->
+<article class="q">
+  <div class="kicker"><span class="num">5</span>What Comes Next</div>
+  <h2>With Democrats taking over next month, does this vote open a new chapter of congressional oversight, or of partisan investigation?</h2>
+  <p class="followup">And what does it mean for the Republican who hopes to be the 2028 nominee?</p>
+  <button class="btn bgbtn">Background ▸</button><div class="body" hidden>
+    <p>Minutes after the bill became law, Rep. Robert Garcia, incoming chairman of the House Oversight Committee, asked Attorney General Blanche for witness interview summaries, charging memos and every Epstein document that references the President.</p>
+    <p>Republicans outside Washington weighed in too: Gov. Ron DeSantis called the override appropriate, and Sarah Palin urged it. Kondik argued the party will eventually have to move on under a new nominee who stands on their own.</p>
+    <div class="sides">
+      <div class="side"><span class="label">Oversight view</span>Congress is reclaiming its role as a check on the executive, with bipartisan backing.</div>
+      <div class="side"><span class="label">Skeptic's view</span>Document demands targeting the President could turn the issue into a partisan weapon.</div>
+    </div>
+  </div>
+</article>
+
+</div>
+
+<footer class="foot">
+  Background is paraphrased from both articles; quoted words are kept short and attributed. Vote counts: the Post reports 415–5 in the House and 98–1 in the Senate; the only senator opposed was Tommy Tuberville. House Republicans opposed: Higgins, McClintock, Rutherford, Edwards and Ogles.
+</footer>
+</div>
+<script>
+let z=20,n=0;const panels=new Map();
+function front(p){p.style.zIndex=++z}
+document.querySelectorAll('.bgbtn').forEach(btn=>{
+ btn.onclick=()=>{
+  if(panels.has(btn)){const p=panels.get(btn);front(p);p.querySelector('.phead button').focus();return}
+  const q=btn.closest('.q'),k=q.querySelector('.kicker').textContent.replace(/^\d/,''),h=q.querySelector('h2').textContent;
+  const p=document.createElement('div');p.className='panel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Background: '+h);
+  p.innerHTML=`<div class="phead"><div class="ttl"><span class="kicker">Background · ${k}</span>${h}</div><button aria-label="Close">×</button></div><div class="pbody"></div><span class="grip">◢</span>`;
+  p.querySelector('.pbody').innerHTML=q.querySelector('.body').innerHTML;
+  const w=Math.min(760,innerWidth*.92),hgt=Math.min(560,innerHeight*.8),off=(n++%5)*32;
+  p.style.width=w+'px';p.style.height=hgt+'px';
+  p.style.left=Math.max(8,(innerWidth-w)/2+off-64)+'px';p.style.top=Math.max(8,(innerHeight-hgt)/2+off-64)+'px';
+  document.body.appendChild(p);front(p);panels.set(btn,p);
+  const close=()=>{p.remove();panels.delete(btn);btn.focus()};
+  p.querySelector('.phead button').onclick=close;p._close=close;
+  p.addEventListener('pointerdown',()=>front(p));
+  const hd=p.querySelector('.phead');
+  hd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+   const sx=e.clientX-p.offsetLeft,sy=e.clientY-p.offsetTop;hd.setPointerCapture(e.pointerId);
+   const mv=ev=>{p.style.left=Math.min(innerWidth-80,Math.max(-p.offsetWidth+80,ev.clientX-sx))+'px';p.style.top=Math.min(innerHeight-50,Math.max(0,ev.clientY-sy))+'px'};
+   const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up)};
+   hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up)});
+  p.querySelector('.phead button').focus();
+ }});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+ const top=[...document.querySelectorAll('.panel')].sort((a,b)=>b.style.zIndex-a.style.zIndex)[0];top&&top._close()});
+document.getElementById('closeAll').onclick=()=>document.querySelectorAll('.panel').forEach(p=>p._close());
+</script>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body></html>
