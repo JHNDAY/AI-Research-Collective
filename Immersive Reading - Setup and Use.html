@@ -26,15 +26,42 @@ a.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 <header><div class="w"><h1>Immersive Reading: Setup and Use</h1>
 <p>Turn any long document, whether literary, historical or technical, into a reader's edition with an outline, bookmarks, focus mode, notes and Ask Claude. Three steps get you from a text to a finished edition.</p></div></header>
 <main class="w"><ol>
-<li><div><h2>See how an edition is built</h2>
+<li><div><h2>Download and Install the Skills Claude Needs to Create an Immersive Reader</h2>
 <p>How to download the skills and how to install them in your Claude.</p>
-<a class="btn" href="https://jhnday.github.io/AI-Research-Collective/Reader's%20Edition%20%E2%80%94%20Step%20by%20Step">Installing Reader Creation Skills</a></div></li>
-<li><div><h2>Using Reading Skill to create an immersive reading environment</h2>
-<p>A guide to the four skills that turn any long document into an immersive reader's edition. The base reader works on novels, plays, speeches, histories, papers and manuals, from text, PDF, EPUB, Word or HTML. The play, historical and technical customizers add features for each kind of text. Install <b>readers-edition-base</b> first, then ask in one line: "Make a reader's edition of this and customize it as a play."</p>
-<a class="btn" href="https://jhnday.github.io/AI-Research-Collective/Reading%20Skills%20guide.html">Reading Skills guide</a></div></li>
+<a class="btn" target="_blank" rel="noopener" href="https://jhnday.github.io/AI-Research-Collective/Reader's%20Edition%20%E2%80%94%20Step%20by%20Step">Installing Reader Creation Skills</a></div></li>
 <li><div><h2>Find a document to read</h2>
 <p>Public-domain classics grouped into American fiction, British fiction, world classics, short stories, and ideas and history, each linked to a free plain-text file on Project Gutenberg. Download a .txt file, attach it in a new Claude chat, and ask for a reader's edition.</p>
-<a class="btn" href="https://jhnday.github.io/AI-Research-Collective/free-classics.html">Free classics</a></div></li>
+<a class="btn" target="_blank" rel="noopener" href="https://jhnday.github.io/AI-Research-Collective/free-classics.html">Free classics</a></div></li>
+<li><div><h2>Using Reading Skill to create an immersive reading environment</h2>
+<p>A guide to the four skills that turn any long document into an immersive reader's edition. The base reader works on novels, plays, speeches, histories, papers and manuals, from text, PDF, EPUB, Word or HTML. The play, historical and technical customizers add features for each kind of text. Install <b>readers-edition-base</b> first, then ask in one line: "Make a reader's edition of this and customize it as a play."</p>
+<a class="btn" target="_blank" rel="noopener" href="https://jhnday.github.io/AI-Research-Collective/Reading%20Skills%20guide.html">Reading Skills guide</a></div></li>
 </ol>
 <p class="note">Tip: run the base skill on your document first, then ask for the play, historical or technical customization on the result.</p>
-</main></body></html>
+</main>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body></html>
