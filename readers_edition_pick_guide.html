@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readers-Edition-Pick: How to Ask for Features</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,500&family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f0e1;--paper2:#ece3cc;--ink:#14213d;--ink2:#3a4560;--gold:#b8923a;--gold2:#8a6a1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 'Libre Caslon Text',Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+.mast{text-align:center;border-top:4px double var(--gold);border-bottom:4px double var(--gold);padding:14px 0 18px;margin-bottom:28px}
+.dateline,.kicker{font-family:'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;color:var(--ink2)}
+h1{font:900 clamp(2rem,5vw,3rem)/1.1 'Playfair Display',serif;margin:.3em 0}
+.deck{font:italic 500 1.2rem 'Playfair Display',serif;color:var(--ink2)}
+h2{font:700 1.5rem 'Playfair Display',serif;border-bottom:1px solid var(--ink);padding-bottom:4px;margin:34px 0 12px}
+h2 .num{color:var(--gold2);margin-right:.35em}
+code,.cmd{font-family:'Courier Prime',monospace;font-weight:700}
+.cmd{display:block;background:var(--ink);color:var(--paper);padding:12px 16px;margin:12px 0;border-left:5px solid var(--gold);font-size:1rem}
+table{width:100%;border-collapse:collapse;margin:14px 0;background:#fbf7ec;border:1px solid var(--ink)}
+th{font:700 .85rem 'Courier Prime',monospace;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--paper);text-align:left;padding:10px 14px}
+td{padding:11px 14px;border-top:1px solid var(--paper2);vertical-align:top}
+td:first-child{font:700 1.05rem 'Courier Prime',monospace;color:var(--ink);white-space:nowrap}
+td .alt{display:block;font-weight:400;font-size:.85rem;color:var(--ink2);white-space:normal}
+.tip{background:var(--paper2);border-top:3px solid var(--gold);padding:14px 18px;margin:24px 0}
+.tip .kicker{color:var(--gold2)}
+footer{margin-top:40px;border-top:1px solid var(--gold);padding-top:10px;text-align:center}
+@media(max-width:600px){td:first-child{white-space:normal}}
+</style>
+</head>
+<body><div class="wrap">
+
+<header class="mast">
+  <div class="dateline">Reader's Edition · Quick Guide · BOLLI</div>
+  <h1>Readers-Edition-Pick</h1>
+  <div class="deck">Two ways to add features to a reader's edition you already have</div>
+</header>
+
+<h2><span class="num">1.</span>Just say the skill name</h2>
+<p>Type something like:</p>
+<span class="cmd">readers-edition-pick on my Richard II reader</span>
+<p>If you don't name any features, the skill shows a checklist of the features that make sense for that reader, notes which ones it already has, and you tick the ones you want.</p>
+
+<h2><span class="num">2.</span>Name the features yourself</h2>
+<p>You can use plain words, and any of these will be understood:</p>
+<table>
+  <thead><tr><th>Type this</th><th>You get</th></tr></thead>
+  <tbody>
+    <tr><td>map</td><td>Map window, with place names in the text linked</td></tr>
+    <tr><td>timeline</td><td>Timeline window; clicking an event jumps to its passage</td></tr>
+    <tr><td>people<span class="alt">or characters, glossary, key terms</span></td><td>A list page with hover cards on names or terms</td></tr>
+    <tr><td>summaries<span class="alt">or in brief</span></td><td>A short summary at the top of each act, chapter or section</td></tr>
+    <tr><td>links</td><td>References such as "Act II" or "Fig. 2" turned into links</td></tr>
+    <tr><td>pictures</td><td>Portraits or period pictures from Wikimedia, with credits</td></tr>
+    <tr><td>ask claude</td><td>Margin notes tuned for this kind of text</td></tr>
+  </tbody>
+</table>
+<p>You can ask for more than one at a time, for example:</p>
+<span class="cmd">readers-edition-pick map and timeline for the Richard II reader</span>
+
+<div class="tip">
+  <div class="kicker">Don't want to remember these?</div>
+  <p style="margin:.4em 0 0">Just ask:</p>
+  <span class="cmd">what can readers-edition-pick add to this reader?</span>
+  <p style="margin:0">You'll get the same list.</p>
+</div>
+
+<footer class="dateline">BOLLI · AI Literacy SIG</footer>
+</div><!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body>
+</html>
