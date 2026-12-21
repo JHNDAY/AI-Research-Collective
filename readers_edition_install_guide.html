@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing the Reader's Edition Skills in Claude</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,500&family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f0e1;--paper2:#ece3cc;--ink:#14213d;--ink2:#3a4560;--gold:#b8923a;--gold2:#8a6a1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 'Libre Caslon Text',Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+.mast{text-align:center;border-top:4px double var(--gold);border-bottom:4px double var(--gold);padding:14px 0 18px;margin-bottom:28px}
+.dateline,.kicker{font-family:'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;color:var(--ink2)}
+h1{font:900 clamp(2rem,5vw,3rem)/1.1 'Playfair Display',serif;margin:.3em 0}
+.deck{font:italic 500 1.2rem 'Playfair Display',serif;color:var(--ink2)}
+h2{font:700 1.5rem 'Playfair Display',serif;border-bottom:1px solid var(--ink);padding-bottom:4px;margin:34px 0 12px}
+h2 .num{color:var(--gold2);margin-right:.35em}
+code,.cmd{font-family:'Courier Prime',monospace;font-weight:700}
+.cmd{display:block;background:var(--ink);color:var(--paper);padding:12px 16px;margin:12px 0;border-left:5px solid var(--gold);font-size:1rem}
+table{width:100%;border-collapse:collapse;margin:14px 0;background:#fbf7ec;border:1px solid var(--ink)}
+th{font:700 .85rem 'Courier Prime',monospace;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--paper);text-align:left;padding:10px 14px}
+td{padding:11px 14px;border-top:1px solid var(--paper2);vertical-align:top}
+td:first-child{font:700 1.05rem 'Courier Prime',monospace;color:var(--ink);white-space:nowrap}
+td .alt{display:block;font-weight:400;font-size:.85rem;color:var(--ink2);white-space:normal}
+.tip{background:var(--paper2);border-top:3px solid var(--gold);padding:14px 18px;margin:24px 0}
+.tip .kicker{color:var(--gold2)}
+footer{margin-top:40px;border-top:1px solid var(--gold);padding-top:10px;text-align:center}
+@media(max-width:600px){td:first-child{white-space:normal}}
+</style>
+<style>
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+ol.steps li{counter-increment:s;position:relative;padding:12px 16px 12px 64px;margin:10px 0;background:#fbf7ec;border:1px solid var(--ink);border-top:3px solid var(--gold)}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:10px;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 1.1rem 'Playfair Display',serif;display:flex;align-items:center;justify-content:center}
+ul.notes{padding-left:1.2em}ul.notes li{margin:8px 0}
+.big{font-size:1.1rem}
+</style>
+</head>
+<body><div class="wrap">
+
+<header class="mast">
+  <div class="dateline">Reader's Edition · Quick Guide · BOLLI</div>
+  <h1>Installing the Reader's Edition Skills</h1>
+  <div class="deck">One web address, no downloads, no uploads</div>
+</header>
+
+<p class="big">The five Reader's Edition skills live together on GitHub as one plugin called <b>readers-edition</b>. You add the address to Claude once, and Claude fetches the skills for you.</p>
+
+<h2><span class="num">1.</span>What you get</h2>
+<table>
+  <thead><tr><th>Skill</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>readers-edition-base</td><td>Turns a long text into an interactive reader with Ask Claude, notes, bookmarks and Focus mode</td></tr>
+    <tr><td>readers-edition-historical</td><td>Adds a People page, Timeline, Map and pictures to a history, speech or biography</td></tr>
+    <tr><td>readers-edition-play</td><td>Adds stage directions, speaker names, a Characters page and scene titles to a play</td></tr>
+    <tr><td>readers-edition-technical</td><td>Adds a Key Terms glossary, In brief summaries, cross-references and figures to a technical text</td></tr>
+    <tr><td>readers-edition-pick</td><td>Adds single features you choose, such as a map or timeline, to any reader</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">2.</span>How to install</h2>
+<ol class="steps">
+  <li>Open Claude on the <b>web</b> or the <b>desktop app</b>, and go to the <b>Plugins</b> page.</li>
+  <li>Choose <b>Add</b>, then <b>Add marketplace</b>.</li>
+  <li>Paste this address:
+    <span class="cmd">https://github.com/jhnday/AI-Research-Collective</span>
+    Use this <b>github.com</b> address, not the github.io one.</li>
+  <li>Turn on <b>readers-edition</b>. All five skills arrive together.</li>
+</ol>
+
+<h2><span class="num">3.</span>Try it</h2>
+<p>Start a new chat and type, for example:</p>
+<span class="cmd">readers-edition-base</span>
+<p>and attach the text you want to read. To add a map to a reader you already have, type:</p>
+<span class="cmd">readers-edition-pick map</span>
+
+<h2><span class="num">4.</span>Good to know</h2>
+<ul class="notes">
+  <li><b>Use the web or desktop app.</b> The Android app has no Plugins page. The iPhone app can add plugins, but may not be able to add a marketplace.</li>
+  <li><b>Work accounts:</b> on a Claude Team or Enterprise plan, an administrator may have to allow adding marketplaces.</li>
+  <li><b>Updates</b> should arrive from the same address. If you don't see a change, remove the plugin and add it again.</li>
+</ul>
+
+<div class="tip">
+  <div class="kicker">Questions?</div>
+  <p style="margin:.4em 0 0">Ask John Day in the BOLLI AI Literacy SIG.</p>
+</div>
+
+<footer class="dateline">BOLLI · AI Literacy SIG</footer>
+</div>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body>
+</html>
