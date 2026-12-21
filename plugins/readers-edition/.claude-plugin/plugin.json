@@ -1,0 +1,9 @@
+son
+{
+  "name": "readers-edition",
+  "version": "1.0.0",
+  "description": "Build an interactive reader's edition of a long text, then customize it for plays, history or technical texts, or pick single features such as a map or timeline.",
+  "author": {
+    "name": "John Day"
+  }
+}
