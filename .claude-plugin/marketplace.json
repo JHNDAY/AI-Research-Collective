@@ -1,0 +1,14 @@
+{
+  "name": "jhnday-readers-edition",
+  "description": "Reader's Edition skills by John Day (BOLLI): turn long texts into interactive readers and customize them.",
+  "owner": {
+    "name": "John Day"
+  },
+  "plugins": [
+    {
+      "name": "readers-edition",
+      "source": "./plugins/readers-edition",
+      "description": "Build an interactive reader's edition of a long text, then customize it for plays, history or technical texts, or pick single features such as a map or timeline."
+    }
+  ]
+}
