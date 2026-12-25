@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your First Time Logging On to Claude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14274e;--gold:#e0a526;--golddk:#80590c;--cream:#faf5e9;--paper:#fffdf7;--rule:#d8cbaa;--ink:#1d2433}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 20px/1.5 "Source Serif 4",Georgia,serif}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;color:var(--navy);line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--navy)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+header.wrap{padding-top:30px;padding-bottom:20px}
+header h1{font-size:clamp(34px,5vw,58px);font-weight:800;border-top:5px double var(--navy);border-bottom:1px solid var(--navy);padding:16px 0 18px}
+header p{margin:14px 0 0;max-width:75ch}
+nav{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+nav button{font:600 18px/1 "Source Serif 4",Georgia,serif;cursor:pointer;border-radius:6px;min-height:44px}
+.dot{width:44px;background:transparent;color:#fff;border:2px solid #7f8fb5}
+.dot[aria-current=step]{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+#all{margin-left:auto;background:transparent;color:#fff;border:2px solid #7f8fb5;padding:0 16px}
+button:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.step{padding:34px 0 30px;scroll-margin-top:70px}
+.js .step{display:none}.js .step.on,.js.showall .step{display:block}
+.showall .step+.step{border-top:1px solid var(--rule)}
+.step h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;align-items:start}
+.grid>*{min-width:0}
+.say h3{font-size:24px;margin:0 0 10px}
+.say p{margin:0 0 16px}
+ol.do{list-style:none;padding:0;margin:0 0 20px}
+ol.do li{display:grid;grid-template-columns:36px 1fr;gap:12px;margin-bottom:14px}
+.n,.m{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--navy);font:700 19px/1 "Source Serif 4",Georgia,serif;border:2px solid var(--navy)}
+.tip{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin:0 0 16px}
+.tip b{color:var(--navy)}
+.stop{background:#fbe9e3;border-color:#d99a86}.stop b{color:#8a2411}
+figure{margin:0 0 24px}
+figcaption{font-size:17px;color:#4b5368;margin-top:10px}
+/* drawn browser window */
+.win{border:1px solid #9aa3b5;border-radius:12px;overflow:hidden;background:#fff;font:16px/1.4 system-ui,"Segoe UI",Arial,sans-serif;color:#222;box-shadow:0 6px 22px rgba(20,39,78,.13)}
+.tabs{background:#dbe1ea;padding:8px 12px 0;display:flex;align-items:flex-end;gap:10px}
+.tab{background:#fff;border-radius:9px 9px 0 0;padding:7px 16px;font-size:15px}
+.ill{margin-left:auto;font-size:14px;font-weight:600;color:#3d4860;padding-bottom:7px}
+.bar{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid #dfe3ea;color:#5a6374}
+.addr{position:relative;flex:1;background:#eef1f6;border-radius:20px;padding:7px 18px;color:#222;font-size:17px;min-width:0}
+.pg{padding:34px 24px;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8f7f3}
+.pg.w{background:#fff}
+.serif{font-family:Georgia,serif;font-size:29px;line-height:1.2;text-align:center;margin:0 0 20px;color:#222}
+.card{background:#fff;border:1px solid #ddd9ce;border-radius:16px;padding:24px;width:100%;max-width:430px}
+.b{position:relative;border:1px solid #c9c6bc;border-radius:9px;padding:11px 14px;text-align:center;background:#fff;margin-bottom:12px;font-weight:500}
+.b.k{background:#1f1e1c;color:#fff;border-color:#1f1e1c}
+.b.blue{background:#1a5fc7;color:#fff;border-color:#1a5fc7;display:inline-block;padding:9px 24px;margin:0}
+.f{position:relative;border:1px solid #bdbab0;border-radius:9px;padding:11px 14px;color:#666;background:#fff;margin-bottom:12px;text-align:left}
+.f.v{color:#222}
+.hit{outline:4px solid var(--gold);outline-offset:3px}
+.m{position:absolute;left:-21px;top:-19px;z-index:2}
+.or{text-align:center;color:#666;font-size:14px;margin:2px 0 12px}
+.ck{display:grid;grid-template-columns:24px 1fr;gap:12px;margin-bottom:18px;font-size:16px;text-align:left}
+.box{position:relative;width:24px;height:24px;border:2px solid #666;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.box .m{left:-32px;top:-24px}
+.acct{position:relative;display:flex;gap:14px;align-items:center;padding:12px;border-bottom:1px solid #e3e6ea;text-align:left}
+.av{flex:none;width:38px;height:38px;border-radius:50%;background:#54699a;color:#fff;display:flex;align-items:center;justify-content:center}
+.sm{font-size:14.5px;color:#5b5b5b}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%}
+.plans .card{padding:18px 14px;position:relative}
+.plans h4{margin:0;font:400 23px Georgia,serif}
+.sw{position:relative;flex:none;width:50px;height:28px;border-radius:14px;background:#2f6fc4}
+.sw i{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.chips span{border:1px solid #c9c6bc;border-radius:20px;padding:7px 14px;background:#fff}
+.home{display:grid;grid-template-columns:180px minmax(0,1fr);min-height:420px;background:#f8f7f3}
+.side{background:#efede6;border-right:1px solid #ddd9ce;padding:18px 14px 14px 24px;display:flex;flex-direction:column;gap:12px}
+.side .who{position:relative;margin-top:auto;display:flex;gap:9px;align-items:center;font-size:15px}
+.main{padding:28px 32px;display:flex;flex-direction:column;justify-content:center}
+.msg{position:relative;background:#fff;border:1px solid #cfccc2;border-radius:16px;padding:16px}
+.msg .row{margin-top:30px}
+.send{position:relative;width:38px;height:38px;border-radius:9px;background:#b4532f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px}
+.phone{max-width:330px;margin:0 auto;border:9px solid #2a2f3b;border-radius:26px;background:#fff;padding:20px 16px;font:16px/1.4 system-ui,Arial,sans-serif}
+.bub{background:#e7e9ee;border-radius:16px;padding:12px 14px;margin-top:8px}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:18px}
+.checks li{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:20px 22px}
+.checks b{display:block;font:700 23px/1.2 "Playfair Display",Georgia,serif;color:var(--navy);margin-bottom:6px}
+.wide{margin-top:24px}
+table{border-collapse:collapse;width:100%;background:var(--paper)}
+th,td{text-align:left;vertical-align:top;padding:13px 16px;border:1px solid var(--rule)}
+th{background:var(--navy);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px}
+.move{display:flex;justify-content:space-between;gap:16px;padding:6px 0 34px}
+.move button{font:700 21px/1 "Source Serif 4",Georgia,serif;padding:18px 30px;border-radius:8px;border:2px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+.move #prev{background:transparent;color:var(--navy)}
+.move button[hidden]{visibility:hidden;display:block}
+.showall .move,html:not(.js) .move,html:not(.js) nav{display:none}
+footer{border-top:1px solid var(--navy);font-size:17px}footer.wrap{padding-top:20px;padding-bottom:44px}
+footer p{margin:0 0 10px;max-width:90ch}
+@media(max-width:940px){.grid,.two{grid-template-columns:1fr}}
+@media(max-width:600px){.wrap{padding:0 16px}.plans{grid-template-columns:1fr}.home{grid-template-columns:1fr}.pg{padding:28px 18px}.dot{width:40px}.main{padding:28px 22px}.move button{padding:16px 18px}.tabs .ill{font-size:12px}}
+@media print{nav,.move{display:none!important}.js .step{display:block!important;break-before:page;padding:0}.win,.phone{break-inside:avoid;box-shadow:none}body{background:#fff;font-size:13pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.grid{grid-template-columns:1.3fr 1fr;gap:22px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>Your First Time Logging On to Claude</h1>
+<p>For someone who has never had a Claude account, using the Chrome browser and an existing Google account. Each <strong>gold number</strong> on a picture matches the same number in the instructions.</p>
+</header>
+
+<nav aria-label="Steps"><div class="wrap" id="dots"><button id="all" type="button" aria-pressed="false">Show all steps</button></div></nav>
+
+<main class="wrap">
+
+<section class="step" data-t="Before you begin">
+<h2>Before you begin</h2>
+<ul class="checks">
+<li><b>Chrome, open</b>On a Windows PC or a Mac. The steps are the same on both.</li>
+<li><b>Your Google account</b>The email address and password you use for Gmail, Google Photos or YouTube.</li>
+<li><b>Your cell phone, beside you</b>Claude texts you a six-digit code. This step can’t be skipped. Landlines and Google Voice numbers won’t work.</li>
+<li><b>Ten minutes</b>Most of it is reading. You must be 18 or older.</li>
+<li><b>No credit card</b>The Free plan costs nothing. If you are asked for a card, you have clicked a paid plan by mistake.</li>
+</ul>
+<div class="tip wide"><b>About the pictures.</b> They are drawings, not photographs of the screen, and nothing in them can be clicked. Claude changes its pages from time to time, so your screens may be worded differently or come in a different order. Look for the same <em>idea</em> on the page.</div>
+</section>
+
+<section class="step" data-t="Go to claude.ai">
+<h2>1. Go to claude.ai</h2>
+<div class="grid"><figure>
+<div class="win"><div class="tabs"><span class="tab">New Tab</span><span class="ill">Illustration</span></div>
+<div class="bar"><span aria-hidden="true">←&nbsp; →&nbsp; ⟳</span><div class="addr hit" style="margin-left:18px"><span class="m">1</span>claude.ai</div></div>
+<div class="pg w"><div style="font-size:34px;color:#8a92a1;margin-bottom:20px">Chrome new tab page</div><div class="f" style="width:80%;max-width:420px;border-radius:24px">Search box: don’t use this one</div></div></div>
+<figcaption>Use the long address bar at the very top of the Chrome window.</figcaption></figure>
+<div class="say"><h3>What to do</h3>
+<ol class="do"><li><span class="n">1</span><span>Click in the address bar at the top. Type <strong>claude.ai</strong> and press <strong>Enter</strong> (<strong>Return</strong> on a Mac).</span></li></ol>
+<div class="tip stop"><b>Watch out for look-alikes.</b> Type the address yourself instead of searching for “Claude.” Search results can include ads and imitation sites with similar names.</div>
+<div class="tip"><b>Cookie notice?</b> If a box about cookies appears, choose whichever option you prefer. You can reject the optional ones and still use Claude.</div></div></div>
+</section>
+
+<section class="step" data-t="Continue with Google">
+<h2>2. Choose “Continue with Google”</h2>
+<div class="grid"><figure>
+<div class="win"><div class="tabs"><span class="tab">Claude</span><span class="ill">Illustration</span></div>
+<div class="bar"><span aria-hidden="true">←&nbsp; →&nbsp; ⟳</span><div class="addr">claude.ai/login</div></div>
+<div class="pg"><p class="serif">Welcome to Claude</p><div class="card">
+<div class="b hit"><span class="m">1</span><strong>G</strong>&nbsp;&nbsp; Continue with Google</div>
+<div class="b">Continue with Apple</div><div class="or">OR</div>
+<div class="f">Enter your email</div><div class="b k" style="margin:0">Continue with email</div></div></div></div>
+<figcaption>The headline on this page changes often. The buttons are what matter.</figcaption></figure>
+<div class="say"><h3>What to do</h3>
+<ol class="do"><li><span class="n">1</span><span>Check that the address bar says <strong>claude.ai</strong>. Then click <strong>Continue with Google</strong>.</span></li></ol>
+<div class="tip"><b>“But I don’t have an account yet.”</b> That’s fine. New and returning people use the same button. Claude sees that you are new and sets up an account.</div>
+<div class="tip"><b>Leave the email box empty.</b> It is for people who are not using Google.</div></div></div>
+</section>
+
+<section class="step" data-t="Sign in to Google">
+<h2>3. Tell Google who you are</h2>
+<p>A small Google window opens. You will see <strong>one</strong> of these two versions.</p>
+<div class="two"><figure>
+<div class="win"><div class="tabs"><span class="tab">Sign in – Google</span><span class="ill">Illustration</span></div>
+<div class="bar"><div class="addr">accounts.google.com</div></div>
+<div class="pg w"><p class="serif" style="font-family:inherit;font-size:25px">Choose an account</p><div style="width:100%;max-width:380px">
+<div class="acct hit"><span class="m">1</span><span class="av">P</span><span>Pat Learner<br><span class="sm">pat@example.com</span></span></div>
+<div class="acct" style="margin-top:8px"><span class="av" style="background:#8a92a1">+</span><span>Use another account</span></div></div></div></div>
+<figcaption><strong>Version A:</strong> Chrome already knows your Google account.</figcaption></figure>
+<figure><div class="win"><div class="tabs"><span class="tab">Sign in – Google</span><span class="ill">Illustration</span></div>
+<div class="bar"><div class="addr">accounts.google.com</div></div>
+<div class="pg w"><p class="serif" style="font-family:inherit;font-size:25px">Sign in</p><div style="width:100%;max-width:340px">
+<div class="f hit"><span class="m">2</span>Email or phone</div><div style="text-align:right;margin:20px 0"><span class="b blue">Next</span></div>
+<div class="sm" style="margin:0 0 14px 22px">then, on the following page:</div>
+<div class="f hit"><span class="m">3</span>Enter your password</div><div style="text-align:right;margin-top:18px"><span class="b blue">Next</span></div></div></div></div>
+<figcaption><strong>Version B:</strong> Google asks you to sign in.</figcaption></figure></div>
+<div class="grid"><div class="say"><h3>What to do</h3><ol class="do">
+<li><span class="n">1</span><span><strong>Version A:</strong> click your own name. If there are several accounts, pick the one you use most, and remember which.</span></li>
+<li><span class="n">2</span><span><strong>Version B:</strong> type your Google email address and click <strong>Next</strong>.</span></li>
+<li><span class="n">3</span><span>Type your <strong>Google</strong> password and click <strong>Next</strong>.</span></li></ol></div>
+<div><div class="tip stop"><b>Check before typing a password.</b> This window’s address should begin with <strong>accounts.google.com</strong>. Your password goes to Google; Claude never sees it.</div>
+<div class="tip"><b>Google may check it’s you.</b> It might send a prompt or code to your phone. That one is from Google. Claude’s own text comes later.</div></div></div>
+</section>
+
+<section class="step" data-t="Approve sharing">
+<h2>4. Let Google introduce you to Claude</h2>
+<div class="grid"><figure><div class="win"><div class="tabs"><span class="tab">Sign in – Google</span><span class="ill">Illustration</span></div>
+<div class="bar"><div class="addr">accounts.google.com</div></div>
+<div class="pg w"><div style="width:100%;max-width:430px"><p class="serif" style="font-family:inherit;font-size:25px;text-align:left">Sign in to Claude</p>
+<p>Google will share this information with Claude:</p><div class="acct"><span class="av">P</span><span>Your name and profile picture</span></div><div class="acct"><span class="av">@</span><span>Your email address</span></div>
+<div class="row" style="margin-top:28px;justify-content:flex-end"><span class="b" style="margin:0">Cancel</span><span class="b blue hit" style="margin-left:22px"><span class="m">1</span>Continue</span></div></div></div></div>
+<figcaption>The button may say “Continue” or “Next.” Some people never see this page.</figcaption></figure>
+<div class="say"><h3>What to do</h3><ol class="do"><li><span class="n">1</span><span>Click <strong>Continue</strong>. The small window closes and you return to Claude.</span></li></ol>
+<div class="tip"><b>What this does.</b> It shares your name, email address and profile picture. It does <strong>not</strong> let Claude read your Gmail, calendar or Drive. Connecting those is a separate choice you would make later.</div>
+<div class="tip"><b>Nothing happened?</b> The Google window may be hiding behind Chrome, or a pop-up was blocked. Return to claude.ai and click <strong>Continue with Google</strong> again.</div></div></div>
+</section>
+
+<section class="step" data-t="Create the account">
+<h2>5. Agree to the terms</h2>
+<div class="grid"><figure><div class="win"><div class="tabs"><span class="tab">Claude</span><span class="ill">Illustration</span></div>
+<div class="bar"><span aria-hidden="true">←&nbsp; →&nbsp; ⟳</span><div class="addr">claude.ai</div></div>
+<div class="pg"><p class="serif">Let’s create your account</p><div class="card" style="padding-left:36px;max-width:460px">
+<div class="ck"><span class="box hit"><span class="m">1</span>✓</span><span>I agree to the Terms of Service and Usage Policy, and confirm that I am 18 or older. <strong>(Required)</strong></span></div>
+<div class="ck"><span class="box"></span><span>Send me occasional promotional emails and updates. <strong>(Optional)</strong></span></div>
+<div class="b k hit" style="margin:24px 0 0"><span class="m">2</span>Create account</div></div></div></div>
+<figcaption>Wording condensed. The real page links to the full documents.</figcaption></figure>
+<div class="say"><h3>What to do</h3><ol class="do"><li><span class="n">1</span><span>Click the <strong>first</strong> box. A check mark appears. You can’t go on without it.</span></li><li><span class="n">2</span><span>Click <strong>Create account</strong>.</span></li></ol>
+<div class="tip"><b>The second box is up to you.</b> It only signs you up for marketing email. Leave it empty if you’d rather not get any.</div></div></div>
+</section>
+
+<section class="step" data-t="Verify your phone">
+<h2>6. Prove you’re a person: the text message</h2>
+<div class="grid"><div><figure><div class="win"><div class="tabs"><span class="tab">Claude</span><span class="ill">Illustration</span></div>
+<div class="bar"><span aria-hidden="true">←&nbsp; →&nbsp; ⟳</span><div class="addr">claude.ai</div></div>
+<div class="pg" style="min-height:0"><p class="serif">Verify your phone number</p><div class="card" style="padding-left:32px">
+<div class="f v hit"><span class="m">1</span>+1 &nbsp; (781) 555-0123</div><div class="b k" style="margin-top:18px">Send code</div>
+<div class="sm" style="margin:20px 0 16px 22px">then, after the text arrives:</div>
+<div class="f v hit" style="letter-spacing:.3em"><span class="m">3</span>123456</div><div class="b k hit" style="margin:26px 0 10px"><span class="m">4</span>Verify code</div><div style="text-align:center;text-decoration:underline">Try again</div></div></div></div></figure>
+<figure><div class="phone"><div class="row"><strong>Messages</strong><span class="sm">Illustration</span></div><div class="bub hit" style="position:relative;margin:24px 0 0 12px"><span class="m">2</span>Your verification code is <strong>123456</strong></div></div>
+<figcaption>Your cell phone. The number and code here are made up.</figcaption></figure></div>
+<div class="say"><h3>What to do</h3><ol class="do"><li><span class="n">1</span><span>Type your <strong>cell phone</strong> number with area code, then click the button to send the code.</span></li><li><span class="n">2</span><span>Open the text on your phone. Read the six digits.</span></li><li><span class="n">3</span><span>Type them into the box on the computer.</span></li><li><span class="n">4</span><span>Click <strong>Verify code</strong>.</span></li></ol>
+<div class="tip"><b>No text after five minutes?</b> Click <strong>Try again</strong> and re-enter your number carefully. If you ask for more than one code, use only the newest.</div>
+<div class="tip"><b>“Phone number used too many times.”</b> One number can verify up to three Claude accounts. Use a different cell phone, or contact Claude support.</div>
+<div class="tip stop"><b>Never read this code to anyone</b> who calls, texts or emails you. It only ever goes in the box on claude.ai.</div></div></div>
+</section>
+
+<section class="step" data-t="Choose Free">
+<h2>7. Choose the Free plan</h2>
+<div class="grid"><figure><div class="win"><div class="tabs"><span class="tab">Claude</span><span class="ill">Illustration</span></div>
+<div class="bar"><span aria-hidden="true">←&nbsp; →&nbsp; ⟳</span><div class="addr">claude.ai</div></div>
+<div class="pg"><p class="serif">Choose a plan</p><div class="plans">
+<div class="card hit"><span class="m">1</span><h4>Free</h4><p><strong>$0</strong></p><p class="sm">Chat with Claude, within a usage limit</p><div class="b k" style="margin:0;padding:10px 6px">Use Free</div></div>
+<div class="card"><h4>Pro</h4><p>Paid monthly or yearly</p><p class="sm">More usage and features</p><div class="b" style="margin:0;padding:10px 6px">Get Pro</div></div>
+<div class="card"><h4>Max</h4><p>Paid monthly</p><p class="sm">Much more usage</p><div class="b" style="margin:0;padding:10px 6px">Get Max</div></div></div></div></div>
+<figcaption>Paid plans are often drawn larger or brighter than Free. Look for $0.</figcaption></figure>
+<div class="say"><h3>What to do</h3><ol class="do"><li><span class="n">1</span><span>Find the plan marked <strong>Free</strong> or <strong>$0</strong> and click its button.</span></li></ol>
+<div class="tip stop"><b>Asked for a credit card?</b> Stop. You have clicked a paid plan. Click Chrome’s Back arrow (←) and choose Free.</div>
+<div class="tip"><b>What “usage limit” means.</b> After a lot of messages, Claude tells you to wait. The limit resets every five hours. You are not charged.</div></div></div>
+</section>
+
+<section class="step" data-t="Privacy choice">
+<h2>8. Make your privacy choice</h2>
+<div class="grid"><figure><div class="win"><div class="tabs"><span class="tab">Claude</span><span class="ill">Illustration</span></div>
+<div class="bar"><span aria-hidden="true">←&nbsp; →&nbsp; ⟳</span><div class="addr">claude.ai</div></div>
+<div class="pg"><p class="serif">Before your first chat</p><div class="card" style="max-width:480px"><div class="row"><span><strong>Help improve our AI models</strong><br><span class="sm">Allow your chats to be used to train Claude.</span></span><span class="sw hit"><span class="m" style="left:-24px;top:-26px">1</span><i></i></span></div>
+<div class="b k hit" style="margin:34px 0 0"><span class="m">2</span>Continue</div></div></div></div>
+<figcaption>Shown switched on. You may also see it called “Help improve Claude.”</figcaption></figure>
+<div class="say"><h3>What to do</h3><ol class="do"><li><span class="n">1</span><span>Decide. <strong>On</strong> lets Anthropic, the company behind Claude, use your chats for training. It may keep them, with your identity removed, for up to five years. <strong>Off</strong> keeps your chats out of future training, except any you send in as feedback or that are flagged for a safety review. Click the switch to change it.</span></li><li><span class="n">2</span><span>Click <strong>Continue</strong>.</span></li></ol>
+<div class="tip"><b>Claude works the same either way.</b> You can change your mind at any time: click your name at the lower left, then <strong>Settings</strong>, then <strong>Privacy</strong>.</div>
+<div class="tip stop"><b>With either choice,</b> don’t type Social Security numbers, bank details or passwords into a chat.</div></div></div>
+</section>
+
+<section class="step" data-t="Introduce yourself">
+<h2>9. Introduce yourself</h2>
+<div class="grid"><figure><div class="win"><div class="tabs"><span class="tab">Claude</span><span class="ill">Illustration</span></div>
+<div class="bar"><span aria-hidden="true">←&nbsp; →&nbsp; ⟳</span><div class="addr">claude.ai</div></div>
+<div class="pg"><p class="serif">What should Claude call you?</p><div class="f v hit" style="width:80%;max-width:360px"><span class="m">1</span>Pat</div>
+<p class="serif" style="margin-top:34px;font-size:25px">What are you interested in?</p><div class="chips hit" style="position:relative;padding:14px"><span class="m" style="padding:0;background:var(--gold)">2</span><span>Learning and study</span><span>Writing</span><span>Daily life</span><span>Business</span><span>Design</span><span>Coding</span></div>
+<div class="b k" style="margin:26px 0 0;min-width:180px">Let’s go</div></div></div>
+<figcaption>These are usually separate pages. They are combined here.</figcaption></figure>
+<div class="say"><h3>What to do</h3><ol class="do"><li><span class="n">1</span><span>Type the name you’d like Claude to use. A first name or nickname is fine.</span></li><li><span class="n">2</span><span>If asked about your interests, click a few that appeal to you, then the button to go on.</span></li></ol>
+<div class="tip"><b>There are no wrong answers.</b> These only help Claude suggest things to try. You can still ask about anything.</div>
+<div class="tip"><b>Other welcome messages</b> may appear, such as an offer to download an app. You can click <strong>Skip</strong>, <strong>Not now</strong> or the <strong>X</strong>.</div></div></div>
+</section>
+
+<section class="step" data-t="Your first chat">
+<h2>10. You’re in. Say hello.</h2>
+<div class="grid"><figure><div class="win"><div class="tabs"><span class="tab">Claude</span><span class="ill">Illustration</span></div>
+<div class="bar"><span aria-hidden="true">←&nbsp; →&nbsp; ⟳</span><div class="addr">claude.ai</div></div>
+<div class="home"><div class="side"><strong style="font:600 22px Georgia,serif">Claude</strong><span style="position:relative"><span class="m" style="top:-6px;left:58px">3</span>+ New</span><span class="sm">Recents</span><span class="sm">Your past chats are listed here</span><span class="who"><span class="av">P</span><span>Pat<br><span class="sm">Free plan</span></span><span class="m" style="left:88px;top:-22px">4</span></span></div>
+<div class="main"><p class="serif">Good morning, Pat</p><div class="msg hit"><span class="m">1</span>I’m new to this. In plain English, what are three useful things you can help me with?<div class="row"><span style="font-size:25px;line-height:1">+</span><span class="row"><span class="sm">Sonnet 5.6</span><span class="send hit" style="margin-left:16px"><span class="m" style="left:-20px;top:-24px">2</span>↑</span></span></div></div></div></div></div>
+<figcaption>The home screen. Yours may be arranged a little differently.</figcaption></figure>
+<div class="say"><h3>What to do</h3><ol class="do"><li><span class="n">1</span><span>Click in the message box and type a question, as you would to a helpful friend.</span></li><li><span class="n">2</span><span>Click the <strong>arrow</strong>, or press <strong>Enter</strong>. The answer appears above the box. Type again to continue the conversation.</span></li><li><span class="n">3</span><span>For a new subject, click <strong>New</strong>.</span></li><li><span class="n">4</span><span>Your name opens a menu with <strong>Settings</strong> and <strong>Log out</strong>.</span></li></ol>
+<div class="tip"><b>Good first questions</b><br>“Explain what an index fund is, simply.”<br>“Plan a week of easy dinners for two.”<br>“Help me write a thank-you note to a neighbor.”</div>
+<div class="tip"><b>Claude can be wrong.</b> Double-check anything important, especially about health, money or the law.</div></div></div>
+</section>
+
+<section class="step" data-t="Next time and help">
+<h2>Next time, and if something goes wrong</h2>
+<ul class="checks">
+<li><b>Coming back</b>Go to <strong>claude.ai</strong>. You will usually still be logged in. If not, click <strong>Continue with Google</strong> and choose the <strong>same</strong> account.</li>
+<li><b>Make it easy to find</b>While on claude.ai, click the star at the right end of the address bar, then <strong>Done</strong>. That saves a bookmark.</li>
+<li><b>On a shared computer</b>Click your name at the lower left, then <strong>Log out</strong>. If you signed in to Google there, sign out of Google as well.</li>
+</ul>
+<div class="wide" style="overflow-x:auto"><table><thead><tr><th>What you see</th><th>What to try</th></tr></thead><tbody>
+<tr><td>The Google window never appears</td><td>Look at the right end of the address bar for a “pop-up blocked” icon. Click it, allow pop-ups for claude.ai, and try again.</td></tr>
+<tr><td>“Error sending code. Double check your phone number.”</td><td>Check the number. If it is right, use a different cell phone.</td></tr>
+<tr><td>The code is refused</td><td>Codes expire. Click <strong>Try again</strong>, then enter the newest code promptly.</td></tr>
+<tr><td>My old chats are missing</td><td>You have probably logged in with a different Google account. Log out, then choose the original one.</td></tr>
+<tr><td>Google keeps sending me in circles</td><td>Go to <strong>myaccount.google.com/connections</strong>, choose <strong>Claude by Anthropic</strong>, click <strong>See details</strong>, then <strong>Stop using Sign in with Google</strong>. Then start again at step 2.</td></tr>
+<tr><td>Anything else</td><td>Visit <a href="https://support.claude.com">support.claude.com</a>, Claude’s official help pages.</td></tr>
+</tbody></table></div>
+</section>
+
+<div class="move"><button id="prev" type="button">← Back</button><button id="next" type="button">Next →</button></div>
+</main>
+
+<footer class="wrap">
+<p>This is an unofficial teaching guide with drawn illustrations, prepared December 25, 2026. It is not a sign-in page and never asks for your name, email or password. When viewed online, it records the page title, the time and your approximate location (such as your city) to count visits.</p>
+<p>Official sources: <a href="https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account">Log in to your Claude account</a>, <a href="https://support.claude.com/en/articles/8287232-verify-your-phone-number">Verify your phone number</a>, <a href="https://support.claude.com/en/articles/8114491-get-started-with-claude">Get started with Claude</a>. Steps 5 and 7 to 9 also draw on <a href="https://note.com/kurochan_ai/n/n4a2e2a56372b?hl=en">a user’s April 2026 walkthrough</a>, so they are the most likely to look different.</p>
+</footer>
+
+<script>
+(function(){
+var R=document.documentElement,S=[].slice.call(document.querySelectorAll('.step')),bar=document.getElementById('dots'),all=document.getElementById('all'),p=document.getElementById('prev'),n=document.getElementById('next'),i=0,D=[];
+R.classList.add('js');
+S.forEach(function(s,k){s.id='s'+k;var b=document.createElement('button');b.type='button';b.className='dot';b.textContent=k===0?'★':k===S.length-1?'?':k;b.title=s.dataset.t;b.setAttribute('aria-label',s.dataset.t);b.onclick=function(){go(k,true)};bar.insertBefore(b,all);D.push(b)});
+function go(k,move){i=Math.max(0,Math.min(S.length-1,k));
+S.forEach(function(s,j){s.classList.toggle('on',j===i);if(j===i)D[j].setAttribute('aria-current','step');else D[j].removeAttribute('aria-current')});
+p.hidden=i===0;n.hidden=i===S.length-1;n.textContent=i===0?'Start →':'Next →';
+if(move){try{history.replaceState(null,'','#s'+i)}catch(e){}S[i].scrollIntoView()}}
+p.onclick=function(){go(i-1,true)};n.onclick=function(){go(i+1,true)};
+all.onclick=function(){var on=R.classList.toggle('showall');all.setAttribute('aria-pressed',on);all.textContent=on?'One step at a time':'Show all steps';S[i].scrollIntoView()};
+document.addEventListener('keydown',function(e){if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')go(i+1,true);if(e.key==='ArrowLeft')go(i-1,true)});
+var h=/^#s(\d+)$/.exec(location.hash);go(h?+h[1]:0,!!h);
+})();
+</script>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body>
+</html>
