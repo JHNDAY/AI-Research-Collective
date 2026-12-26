@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>HTML posting report</title>
-<meta name="claude:search" content="A report of HTML pages posted to a group of GitHub repositories. The reader types how many days back to look and gets every page added or updated since then, grouped by repository, each with its date, link and a brief summary. Newspaper styling in navy, gold and cream. Also called a publishing log or recent uploads list.">
+<meta name="claude:search" content="A report of HTML pages posted to a group of GitHub repositories. The reader types how many days back to look and gets every page added or updated since then, grouped by repository, each with its date, link and a brief summary, and can search the descriptions by word or phrase. Newspaper styling in navy, gold and cream. Also called a publishing log or recent uploads list.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <style>
@@ -27,9 +27,13 @@ header h1{font-size:clamp(34px,6vw,50px);font-weight:900}
 .pre button{background:none;border:1px solid #8c98b3;border-radius:6px;padding:4px 14px;font-size:17px}
 .pre button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14264a;font-weight:600}
 .bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding-block:18px;border-bottom:1px solid var(--rule)}
-.bar input[type=search]{flex:1 1 220px;min-height:44px;padding:6px 12px;border:1px solid var(--soft);border-radius:6px;background:var(--field)}
-.bar label.c{display:flex;gap:9px;align-items:center;min-height:44px}.bar input[type=checkbox]{width:21px;height:21px;accent-color:#a87f16}
-.bar button{background:var(--field);border:1px solid var(--soft);border-radius:6px;padding:4px 16px}
+.find{padding-top:20px}.find>label{display:block;font:700 24px/1.2 "Playfair Display",Georgia,serif;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.row input[type=search]{flex:1 1 260px;min-height:52px;font-size:20px;padding:6px 14px;border:2px solid var(--gold);border-radius:6px;background:var(--field)}
+.row input::-webkit-search-cancel-button{display:none}
+label.c{display:flex;gap:9px;align-items:center;min-height:44px}input[type=checkbox]{width:21px;height:21px;accent-color:#a87f16}
+mark{background:var(--gold);color:#14264a;border-radius:2px;padding:0 1px}
+.bar button,.row button{background:var(--field);border:1px solid var(--soft);border-radius:6px;padding:4px 16px}
 #status{font-size:16px;color:var(--soft);margin:12px 0 0}
 #sum{font:700 clamp(23px,3.6vw,31px)/1.2 "Playfair Display",Georgia,serif;margin:20px 0 10px}
 .repos{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 8px;padding:0;list-style:none}.repos a{display:inline-block;padding:8px 0}
@@ -41,7 +45,10 @@ header h1{font-size:clamp(34px,6vw,50px);font-weight:900}
 <div class="pre" id="pre" aria-label="Quick choices"></div>
 </div></header>
 <main class="w">
-<div class="bar"><input id="q" type="search" placeholder="Find a word in titles or summaries" aria-label="Find a word in titles or summaries">
+<div class="find"><label for="q">Search the descriptions</label>
+<div class="row"><input id="q" type="search" placeholder="For example: quantum, or “Supreme Court”" autocomplete="off"><button id="clear" hidden>Clear</button>
+<label class="c"><input type="checkbox" id="all">Search all dates</label></div></div>
+<div class="bar">
 <label class="c"><input type="checkbox" id="upd" checked>Include updates to older pages</label>
 <button id="copy">Copy report</button><button id="again">Check GitHub again</button></div>
 <p id="status" role="status"></p>
@@ -57,7 +64,7 @@ section h2 small{font:400 17px "Source Serif 4",Georgia,serif;color:var(--soft)}
 .tag{background:var(--tag);border-radius:4px;padding:1px 8px;margin-right:8px;color:var(--ink)}
 footer{color:var(--soft);font-size:16px;padding:28px 0 50px;max-width:72ch}
 @media(max-width:600px){.p{grid-template-columns:minmax(0,1fr)}.p time span{display:inline;margin-left:8px}}
-@media print{header{background:none;color:#000;padding:0}.ask,.pre,.bar,#status,.repos{display:none}.p{break-inside:avoid}}
+@media print{header{background:none;color:#000;padding:0}.ask,.pre,.find,.bar,#status,.repos{display:none}.p{break-inside:avoid}}
 </style>
 <div id="out"></div>
 <footer>“New” means the page was first posted in this period. “Updated” means it was posted earlier and changed in this period, and the date shown is the latest change. Each summary describes the page as it stands now. Pages since deleted from GitHub are left out.</footer>
@@ -1209,23 +1216,34 @@ const commits=load('hpr-commits',{}),sums=load('hpr-sums',{});
 /* ---- report ---- */
 const days=()=>Math.min(3650,Math.max(1,Math.round(+$('days').value)||1));
 const start=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-days());return +d};
+/* search: every word must appear; words in quotes are matched as a phrase */
+const plain=x=>x.toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
+const terms=()=>[...plain($('q').value).matchAll(/"([^"]+)"?|([^\s"]+)/g)].map(m=>(m[1]||m[2]).trim()).filter(Boolean);
+const hit=(p,q)=>{const x=plain(p.t+' \n '+p.s+' \n '+p.f);return q.every(w=>x.includes(w))};
+const every=()=>$('all').checked&&terms().length>0;
+function hl(x,q){
+  x=String(x);if(!q.length)return esc(x);
+  const re=new RegExp('('+[...q].sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['‘’]").replace(/"/g,'["“”]')).join('|')+')','gi');
+  return x.split(re).map((v,i)=>i%2?`<mark>${esc(v)}</mark>`:esc(v)).join('');
+}
 function pick(){
-  const s=start(),u=$('upd').checked,q=$('q').value.trim().toLowerCase(),g={};
-  for(const p of pages)if((u?p.m:p.a)>=s&&(!q||(p.t+' '+p.s+' '+p.f).toLowerCase().includes(q)))(g[p.r]??=[]).push(p);
+  const all=every(),s=all?0:start(),u=all||$('upd').checked,q=terms(),g={};
+  for(const p of pages)if((u?p.m:p.a)>=s&&(!q.length||hit(p,q)))(g[p.r]??=[]).push(p);
   const when=p=>u?p.m:p.a;
   return Object.entries(g).map(([r,l])=>[r,l.sort((a,b)=>when(b)-when(a)||a.t.localeCompare(b.t)),when]).sort((a,b)=>when(b[1][0])-when(a[1][0]));
 }
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const headline=g=>{const n=g.reduce((k,x)=>k+x[1].length,0),q=$('q').value.trim();
-  return (n?`${plural(n,'page')} in ${g.length} ${g.length===1?'repository':'repositories'}`:'No pages posted')+(q?` matching “${q}”`:'')+` since ${D(start(),long)}`};
+  return (n?`${plural(n,'page')} in ${g.length} ${g.length===1?'repository':'repositories'}`:q?'No pages':'No pages posted')+(q?` matching “${q.replace(/^["“”]+|["“”]+$/g,'')}”`:'')+(every()?', all dates':` since ${D(start(),long)}`)};
 function draw(){
-  const g=pick(),s=start(),n=days();
+  const g=pick(),s=start(),n=days(),q=terms();
+  $('clear').hidden=!$('q').value;$('upd').disabled=every();
   $('dw').textContent=n===1?'day':'days';
   for(const b of $('pre').children)b.setAttribute('aria-pressed',+b.dataset.d===n);
   $('sum').textContent=headline(g);
   $('repos').innerHTML=g.length>1?g.map(([r,l])=>`<li><a href="#${esc(r)}">${esc(r)}</a> (${l.length})</li>`).join(''):'';
   $('out').innerHTML=g.map(([r,l,when])=>`<section id="${esc(r)}"><h2>${esc(r)} <small>${plural(l.length,'page')}</small></h2>${l.map(p=>{const d=when(p);
-    return `<div class="p"><time datetime="${new Date(d).toISOString()}">${D(d,{month:'short',day:'numeric',year:'numeric'})}<span>${new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></time><div><a href="${esc(url(p))}" target="_blank" rel="noopener">${esc(p.t)}</a><p>${esc(p.s)}</p><div class="f"><span class="tag">${p.a>=s?'New':'Updated'}</span>${esc(p.f)}</div></div></div>`}).join('')}</section>`).join('');
+    return `<div class="p"><time datetime="${new Date(d).toISOString()}">${D(d,{month:'short',day:'numeric',year:'numeric'})}<span>${new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></time><div><a href="${esc(url(p))}" target="_blank" rel="noopener">${hl(p.t,q)}</a><p>${hl(p.s,q)}</p><div class="f">${p.m>=s?`<span class="tag">${p.a>=s?'New':'Updated'}</span>`:''}${hl(p.f,q)}</div></div></div>`}).join('')}</section>`).join('');
 }
 
 /* ---- newer posts, live from GitHub ---- */
@@ -1318,15 +1336,16 @@ const set=n=>{$('days').value=Math.min(3650,Math.max(1,n));go()};
 $('pre').onclick=e=>{if(e.target.dataset.d)set(+e.target.dataset.d)};
 $('less').onclick=()=>set(days()-1);$('more').onclick=()=>set(days()+1);
 $('days').oninput=()=>{if($('days').value)go()};$('days').onchange=()=>set(days());$('days').onfocus=e=>e.target.select();
-$('q').oninput=draw;$('upd').onchange=()=>{save('hpr-upd',$('upd').checked);draw()};
+$('q').oninput=draw;$('all').onchange=()=>{save('hpr-all',$('all').checked);draw()};$('clear').onclick=()=>{$('q').value='';draw();$('q').focus()};
+$('upd').onchange=()=>{save('hpr-upd',$('upd').checked);draw()};
 $('again').onclick=()=>live(true);
 $('copy').onclick=async()=>{
   const g=pick(),s=start();
-  const t='HTML posting report\n'+headline(g)+'\n'+g.map(([r,l,when])=>`\n${r} (${plural(l.length,'page')})\n`+l.map(p=>`\n- ${p.t} [${p.a>=s?'New':'Updated'} ${D(when(p),{month:'short',day:'numeric',year:'numeric'})}]\n  ${p.s}\n  ${url(p)}`).join('\n')).join('\n');
+  const t='HTML posting report\n'+headline(g)+'\n'+g.map(([r,l,when])=>`\n${r} (${plural(l.length,'page')})\n`+l.map(p=>`\n- ${p.t} [${p.m<s?'Posted':p.a>=s?'New':'Updated'} ${D(when(p),{month:'short',day:'numeric',year:'numeric'})}]\n  ${p.s}\n  ${url(p)}`).join('\n')).join('\n');
   let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
   $('copy').textContent=ok?'Copied':'Copy was blocked';setTimeout(()=>$('copy').textContent='Copy report',2000);
 };
-$('days').value=load('hpr-days',7);$('upd').checked=load('hpr-upd',true);
+$('days').value=load('hpr-days',7);$('upd').checked=load('hpr-upd',true);$('all').checked=load('hpr-all',false);
 draw();live();
 }
 </script></body></html>
