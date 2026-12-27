@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoom Screen Sharing Helper for Mac</title>
+<meta name="claude:search" content="Large-type helper for sharing a Mac screen on Zoom. Buttons open the Mac screen recording setting and Zoom, followed by short steps for sharing, stopping and fixing problems.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:wght@600;800&display=swap">
+<style>
+:root{--navy:#14284b;--gold:#8a6414;--rule:#c9a24a;--cream:#fbf6e9;--ink:#1d2330;--pale:#f1e7cd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:20px/1.55 Georgia,"Times New Roman",serif}
+main,header{max-width:780px;margin:auto;padding:0 24px}
+header{padding-top:36px}
+h1,h2{font-family:"Playfair Display",Georgia,serif;color:var(--navy);line-height:1.15;margin:0}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800;padding-bottom:16px;border-bottom:5px double var(--navy)}
+h2{font-size:29px}
+header p{margin:16px 0 0}
+section{padding:30px 0;border-bottom:1px solid var(--rule)}
+section p{margin:10px 0}
+ol{padding-left:28px;margin:12px 0}
+li{margin:8px 0}
+.btn{display:inline-block;margin:10px 0 4px;padding:15px 26px;background:var(--navy);color:#fff;border:0;border-radius:4px;font:700 20px/1.3 Georgia,serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#24427a}
+:focus-visible{outline:4px solid var(--rule);outline-offset:3px}
+.after,.warn{background:var(--pale);padding:14px 18px;margin-top:12px;border-radius:4px}
+.warn{margin-top:20px;border:2px solid var(--gold)}
+[hidden]{display:none!important}
+kbd{font:700 19px/1 "Courier Prime",Courier,monospace;background:#fff;border:1px solid #8d8874;border-bottom-width:3px;border-radius:5px;padding:5px 9px 3px;white-space:nowrap;display:inline-block}
+.done{display:flex;gap:12px;align-items:center;margin-top:16px;font-weight:700;cursor:pointer;width:fit-content}
+.done input{width:26px;height:26px;accent-color:var(--navy)}
+details{border-top:1px solid var(--rule);padding:12px 0}
+details:first-of-type{margin-top:14px}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}
+footer{max-width:780px;margin:auto;padding:24px;font-size:17px}
+a{color:var(--navy)}
+@media print{.btn,.after,.warn{display:none!important}body{font-size:14pt;background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<h1>Share your Mac screen on Zoom</h1>
+<p>Do steps 1 and 2 once, before your meeting. After that, you only need step 3.</p>
+<p class="warn" id="frame" hidden><strong>This is a preview, so the buttons may not work here.</strong> Download the file, then double-click it to open it in Safari or Chrome.</p>
+<p class="warn" id="notmac" hidden><strong>This doesn't look like a Mac.</strong> The buttons only work on the Mac you will use for Zoom.</p>
+</header>
+<main>
+<section>
+<h2>1. Give Zoom permission</h2>
+<p><a class="btn" data-after="a1" href="x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture">Open the Mac setting</a></p>
+<p class="after" id="a1" role="status" hidden>If your browser asks to open System Settings, say yes. If nothing opens, click the Apple menu, then System Settings, then Privacy &amp; Security.</p>
+<ol>
+<li>If you see a general Privacy &amp; Security page, click <strong>Screen &amp; System Audio Recording</strong>. Older Macs call it <strong>Screen Recording</strong>.</li>
+<li>Turn on the switch beside <strong>Zoom</strong> (or <strong>zoom.us</strong>).</li>
+<li>Enter your Mac password or use Touch ID if asked.</li>
+</ol>
+<p>If Zoom isn't listed, click <strong>+</strong>, open Applications and choose Zoom.</p>
+<label class="done"><input type="checkbox" id="c1"> The Zoom switch is on</label>
+</section>
+<section>
+<h2>2. Quit Zoom and reopen it</h2>
+<p>The permission takes effect only after Zoom restarts. If you are in a meeting, this will take you out of it, so have your meeting link ready.</p>
+<ol>
+<li>Click any Zoom window, then press <kbd>Command</kbd> <kbd>Q</kbd>. The red close button doesn't fully quit Zoom.</li>
+<li>Reopen Zoom with this button.</li>
+</ol>
+<p><a class="btn" data-after="a2" href="zoommtg://zoom.us/">Open Zoom</a></p>
+<p class="after" id="a2" role="status" hidden>If your browser asks to open Zoom, say yes. If nothing opens, open Zoom from your Applications folder.</p>
+<label class="done"><input type="checkbox" id="c2"> Zoom has restarted</label>
+</section>
+<section>
+<h2>3. In the meeting, share</h2>
+<p>Close email, banking and anything else private first.</p>
+<ol>
+<li>Click the Zoom meeting window, then press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>S</kbd>. Or click <strong>Share</strong> in the Zoom toolbar.</li>
+<li>Pick <strong>one window</strong> to show only that window. Pick <strong>Desktop</strong> or <strong>Screen</strong> to show everything, including pop-up messages.</li>
+<li>Playing a video? Check <strong>Share sound</strong>.</li>
+<li>Click <strong>Share</strong> at the bottom right. Ask, "Can you see my screen?"</li>
+</ol>
+<p>To stop, click the red <strong>Stop share</strong> button, or press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>S</kbd> again. You stay in the meeting.</p>
+<p><strong>To practice alone:</strong> open Zoom, click New Meeting, and share your screen with nobody else there.</p>
+</section>
+<section>
+<h2>If something goes wrong</h2>
+<details><summary>People see only my wallpaper, or a blank screen</summary><p>The Zoom switch in step 1 is probably off. Turn it on, then do step 2.</p></details>
+<details><summary>Zoom won't let me share</summary><p>The host may allow only hosts to share, or someone else may be sharing. Ask the host.</p></details>
+<details><summary>My Mac asks about a "private window picker"</summary><p>Click <strong>Allow</strong> so Zoom can share your screen.</p></details>
+<details><summary>The switch is gray and won't move</summary><p>A school or employer may manage this Mac. Its IT department has to allow the change.</p></details>
+</section>
+</main>
+<footer>This page can't see or share your screen. Its buttons only open System Settings and Zoom. For pictures of each setting, see the <a href="https://jhnday.github.io/AI-Research-Collective/zoom-screen-sharing-mac.html" target="_blank" rel="noopener">illustrated guide</a>.</footer>
+<script>
+const $=id=>document.getElementById(id);
+$('frame').hidden=window.self===window.top;
+$('notmac').hidden=/Mac/.test(navigator.platform)&&navigator.maxTouchPoints<2;
+document.querySelectorAll('[data-after]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.after).hidden=false}));
+['c1','c2'].forEach(id=>{
+  try{$(id).checked=localStorage.getItem('zoomhelper-'+id)==='1'}catch(e){}
+  $(id).addEventListener('change',e=>{try{localStorage.setItem('zoomhelper-'+id,e.target.checked?'1':'0')}catch(e){}});
+});
+</script>
+</body>
+</html>
