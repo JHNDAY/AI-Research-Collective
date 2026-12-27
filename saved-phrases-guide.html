@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saved phrases in Claude</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf6ec,#10182a);--card:light-dark(#fffdf7,#18223a);--ink:light-dark(#1d1d1f,#efe9da);--navy:light-dark(#14284b,#a9c0e8);--gold:light-dark(#b8892b,#e0b65c);--rule:light-dark(#d9cdb0,#36425f)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 "Source Serif 4",Georgia,serif}
+h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0}
+.w{max-width:960px;margin:auto;padding-inline:24px}
+header{background:#14284b;color:#f8f1de;border-bottom:5px solid #b8892b;padding:36px 0 32px}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800}
+h2{font-size:32px;color:var(--navy);margin:44px 0 14px;padding-bottom:10px;border-bottom:3px double var(--gold)}
+dl{margin:0}dl div{display:grid;grid-template-columns:210px 1fr;gap:6px 24px;padding:18px 0;border-bottom:1px solid var(--rule)}
+dt{font-weight:600;color:var(--navy);font-size:22px}dd{margin:0}
+.say{display:inline-block;background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:5px 14px;margin:0 4px 6px 0}
+ul{margin:0;padding-left:1.2em}li{margin:0 0 16px;max-width:38em}li::marker{color:var(--gold)}
+main{padding-bottom:56px}
+@media(max-width:640px){dl div{grid-template-columns:1fr}}
+@media print{body{font-size:13pt;background:#fff;color:#000}header{background:none;color:#000;padding:0 0 12px}h2{margin-top:24px}dl div,li{break-inside:avoid}}
+</style></head><body>
+<header><div class="w"><h1>Saved phrases in Claude</h1></div></header>
+<main class="w">
+<h2>How to use it</h2>
+<dl>
+<div><dt>Add</dt><dd><span class="say">“Save this as [keyword]: …”</span></dd></div>
+<div><dt>Retrieve</dt><dd>Type the keyword. A typo is usually fine.</dd></div>
+<div><dt>See everything</dt><dd><span class="say">“List my saved phrases.”</span></dd></div>
+<div><dt>Change or remove</dt><dd><span class="say">“Update AI caveat to …”</span> or <span class="say">“Delete AI caveat.”</span></dd></div>
+</dl>
+<h2>Tips</h2>
+<ul>
+<li><b>Choose two-word keywords</b> that you wouldn’t type for another reason. “AI caveat” works well, but “AI” alone would be ambiguous.</li>
+<li><b>Use a common first word for related phrases,</b> such as “AI caveat,” “AI privacy,” and “AI sources.” Then you can ask for “all my AI phrases.”</li>
+<li><b>You can combine them with a task:</b> “Write an intro for my class and include AI caveat.”</li>
+</ul>
+</main>
+<!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body></html>
