@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Project Coordinator Works</title>
+<meta name="claude:search" content="An explainer page on how Claude's Project Coordinator works, applied to the Human Measure of AI project plan. A diagram steps through eight stages, from pasting the goal to publishing the course pages, with messages to copy at each decision point. Navy, gold and cream with large type.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Playfair+Display:wght@600;700&display=swap">
+<style>
+:root{--navy:#1b2a49;--rule:#c9a24a;--cream:#fbf6e9;--paper:#fffdf6;--ink:#22252c;--line:#d9cba3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:19px/1.55 Georgia,"Times New Roman",serif}
+main,header .in{max-width:1040px;margin:0 auto;padding:0 24px}
+header{background:var(--navy);color:var(--cream);padding:36px 0 30px;border-bottom:5px solid var(--rule)}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,2.9rem);margin:0 0 10px}
+header p{margin:0;font-size:1.1rem;max-width:44em}
+header a{color:#f0d48c}
+h2{color:var(--navy);font-size:1.8rem;margin:48px 0 12px}
+h3{color:var(--navy);font-size:1.25rem;margin:0 0 8px}
+p{margin:0 0 14px}
+a{color:#234f91}
+button{font:700 1rem Georgia,serif;background:var(--navy);color:var(--cream);border:2px solid var(--navy);border-radius:4px;padding:9px 18px;min-height:46px;cursor:pointer}
+button:hover:not(:disabled){background:#2d4472}
+button:disabled{opacity:.35;cursor:default}
+a:focus-visible,button:focus-visible{outline:3px solid var(--rule);outline-offset:3px}
+
+/* Diagram */
+.map{background:var(--paper);border:1px solid var(--line);padding:22px;margin:18px 0 0}
+.flow{display:grid;grid-template-columns:1fr 26px 1.25fr 26px 1.9fr 26px 1.1fr 26px 1.1fr;align-items:stretch}
+.node{border:2px solid #b9b39f;background:#fff;border-radius:6px;padding:12px;transition:border-color .25s,background-color .25s}
+.node.on{border-color:var(--rule);background:#fff6da;box-shadow:0 0 0 2px var(--rule)}
+.node b{display:block;color:var(--navy);font-size:1.05rem;line-height:1.25}
+.node small{display:block;font-size:.92rem;line-height:1.35;margin-top:4px}
+.arrow{align-self:center;text-align:center;color:var(--navy);font-size:1.4rem}
+.shared{margin-top:14px;text-align:center}
+.threads{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.threads li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;border:1.5px solid #8b93a5;border-radius:4px;padding:4px 8px;font-size:.88rem;line-height:1.4;background:#fff}
+.threads li span{font-weight:700}
+.threads .proposed,.threads .next{border-style:dashed}
+.threads .working{background:var(--navy);border-color:var(--navy);color:#fff}
+.threads .review{background:#f0cf7c;border-color:#8a6414}
+.threads .done{background:#dfeadf;border-color:#3d6b47}
+
+/* Steps */
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 0}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.dots button{min-width:44px;min-height:44px;padding:0;background:transparent;color:var(--navy)}
+.dots button:hover{background:#efe5c8}
+.dots [aria-current=step]{background:var(--navy);color:var(--cream)}
+.step{padding:20px 0 4px}
+.step h3{font-size:1.5rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.cols h4{margin:0 0 4px;font-size:1rem;color:#7a5608}
+.you{border-top:1px solid var(--line);padding-top:12px}
+
+/* Roles and messages */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:var(--paper)}
+.roles section{padding:20px}
+.roles section+section{border-left:1px solid var(--line)}
+.roles ul{margin:0;padding-left:1.1em}.roles li{margin-bottom:8px}
+.msg{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;margin:24px 0}
+.msg h3{margin:0}
+.msg pre{grid-column:1/-1;margin:0;background:var(--paper);border:1px solid var(--line);padding:16px 18px;white-space:pre-wrap;overflow-wrap:break-word;font:18px/1.5 "Courier Prime","Courier New",monospace}
+.msg button{min-width:104px}
+footer{margin:48px 0;padding-top:16px;border-top:2px solid var(--rule)}
+@media(max-width:860px){
+.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);line-height:1.2}
+.cols,.roles{grid-template-columns:1fr}.cols{gap:6px}
+.roles section+section{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:560px){body{font-size:18px}.map{padding:14px}.ctrl{flex-wrap:wrap}.dots{order:3;width:100%}.msg pre{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{.ctrl,.msg button{display:none}.step[hidden]{display:block!important}.step,.msg,.roles{break-inside:avoid}body{background:#fff;font-size:12pt}header{background:#fff;color:#000}header a{color:#000}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>How the Project Coordinator Works</h1>
+<p>You talk to one Claude, the coordinator. It hands the work to other Claude sessions, called threads, and brings the results back to you. Here is how that will carry out <a href="https://jhnday.github.io/AI-Research-Collective/Human-Measure-Project-Plan.html">the Human Measure project plan</a>.</p>
+</div></header>
+<main>
+
+<h2>The plan, step by step</h2>
+<p>Use the buttons or the left and right arrow keys. The gold boxes show who is active at each step.</p>
+
+<div class="map" id="map">
+<div class="flow">
+<div class="node" data-n="you"><b>You</b><small>Set the goal and make the decisions</small></div>
+<div class="arrow" aria-hidden="true">⇄</div>
+<div class="node" data-n="coord"><b>Coordinator</b><small>Divides the work, keeps track, reports to you</small></div>
+<div class="arrow" aria-hidden="true">⇄</div>
+<div class="node" data-n="threads"><b>Threads</b><small>Each does one piece of work</small><ul class="threads" id="threads"></ul></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="node" data-n="review"><b>Your review</b><small>A page to open, then a proposed change on GitHub (a “pull request”)</small></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="node" data-n="live"><b>Public site</b><small>Changes only when you approve</small></div>
+</div>
+<div class="node shared" data-n="shared"><b>Shared by every thread</b><small>Project instructions, project memory, your files and your GitHub repository</small></div>
+</div>
+
+<div class="ctrl">
+<button type="button" id="prev">← Back</button>
+<div class="dots" id="dots" role="group" aria-label="Go to a step"></div>
+<button type="button" id="next">Next →</button>
+</div>
+<div id="steps" aria-live="polite"></div>
+
+<h2>Who does what</h2>
+<div class="roles">
+<section><h3>You</h3><ul><li>Set the goal and the rules</li><li>Approve the metaphor pairs, the sample transition and the Week 1 model</li><li>Open each page and judge it</li><li>Decide what goes public</li></ul></section>
+<section><h3>Coordinator</h3><ul><li>Proposes threads and starts them on your word</li><li>Keeps Phase 1 ahead of Phase 2</li><li>Remembers your decisions</li><li>Tells you what is finished or stuck</li></ul></section>
+<section><h3>Threads</h3><ul><li>Revise the talk page</li><li>Build the class pages and demos</li><li>Test links, buttons and arrow keys</li><li>Hand back a page for review</li></ul></section>
+</div>
+
+<h2>What to say at each decision point</h2>
+<p>The goal, instructions and first message are on <a href="https://jhnday.github.io/AI-Research-Collective/Human-Measure-Project-Plan.html#setup">the plan page</a>. These messages carry the work on from there. Edit them to fit what you see.</p>
+
+<div class="msg"><h3>After you see the proposed pairs</h3><button type="button" data-copy="m1" aria-label="Copy the message about the pairs">Copy</button>
+<pre id="m1">I approve the metaphor pairs and the sample transition. Remember them for every later thread. Start the transitions thread first. Wait for my review before starting the "See the other side" thread.</pre></div>
+<div class="msg"><h3>When Phase 1 is right</h3><button type="button" data-copy="m2" aria-label="Copy the message that ends Phase 1">Copy</button>
+<pre id="m2">Phase 1 is approved. Remember that AIMetaphorsTalk_v2.html is now the source for the course. Propose a thread for Week 1 only, and wait for my go-ahead.</pre></div>
+<div class="msg"><h3>When Week 1 is right</h3><button type="button" data-copy="m3" aria-label="Copy the message that approves Week 1">Copy</button>
+<pre id="m3">Week 1 is approved as the model. Remember its layout and format. Propose threads for Weeks 2 to 5, run at most two at a time, and wait for my go-ahead.</pre></div>
+<div class="msg"><h3>Whenever you want to know where things stand</h3><button type="button" data-copy="m4" aria-label="Copy the status message">Copy</button>
+<pre id="m4">Give me a status update on every thread: what it did, what it assumed, and what it is waiting on.</pre></div>
+
+<footer>Sources: <a href="https://code.claude.com/docs/en/claude-projects">Claude Projects guide</a> and the <a href="https://jhnday.github.io/AI-Research-Collective/Human-Measure-Project-Plan.html">Human Measure project plan</a>. December 28, 2026.</footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const steps=[
+{t:'You describe the work',on:['you','coord','shared'],th:[],
+ how:'The coordinator reads your goal, your standing rules and your request. Every thread it starts later will begin with the same rules.',
+ plan:'You add the AI-Research-Collective repository and paste in the goal, the project instructions and the first message.',
+ you:'Paste the three texts from the plan page.'},
+{t:'The coordinator proposes threads',on:['coord','threads'],th:[['Transitions','proposed'],['See the other side','proposed']],
+ how:'Because you asked it to wait, it lists suggested threads instead of starting them.',
+ plan:'It suggests one thread for smooth transitions and one for linking benefits and harms, and shows you the metaphor pairs and a sample transition.',
+ you:'Check the pairs. Does Servant Spirit belong with Sorcerer’s Apprentice?'},
+{t:'The first thread goes to work',on:['threads','shared'],th:[['Transitions','working'],['See the other side','next']],
+ how:'A thread is a separate Claude session. It works on its own copy of the repository, so your live files are safe.',
+ plan:'The transitions thread builds AIMetaphorsTalk_v2.html. The second thread waits, because both would change the same page.',
+ you:'Nothing. You can close the computer and come back.'},
+{t:'You review the result',on:['you','threads','review'],th:[['Transitions','review'],['See the other side','next']],
+ how:'The thread reports back, and the Overview pane shows what is ready. To ask for changes, open the thread and write to it directly.',
+ plan:'You click through the new talk page. When it is right, you accept the change on GitHub so the next thread builds on it. That gives version 2 its own web address; your current talk page stays as it is.',
+ you:'Try it on the screen you will teach from.'},
+{t:'Phase 1 is finished and remembered',on:['you','coord','review','shared'],th:[['Transitions','done'],['See the other side','review']],
+ how:'Ask the coordinator to remember a decision, and it goes into project memory for later threads to use.',
+ plan:'The second thread adds the “See the other side” links. You approve Phase 1, and version 2 becomes the source for the course.',
+ you:'Send the “Phase 1 is approved” message below.'},
+{t:'One thread builds Week 1',on:['coord','threads','review'],th:[['Week 1: Prompting','working']],
+ how:'One small piece of real work shows whether the instructions are clear, before you multiply the effort.',
+ plan:'The thread builds a 90-minute class on Part 1: 30 minutes of talk screens, 30 of live demo and 30 of conversation.',
+ you:'Judge it as the model for the other four weeks.'},
+{t:'Weeks 2 to 5 run side by side',on:['coord','threads','shared'],th:[['Week 2: Testing answers','working'],['Week 3: Information','working'],['Week 4: Immersive reading','next'],['Week 5: Synthesis','next']],
+ how:'Threads that work on different files can run at the same time. Two at once is easier to review and slower to use up your plan’s limits.',
+ plan:'Each week gets its own thread and its own page. Week 4 can use your reader’s edition skills to build the <em>Frankenstein</em> page.',
+ you:'Watch “Waiting on you” in the Overview pane. Approvals must be answered inside the thread.'},
+{t:'You approve, and the course goes public',on:['you','review','live'],th:[['Week 2','done'],['Week 3','done'],['Week 4','done'],['Week 5','done']],
+ how:'Accepting a proposed change on GitHub updates your public site, usually within a few minutes.',
+ plan:'You accept the class pages one at a time, and decide when version 2 replaces the current talk page.',
+ you:'Open each public page once before class.'}
+];
+const names={proposed:'Suggested',next:'Up next',working:'Working',review:'Ready for review',done:'Done'};
+$('steps').innerHTML=steps.map((s,i)=>`<article class="step" hidden><h3>${i+1}. ${s.t}</h3><div class="cols"><div><h4>How it works</h4><p>${s.how}</p></div><div><h4>In your plan</h4><p>${s.plan}</p></div></div><p class="you"><strong>Your part:</strong> ${s.you}</p></article>`).join('');
+$('dots').innerHTML=steps.map((s,i)=>`<button type="button" aria-label="Step ${i+1}: ${s.t}">${i+1}</button>`).join('');
+const arts=[...document.querySelectorAll('.step')],dots=[...$('dots').children];
+let cur=0;
+function show(i){
+  if(i<0||i>=steps.length)return;
+  cur=i;const s=steps[i];
+  arts.forEach((a,k)=>a.hidden=k!==i);
+  dots.forEach((d,k)=>k===i?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
+  document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',s.on.includes(n.dataset.n)));
+  $('threads').innerHTML=s.th.length?s.th.map(([n,c])=>`<li class="${c}">${n} <span>${names[c]}</span></li>`).join(''):'<li class="next">None started yet</li>';
+  $('prev').disabled=i===0;$('next').disabled=i===steps.length-1;
+}
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);
+dots.forEach((d,i)=>d.onclick=()=>show(i));
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+show(0);
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const el=$(b.dataset.copy);let ok=false;
+  try{await navigator.clipboard.writeText(el.textContent);ok=true}
+  catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(_){}}
+  b.textContent=ok?'Copied':'Selected';setTimeout(()=>b.textContent='Copy',2000);
+}));
+}
+</script>
+</body>
+</html>
