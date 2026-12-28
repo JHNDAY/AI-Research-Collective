@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Human Measure of AI: Project Plan</title>
-<meta name="claude:search" content="A project plan page for The Human Measure of AI: revising a talk told in metaphors, then building a five-week course from it. It has benefit and harm pairs, a weekly schedule, and three texts with Copy buttons for setting up a Claude project. Navy, gold and cream with large type.">
+<meta name="claude:search" content="A project plan page for The Human Measure of AI: revising a talk told in metaphors, then building a five-week course from it. It has benefit and harm pairs, a weekly schedule, and three texts with Copy buttons for setting up a Claude project, and a table of useful Project Coordinator features. Navy, gold and cream with large type.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Playfair+Display:wght@600;700&display=swap">
 <style>
 :root{--navy:#1b2a49;--gold:#8a6414;--rule:#c9a24a;--cream:#fbf6e9;--paper:#fffdf6;--ink:#22252c}
@@ -33,6 +33,7 @@ button{font:700 1rem Georgia,serif;background:var(--navy);color:var(--cream);bor
 button:hover{background:#2d4472}
 a:focus-visible,button:focus-visible{outline:3px solid var(--rule);outline-offset:3px}
 pre{margin:0;background:var(--paper);border:1px solid #d9cba3;padding:18px 20px;white-space:pre-wrap;overflow-wrap:break-word;font:18px/1.55 "Courier Prime","Courier New",monospace}
+ul{margin:0 0 16px;padding-left:1.3em}li{margin-bottom:10px}
 footer{margin:52px 0 48px;padding-top:18px;border-top:2px solid var(--rule)}
 @media(max-width:560px){body{font-size:18px}th,td{padding:10px}pre{font-size:16px;padding:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -43,7 +44,7 @@ footer{margin:52px 0 48px;padding-top:18px;border-top:2px solid var(--rule)}
 <header><div class="in">
 <h1>The Human Measure of AI</h1>
 <p>A Project Coordinator plan: revise the talk, then build the five-week course from it. Phase 1 is approved before Phase 2 starts.</p>
-<nav aria-label="Sections"><a href="#talk">Phase 1: Talk</a><a href="#course">Phase 2: Course</a><a href="#setup">Project setup</a><a href="#next">After Phase 1</a></nav>
+<nav aria-label="Sections"><a href="#talk">Phase 1: Talk</a><a href="#course">Phase 2: Course</a><a href="#setup">Project setup</a><a href="#next">After Phase 1</a><a href="#features">Useful features</a></nav>
 </div></header>
 <main>
 
@@ -102,6 +103,30 @@ Wait for my go-ahead before starting any thread.</pre>
 
 <h2 id="next">After Phase 1 is approved</h2>
 <p>Have the coordinator build <strong>Week 1 only</strong> as the model. Once it looks right, Weeks 2–5 can run in parallel, though several threads at once use up the plan’s limits faster.</p>
+
+<h2 id="features">Useful Project Coordinator features</h2>
+<p>These are listed in the order the plan needs them.</p>
+<div class="scroll"><table style="min-width:620px">
+<thead><tr><th scope="col">Feature</th><th scope="col">What it does</th><th scope="col">How it helps this plan</th></tr></thead>
+<tbody>
+<tr><td><strong>Project instructions</strong></td><td>Gives every new thread the same rules</td><td>Protects the live talk page, its wording and the 30/30/30 class format</td></tr>
+<tr><td><strong>Suggested threads</strong></td><td>Lists proposed work; you click to start each piece</td><td>Lets you approve the benefit and harm pairs and the sample transition first</td></tr>
+<tr><td><strong>Threads</strong></td><td>Each does one piece of work and reports back</td><td>One at a time for the talk page, then one per week for Weeks 2–5</td></tr>
+<tr><td><strong>Project memory</strong></td><td>Carries your decisions into later threads</td><td>Say “Remember that I approved these pairs,” and the course threads will know</td></tr>
+<tr><td><strong>Overview pane</strong></td><td>Shows what is working, waiting on you or ready for review</td><td>Gives you one place to check all the course weeks</td></tr>
+<tr><td><strong>Context tab</strong></td><td>Holds files you add and files the threads make</td><td>Add the course proposal and talk feedback; pick up lesson pages and handouts</td></tr>
+<tr><td><strong>Pull requests</strong></td><td>Holds a proposed change on GitHub until you accept it</td><td>Nothing reaches the public page until you approve the change</td></tr>
+<tr><td><strong>Your skills</strong></td><td>Threads can use the skills turned on in your Claude account</td><td>The reader’s edition skills can build the <em>Frankenstein</em> page for Week 4</td></tr>
+</tbody></table></div>
+<h3>Start with three</h3>
+<p>Begin with project instructions, suggested threads and memory. They keep you in charge while Phase 1 settles. The Overview pane matters more once several weeks are being built at once.</p>
+<h3>Three things to know</h3>
+<ul>
+<li><strong>Approvals happen inside the thread.</strong> If a thread is waiting for permission, open it and answer there. Saying “go ahead” in the main conversation won’t release it.</li>
+<li><strong>Changed instructions reach only new threads.</strong> If you revise the rules, tell any running thread directly.</li>
+<li><strong>“One thread at a time” is a request, not a lock.</strong> Check the Overview pane now and then while the talk page is being edited.</li>
+</ul>
+<p>You can also schedule tasks, but that can wait until the course is running. It could then draft a weekly recap or reminder, for example.</p>
 
 <footer>Sources: <a href="https://jhnday.github.io/AI-Research-Collective/AIMetaphorsTalk">The Human Measure of AI talk</a> and the <a href="https://code.claude.com/docs/en/claude-projects">Claude Projects guide</a>. December 28, 2026.</footer>
 </main>
