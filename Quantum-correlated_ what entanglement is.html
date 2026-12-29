@@ -380,11 +380,16 @@ evWords(); restart(); drawArrows();
 (function () {
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
   if (location.protocol === 'file:') return;
+  function category() {
+    if (!/\.github\.io$/i.test(location.hostname)) return '';
+    var parts = location.pathname.split('/');
+    return parts.length > 2 ? parts[1] : '';
+  }
   function send(where) {
     try {
       fetch(ENDPOINT, {
         method: 'POST', mode: 'no-cors', keepalive: true,
-        body: new URLSearchParams({ viz: document.title || location.pathname, location: where })
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where, vizcat: category() })
       }).catch(function () {});
     } catch (e) {}
   }
