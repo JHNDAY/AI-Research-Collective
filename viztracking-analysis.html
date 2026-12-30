@@ -89,6 +89,10 @@ section h2 { font-size: 18px; font-weight: 600; margin: 0; }
 .state-label { font-size: 12px; letter-spacing: .14em; fill: #8a8882; text-anchor: middle; pointer-events: none; font-weight: 600; }
 .sea-label { font-size: 12px; font-style: italic; fill: #7d99b8; text-anchor: middle; pointer-events: none; }
 .bubble-num { font-size: 12px; font-weight: 600; fill: var(--fg); text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+.bubble { cursor: pointer; }
+.bubble:focus-visible { outline: none; stroke: var(--fg); stroke-width: 3; }
+.map svg { user-select: none; -webkit-user-select: none; }
+.pickbox { fill: var(--muted); fill-opacity: .1; stroke: var(--muted); stroke-dasharray: 3 3; pointer-events: none; }
 .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; z-index: 2; }
 .tip span { color: var(--muted); }
 .brush .overlay { cursor: crosshair; }
@@ -143,7 +147,8 @@ footer { border-top: 1px solid var(--line); padding-top: 10px; font-size: 12px; 
 
   <div class="quad">
   <section id="over-time">
-    <h2>Views per day</h2>
+    <h2>Views per day<span id="trend-area"></span></h2>
+    <p class="note">Click a point to focus the page on that day; click more points to add them, or drag a box around several. Orange points leave out Lexington. Click an empty part of the plot to clear.</p>
     <div class="chart" id="c-trend"></div>
   </section>
 
@@ -158,7 +163,7 @@ footer { border-top: 1px solid var(--line); padding-top: 10px; font-size: 12px; 
     <div class="head">
       <div>
         <h2>Where the views were logged</h2>
-        <p class="note">Views came from <b id="n-places">—</b> different places. Bubble size shows the number of views; positions are approximate city centres.</p>
+        <p class="note">Views came from <b id="n-places">—</b> different places. Bubble size shows the number of views; positions are approximate city centres. Click a bubble to focus the page on it; Ctrl-click (⌘-click on a Mac) to add or remove more, or drag a box around several. Click an empty part of the map to clear. United States keeps every view; Greater Boston limits the whole page to places on that map.</p>
       </div>
       <div class="seg" id="mapview" role="group" aria-label="Map area">
         <button type="button" data-view="us" aria-pressed="true">United States</button>
@@ -30083,6 +30088,7 @@ async function load() {
     const text = await res.text();
     if (/^\s*</.test(text)) throw new Error('The sheet link returned a web page instead of CSV data.');
     VIEWS = parseRows(text);
+    VIEWS.forEach((r) => { r.boston = inBoston(placeOf(r.location)); });
     status.hidden = true;
     document.getElementById('loaded').textContent =
       `${n0(VIEWS.length)} views logged · loaded ${new Date().toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}`;
@@ -30096,26 +30102,43 @@ async function load() {
 }
 
 /* ---------- filtering ---------- */
+/* Greater Boston: the area that is always visible on that map */
+const inBoston = (p) => p.lat != null && p.lat > 42.19 && p.lat < 43.08 && p.lon > -72.0 && p.lon < -70.5;
+const inView = (r, view = MAPVIEW) => view !== 'boston' || r.boston;
+function setView(view) {
+  MAPVIEW = view;
+  document.querySelectorAll('#mapview button').forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.view === view)));
+}
+/* drop chosen pages and places that are not among the views still in play */
+function keepChosen(cat = S.cat) {
+  const rows = VIEWS.filter((r) => inCat(r, cat) && inView(r));
+  return {viz: S.viz.filter((v) => rows.some((r) => r.viz === v)), loc: S.loc.filter((l) => rows.some((r) => r.location === l))};
+}
 const inCat = (r, cats = S.cat) => !cats.length || cats.includes(r.cat);
 function toggleCat(c) {
   const all = new Set(VIEWS.map((r) => r.cat).filter(Boolean));
   let cat = c === null ? [] : S.cat.includes(c) ? S.cat.filter((x) => x !== c) : [...S.cat, c];
   if (cat.length >= all.size) cat = []; /* every category picked is the same as All */
-  /* drop chosen pages and places that the new categories do not contain */
-  const rows = VIEWS.filter((r) => inCat(r, cat));
-  setState({cat, viz: S.viz.filter((v) => rows.some((r) => r.viz === v)), loc: S.loc.filter((l) => rows.some((r) => r.location === l))});
+  setState({cat, ...keepChosen(cat)});
 }
 function cutoff() {
   const win = {7: 7, 14: 14, 30: 30}[S.window] || 0;
   const last = d3.max(VIEWS, (r) => r.date);
   return win && last ? fmt(d3.utcDay.offset(new Date(last + 'T00:00:00Z'), -(win - 1))) : '';
 }
-function filtered({ignoreViz = false, ignoreLoc = false} = {}) {
+/* days picked on the trend plot: blue points take every place, orange points leave out Lexington */
+const inDays = (r) => !SEL.size || (!!r.date && (SEL.has('all:' + r.date) || (!isLex(r) && SEL.has('out:' + r.date))));
+function filtered({ignoreViz = false, ignoreLoc = false, ignoreDays = false} = {}) {
   const c = cutoff();
-  return VIEWS.filter((r) => inCat(r) && (ignoreViz || !S.viz.length || S.viz.includes(r.viz)) && (ignoreLoc || !S.loc.length || S.loc.includes(r.location)) &&
+  return VIEWS.filter((r) => inCat(r) && inView(r) && (ignoreDays || inDays(r)) && (ignoreViz || !S.viz.length || S.viz.includes(r.viz)) && (ignoreLoc || !S.loc.length || S.loc.includes(r.location)) &&
     !S.exclude.includes(r.location) && (!c || (r.date && r.date >= c)));
 }
-function setState(patch) { Object.assign(S, patch); render(); }
+function setState(patch) {
+  Object.assign(S, patch);
+  const c = cutoff(); /* forget picked days that fall outside a new date range */
+  if (c) [...SEL].forEach((k) => { if (k.slice(4) < c) SEL.delete(k); });
+  render();
+}
 
 /* ---------- helpers ---------- */
 function tipFor(box) {
@@ -30159,7 +30182,8 @@ function renderControls() {
   const ct = document.getElementById('f-cat-text');
   ct.textContent = !S.cat.length ? 'All' : S.cat.length === 1 ? S.cat[0] : `${S.cat.length} categories selected`;
   ct.title = S.cat.join(', ');
-  const CV = VIEWS.filter((r) => inCat(r));
+  const CV = VIEWS.filter((r) => inCat(r) && inView(r));
+  document.getElementById('trend-area').textContent = MAPVIEW === 'boston' ? ': Greater Boston only' : '';
   const vizCounts = d3.rollups(CV, (v) => v.length, (r) => r.viz).sort((a, b) => b[1] - a[1]);
   const locCounts = d3.rollups(CV, (v) => v.length, (r) => r.location).sort((a, b) => b[1] - a[1]);
   const fv = document.getElementById('f-viz');
@@ -30185,7 +30209,7 @@ function renderControls() {
     b.onclick = () => setState({exclude: S.exclude.filter((e) => e !== loc)});
     return b;
   }));
-  document.getElementById('f-reset').hidden = !(S.cat.length || S.viz.length || S.loc.length || S.exclude.length || S.window !== 'all');
+  document.getElementById('f-reset').hidden = !(MAPVIEW === 'boston' || SEL.size || S.cat.length || S.viz.length || S.loc.length || S.exclude.length || S.window !== 'all');
 }
 function openCat(open) {
   document.getElementById('cat-menu').hidden = !open;
@@ -30198,13 +30222,12 @@ document.getElementById('f-viz').onchange = (e) => setState({viz: e.target.value
 document.getElementById('f-loc').onchange = (e) => setState({loc: e.target.value ? [e.target.value] : []});
 document.getElementById('f-window').onchange = (e) => setState({window: e.target.value});
 document.getElementById('f-excl').onchange = (e) => { if (e.target.value) setState({exclude: [...S.exclude, e.target.value]}); };
-document.getElementById('f-reset').onclick = () => setState({cat: [], viz: [], loc: [], window: 'all', exclude: []});
+document.getElementById('f-reset').onclick = () => { SEL.clear(); setView('us'); setState({cat: [], viz: [], loc: [], window: 'all', exclude: []}); };
 document.getElementById('refresh').onclick = load;
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && SEL.size) { SEL.clear(); renderTrend(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && SEL.size) { SEL.clear(); render(); } });
 document.querySelectorAll('#mapview button').forEach((b) => b.onclick = () => {
-  MAPVIEW = b.dataset.view;
-  document.querySelectorAll('#mapview button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-  renderPlaces();
+  setView(b.dataset.view);
+  setState(keepChosen());
 });
 
 /* ---------- sentences ---------- */
@@ -30222,8 +30245,8 @@ function renderText() {
   const byDay = d3.rollups(rows.filter((r) => r.date), (v) => v.length, (r) => r.date).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1));
   const lex = rows.filter(isLex).length, n = rows.length;
   lede.replaceChildren(
-    'From ', dates.length ? nice(dates[0]) : '—', ' to ', dates.length ? nice(dates[dates.length - 1]) : '—',
-    ' the Viz pages were opened ', bold(n0(n)), ' times. ', bold(byViz[0][0]), ' drew ',
+    ...(dates.length && dates[0] === dates[dates.length - 1] ? ['On ', nice(dates[0])] : ['From ', dates.length ? nice(dates[0]) : '—', ' to ', dates.length ? nice(dates[dates.length - 1]) : '—']),
+    ' the Viz pages were opened ', bold(n0(n)), `${n === 1 ? ' time' : ' times'}${MAPVIEW === 'boston' ? ' from Greater Boston' : ''}. `, bold(byViz[0][0]), ' drew ',
     bold(`${Math.round((100 * byViz[0][1]) / n)}%`), ' of them, and ', bold(`${Math.round((100 * lex) / n)}%`), ' were logged in Lexington.');
 }
 
@@ -30231,7 +30254,7 @@ function renderText() {
 function trendData() {
   const all = VIEWS.filter((r) => r.date).map((r) => r.date).sort();
   if (!all.length) return [];
-  const c = cutoff(), rows = filtered().filter((r) => r.date);
+  const c = cutoff(), rows = filtered({ignoreDays: true}).filter((r) => r.date);
   const a = new Map(d3.rollups(rows, (v) => v.length, (r) => r.date));
   const o = new Map(d3.rollups(rows.filter((r) => !isLex(r)), (v) => v.length, (r) => r.date));
   const s0 = new Date((c && c > all[0] ? c : all[0]) + 'T00:00:00Z'), s1 = new Date(all[all.length - 1] + 'T00:00:00Z');
@@ -30259,7 +30282,7 @@ function renderTrend() {
     .call(d3.axisLeft(y).tickValues(yTicks).tickFormat(n0).tickSize(-(w - ml - mr)))
     .call((g) => g.select('.domain').remove());
   svg.append('g').attr('transform', `translate(0,${h - mb})`)
-    .call(d3.axisBottom(x).ticks(d3.utcDay.every(step)).tickFormat(d3.utcFormat('%b %-d')).tickSizeOuter(0))
+    .call(d3.axisBottom(x).tickValues(data.filter((r, i) => (data.length - 1 - i) % step === 0).map((r) => r.date)).tickFormat(d3.utcFormat('%b %-d')).tickSizeOuter(0))
     .call((g) => g.selectAll('.tick line').remove());
   const brushG = svg.append('g').attr('class', 'brush');
   const dotSets = []; let lx = ml;
@@ -30286,7 +30309,7 @@ function renderTrend() {
     tip.show(`${r.all} view${r.all === 1 ? '' : 's'} · ${r.out} outside Lexington`, d3.utcFormat('%a, %b %-d')(r.date), x(r.date), y(r.all));
   };
   const hideTip = () => { dotSets.forEach((ds, i) => ds.attr('r', (o) => baseR(o, series[i].k))); tip.hide(); };
-  const toggle = (r, s) => { const k = key(r, s); if (SEL.has(k)) SEL.delete(k); else SEL.add(k); renderTrend(); };
+  const toggle = (r, s) => { const k = key(r, s); if (SEL.has(k)) SEL.delete(k); else SEL.add(k); render(); };
   const brush = d3.brush().keyModifiers(false).extent([[ml, mt - 10], [w - mr, h - mb]])
     .on('start', hideTip)
     .on('end', (ev) => {
@@ -30302,7 +30325,7 @@ function renderTrend() {
           if (d < bd) { bd = d; best = [r, s.k]; }
         }));
         if (best) { setTimeout(() => toggle(best[0], best[1]), 0); return; }
-        if (!add && SEL.size) { SEL.clear(); setTimeout(renderTrend, 0); }
+        if (!add && SEL.size) { SEL.clear(); setTimeout(render, 0); }
         return;
       }
       const [[x0, y0], [x1, y1]] = ev.selection;
@@ -30314,7 +30337,7 @@ function renderTrend() {
         if (inY(y(r.all))) SEL.add(key(r, 'all'));
         if (r.out > 0 && inY(y(r.out))) SEL.add(key(r, 'out'));
       });
-      setTimeout(renderTrend, 0);
+      setTimeout(render, 0);
     });
   brushG.call(brush);
   brushG.on('pointermove.tip', (ev) => { if (ev.buttons) return; showTip(data[bis(data, x.invert(d3.pointer(ev, svg.node())[0]))]); })
@@ -30330,7 +30353,7 @@ function renderTrend() {
       .on('keydown', (ev, r) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(r, s.k); } });
   });
   if (SEL.size) {
-    const rows = filtered().filter((r) => r.date && (SEL.has('all:' + r.date) || (!isLex(r) && SEL.has('out:' + r.date))))
+    const rows = filtered().filter((r) => r.date)
       .sort((a, b) => d3.ascending(a.date, b.date) || d3.ascending(a.time || '', b.time || '') || d3.ascending(a.viz, b.viz));
     const pop = document.createElement('div'); pop.className = 'pop';
     pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Views on the selected days');
@@ -30343,7 +30366,7 @@ function renderTrend() {
     title.append(t, sub);
     const close = document.createElement('button'); close.type = 'button'; close.className = 'pop-x'; close.textContent = '×';
     close.setAttribute('aria-label', 'Clear selection');
-    close.onclick = () => { SEL.clear(); renderTrend(); };
+    close.onclick = () => { SEL.clear(); render(); };
     const seg = (label, opts, cur, set) => {
       const g = document.createElement('div'); g.className = 'seg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
       opts.forEach(([v, txt]) => {
@@ -30459,16 +30482,47 @@ function renderMap(id, view, loc) {
       .attr('x', (l) => proj([l.lon, l.lat])[0]).attr('y', (l) => proj([l.lon, l.lat])[1]).text((l) => l.text);
   }
   const pts = loc.filter((r) => r.lat != null).map((r) => ({...r, xy: proj([r.lon, r.lat])}))
-    .filter((r) => r.xy && r.xy[0] >= 0 && r.xy[0] <= w && r.xy[1] >= 0 && r.xy[1] <= h);
+    .filter((r) => (view === 'us' || inBoston(r)) && r.xy && r.xy[0] >= 0 && r.xy[0] <= w && r.xy[1] >= 0 && r.xy[1] <= h);
   const r = d3.scaleSqrt([0, d3.max(loc, (d) => d.views) || 1], [0, view === 'us' ? Math.max(12, w / 22) : Math.max(16, w / 14)]);
   const rad = (p) => Math.max(4, r(p.views));
   const tip = tipFor(el);
-  svg.append('g').selectAll('circle').data(pts).join('circle')
+  /* picking places: click one, Ctrl/⌘/Shift-click to add or remove, or drag a box with the mouse */
+  const on = (p) => !S.loc.length || S.loc.includes(p.location);
+  const adding = (ev) => ev.ctrlKey || ev.metaKey || ev.shiftKey;
+  const pick = (ev, p) => setState({loc: adding(ev)
+    ? (S.loc.includes(p.location) ? S.loc.filter((v) => v !== p.location) : [...S.loc, p.location])
+    : (S.loc.length === 1 && S.loc[0] === p.location ? [] : [p.location])});
+  let dragged = false;
+  svg.on('pointerdown', (ev) => {
+    dragged = false;
+    if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
+    const [x0, y0] = d3.pointer(ev, svg.node()); let box = null, a = null;
+    const move = (e) => {
+      const [x1, y1] = d3.pointer(e, svg.node());
+      if (!box && Math.hypot(x1 - x0, y1 - y0) < 5) return;
+      if (!box) { dragged = true; tip.hide(); box = svg.append('rect').attr('class', 'pickbox'); }
+      a = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
+      box.attr('x', a[0]).attr('y', a[1]).attr('width', a[2] - a[0]).attr('height', a[3] - a[1]);
+    };
+    const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', stop); if (box) box.remove(); };
+    const up = (e) => {
+      stop();
+      if (!a) return;
+      const hit = pts.filter((p) => p.xy[0] >= a[0] && p.xy[0] <= a[2] && p.xy[1] >= a[1] && p.xy[1] <= a[3]).map((p) => p.location);
+      if (hit.length) setTimeout(() => setState({loc: adding(e) ? [...new Set([...S.loc, ...hit])] : hit}), 0);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', stop);
+  }).on('click', (ev) => { if (!dragged && !adding(ev) && S.loc.length) setState({loc: []}); });
+  svg.append('g').selectAll('circle').data(pts).join('circle').attr('class', 'bubble')
+    .attr('tabindex', 0).attr('role', 'button').attr('aria-pressed', (p) => String(S.loc.includes(p.location)))
+    .attr('aria-label', (p) => `${p.label}: ${p.views} view${p.views === 1 ? '' : 's'}`)
+    .on('click', (ev, p) => { ev.stopPropagation(); if (!dragged) pick(ev, p); })
+    .on('keydown', (ev, p) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(ev, p); } })
     .attr('cx', (p) => p.xy[0]).attr('cy', (p) => p.xy[1]).attr('r', rad)
-    .style('fill', 'var(--c1)').style('fill-opacity', 0.45).style('stroke', 'var(--c1)').attr('stroke-width', 1.2)
+    .style('fill', (p) => (on(p) ? 'var(--c1)' : 'var(--dim)')).style('fill-opacity', (p) => (S.loc.length && on(p) ? 0.65 : 0.45)).style('stroke', (p) => (on(p) ? 'var(--c1)' : '#a9a7a0')).attr('stroke-width', (p) => (S.loc.length && on(p) ? 2 : 1.2))
     .on('pointermove', (ev, p) => { const [px, py] = d3.pointer(ev, el); tip.show(p.label, `${p.views} view${p.views === 1 ? '' : 's'}`, px, py); })
     .on('pointerleave', () => tip.hide());
-  const labels = svg.append('g').selectAll('text').data(pts).join('text').attr('class', 'bubble-num')
+  const labels = svg.append('g').selectAll('text').data(S.loc.length ? pts.filter(on) : pts).join('text').attr('class', 'bubble-num')
     .attr('x', (p) => p.xy[0]).attr('y', (p) => p.xy[1] + (rad(p) >= 11 ? 4 : -rad(p) - 4)).text((p) => p.views);
   const placed = [];
   labels.each(function () {
@@ -30478,11 +30532,10 @@ function renderMap(id, view, loc) {
   });
 }
 function renderPlaces() {
-  const loc = locationData();
   const el = document.getElementById('c-places');
   if (!VIEWS.length) { emptyMsg(document.getElementById('c-map'), '—'); emptyMsg(el, '—'); return; }
-  renderMap('c-map', MAPVIEW, loc);
   const list = locationData({ignoreLoc: true});
+  renderMap('c-map', MAPVIEW, list); /* places not picked stay on the map in grey, so more can be added */
   if (!list.length) { emptyMsg(el, 'No views match these filters.'); return; }
   const total = d3.sum(list, (r) => r.views);
   const w = Math.max(240, el.clientWidth), rowH = 42;
