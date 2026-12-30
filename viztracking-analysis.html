@@ -37,6 +37,16 @@ select { font: inherit; font-size: 14px; color: var(--fg); background: var(--pan
 .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 5px; }
 .chips button { font: inherit; font-size: 12px; background: var(--bg); border: 1px dashed var(--muted); color: var(--fg); border-radius: 999px; padding: 3px 10px; cursor: pointer; text-decoration: line-through; text-decoration-color: var(--muted); }
 .chips button span { display: inline-block; margin-left: 6px; text-decoration: none; color: var(--muted); }
+.catpick { position: relative; }
+.catpick > button { font: inherit; font-size: 14px; text-align: left; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; width: 210px; max-width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+.catpick > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catpick > button::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 3px 0 0; border: solid var(--fg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.catmenu { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; min-width: 260px; background: var(--panel); border: 1px solid var(--axis); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.16); padding: 6px; font-size: 14px; color: var(--fg); }
+.catmenu label { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.catmenu label:hover { background: var(--bg); }
+.catmenu label:first-child { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
+.catmenu input { width: 18px; height: 18px; margin: 0; accent-color: var(--c1); }
+.catmenu small { font-size: 12px; color: var(--muted); margin-left: auto; padding-left: 16px; font-variant-numeric: tabular-nums; }
 .btn { font: inherit; font-size: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
 section { margin: 0; }
 section h2 { font-size: 18px; font-weight: 600; margin: 0; }
@@ -112,6 +122,10 @@ footer { border-top: 1px solid var(--line); padding-top: 10px; font-size: 12px; 
   <p class="lede" id="lede">&nbsp;</p>
 
   <div class="filters">
+    <div class="field catpick" id="catpick"><span id="cat-label">Category (choose one or more)</span>
+      <button type="button" id="f-cat" aria-haspopup="true" aria-expanded="false" aria-controls="cat-menu" aria-labelledby="cat-label f-cat-text"><span id="f-cat-text">All</span></button>
+      <div class="catmenu" id="cat-menu" role="group" aria-labelledby="cat-label" hidden></div>
+    </div>
     <label class="field">Page<select id="f-viz" aria-label="Page"></select></label>
     <label class="field">Location<select id="f-loc" aria-label="Location"></select></label>
     <label class="field">Dates
@@ -30013,7 +30027,7 @@ const NE_LABELS = [
   {text: 'Atlantic Ocean', lon: -70.72, lat: 42.52, sea: true},
 ];
 
-const S = {viz: [], loc: [], window: 'all', exclude: []};
+const S = {cat: [], viz: [], loc: [], window: 'all', exclude: []};
 let MAPVIEW = 'us';
 const SEL = new Set();
 let POPMODE = 'list', POPBY = 'viz';
@@ -30055,6 +30069,7 @@ function parseRows(text) {
       date: p && p[1] ? `${p[0]}-${pad(p[1])}-${pad(p[2])}` : null,
       time: p ? `${pad(p[3])}:${pad(p[4])}` : null,
       location: String(r[2] || '').trim() || 'Unknown',
+      cat: String(r[3] || '').trim(),
     };
   });
 }
@@ -30081,6 +30096,15 @@ async function load() {
 }
 
 /* ---------- filtering ---------- */
+const inCat = (r, cats = S.cat) => !cats.length || cats.includes(r.cat);
+function toggleCat(c) {
+  const all = new Set(VIEWS.map((r) => r.cat).filter(Boolean));
+  let cat = c === null ? [] : S.cat.includes(c) ? S.cat.filter((x) => x !== c) : [...S.cat, c];
+  if (cat.length >= all.size) cat = []; /* every category picked is the same as All */
+  /* drop chosen pages and places that the new categories do not contain */
+  const rows = VIEWS.filter((r) => inCat(r, cat));
+  setState({cat, viz: S.viz.filter((v) => rows.some((r) => r.viz === v)), loc: S.loc.filter((l) => rows.some((r) => r.location === l))});
+}
 function cutoff() {
   const win = {7: 7, 14: 14, 30: 30}[S.window] || 0;
   const last = d3.max(VIEWS, (r) => r.date);
@@ -30088,7 +30112,7 @@ function cutoff() {
 }
 function filtered({ignoreViz = false, ignoreLoc = false} = {}) {
   const c = cutoff();
-  return VIEWS.filter((r) => (ignoreViz || !S.viz.length || S.viz.includes(r.viz)) && (ignoreLoc || !S.loc.length || S.loc.includes(r.location)) &&
+  return VIEWS.filter((r) => inCat(r) && (ignoreViz || !S.viz.length || S.viz.includes(r.viz)) && (ignoreLoc || !S.loc.length || S.loc.includes(r.location)) &&
     !S.exclude.includes(r.location) && (!c || (r.date && r.date >= c)));
 }
 function setState(patch) { Object.assign(S, patch); render(); }
@@ -30119,8 +30143,25 @@ function bold(text) { return Object.assign(document.createElement('b'), {textCon
 
 /* ---------- controls ---------- */
 function renderControls() {
-  const vizCounts = d3.rollups(VIEWS, (v) => v.length, (r) => r.viz).sort((a, b) => b[1] - a[1]);
-  const locCounts = d3.rollups(VIEWS, (v) => v.length, (r) => r.location).sort((a, b) => b[1] - a[1]);
+  const menu = document.getElementById('cat-menu');
+  const focused = [...menu.querySelectorAll('input')].indexOf(document.activeElement);
+  /* views with a blank VizCat count under All but are not offered as a choice */
+  const cats = d3.rollups(VIEWS.filter((r) => r.cat), (v) => v.length, (r) => r.cat).sort((a, b) => b[1] - a[1]);
+  menu.replaceChildren(...[[null, VIEWS.length], ...cats].map(([c, n]) => {
+    const l = document.createElement('label'), i = document.createElement('input'), k = document.createElement('small');
+    i.type = 'checkbox'; i.checked = c === null ? !S.cat.length : S.cat.includes(c);
+    i.onchange = () => toggleCat(c);
+    k.textContent = n0(n);
+    l.append(i, c === null ? 'All' : c, k);
+    return l;
+  }));
+  if (focused >= 0) menu.querySelectorAll('input')[focused]?.focus();
+  const ct = document.getElementById('f-cat-text');
+  ct.textContent = !S.cat.length ? 'All' : S.cat.length === 1 ? S.cat[0] : `${S.cat.length} categories selected`;
+  ct.title = S.cat.join(', ');
+  const CV = VIEWS.filter((r) => inCat(r));
+  const vizCounts = d3.rollups(CV, (v) => v.length, (r) => r.viz).sort((a, b) => b[1] - a[1]);
+  const locCounts = d3.rollups(CV, (v) => v.length, (r) => r.location).sort((a, b) => b[1] - a[1]);
   const fv = document.getElementById('f-viz');
   const vopts = [new Option('All pages', ''), ...vizCounts.map(([v]) => new Option(v, v))];
   if (S.viz.length > 1) { const m = new Option(`${S.viz.length} pages selected`, '__multi'); m.disabled = true; vopts.splice(1, 0, m); }
@@ -30144,13 +30185,20 @@ function renderControls() {
     b.onclick = () => setState({exclude: S.exclude.filter((e) => e !== loc)});
     return b;
   }));
-  document.getElementById('f-reset').hidden = !(S.viz.length || S.loc.length || S.exclude.length || S.window !== 'all');
+  document.getElementById('f-reset').hidden = !(S.cat.length || S.viz.length || S.loc.length || S.exclude.length || S.window !== 'all');
 }
+function openCat(open) {
+  document.getElementById('cat-menu').hidden = !open;
+  document.getElementById('f-cat').setAttribute('aria-expanded', String(open));
+}
+document.getElementById('f-cat').onclick = () => openCat(document.getElementById('cat-menu').hidden);
+document.addEventListener('pointerdown', (ev) => { if (!document.getElementById('catpick').contains(ev.target)) openCat(false); });
+document.getElementById('catpick').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { openCat(false); document.getElementById('f-cat').focus(); } });
 document.getElementById('f-viz').onchange = (e) => setState({viz: e.target.value ? [e.target.value] : []});
 document.getElementById('f-loc').onchange = (e) => setState({loc: e.target.value ? [e.target.value] : []});
 document.getElementById('f-window').onchange = (e) => setState({window: e.target.value});
 document.getElementById('f-excl').onchange = (e) => { if (e.target.value) setState({exclude: [...S.exclude, e.target.value]}); };
-document.getElementById('f-reset').onclick = () => setState({viz: [], loc: [], window: 'all', exclude: []});
+document.getElementById('f-reset').onclick = () => setState({cat: [], viz: [], loc: [], window: 'all', exclude: []});
 document.getElementById('refresh').onclick = load;
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && SEL.size) { SEL.clear(); renderTrend(); } });
 document.querySelectorAll('#mapview button').forEach((b) => b.onclick = () => {
