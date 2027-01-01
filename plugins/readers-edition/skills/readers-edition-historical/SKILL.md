@@ -62,7 +62,7 @@ It prints how many name and place mentions it linked, and a CHECK line for any t
 Open `index.html` if you can: the People page (`#ch0`), a chapter with names underlined with a dotted line (hover shows the card), the Timeline window (click an event: the passage should flash; drag and resize the window), and the Map window (all places visible, labels readable, zoom works, a place card lists chapters). There should be no script errors. If labels crowd together, that is expected for close places; zoom separates them.
 
 ### 5. Republish
-Republish `index.html` and `reader.json` to the same artifact as the base reader, so the address, notes and bookmark stay the same. Keep the capabilities `{"db": {}, "sample": {}, "user": {}}`. Leave it private, as with the base reader; copyrighted books in particular must stay private.
+Republish `index.html` and `reader.json` to the same artifact as the base reader, so the address, notes and bookmark stay the same. Keep the capabilities `{"db": {}, "sample": {}, "user": {}, "dictation": {}}`. Leave it private, as with the base reader; copyrighted books in particular must stay private.
 
 ### 6. Tell the user
 In a few lines: the People page is first in the contents, names in the text show who they are on hover or tap, the Timeline and Map buttons each open a window that can be moved and resized (× or Esc closes it), Ask Claude now gives historical context, and which pictures were added. Mention anything left out, such as places you couldn't locate.

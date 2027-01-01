@@ -53,7 +53,7 @@ It prints what it applied and how many term mentions it found. Re-running with a
 Open `index.html` if you can: the Key Terms page (`#ch0`), a unit with its In brief box, a hover card on a term, each figure (drawings legible, nothing clipped, captions say what they are), each table (rows line up, merged cells span, nothing runs off the side), a folded scrap box, and a cross-reference link (it should open the target; a figure link scrolls to the figure and flashes it). There should be no script errors.
 
 ### 5. Republish
-Republish `index.html` and `reader.json` to the same artifact as the base reader, so the address, notes and bookmark stay the same. Keep the capabilities `{"db": {}, "sample": {}, "user": {}}`. Leave it private; copyrighted books in particular must stay private.
+Republish `index.html` and `reader.json` to the same artifact as the base reader, so the address, notes and bookmark stay the same. Keep the capabilities `{"db": {}, "sample": {}, "user": {}, "dictation": {}}`. Leave it private; copyrighted books in particular must stay private.
 
 ### 6. Tell the user
 In a few lines: Key Terms is first in the contents and terms in the text show their meaning on hover or tap, each part opens with an In brief summary, cross-references and figure mentions are links, which figures were re-set, redrawn or only described, and that Ask Claude now explains passages plainly. Mention anything the scan lost that you could not recover (for example, a missing heading or formula).

@@ -43,8 +43,8 @@ body.dark .topbar .brand small{color:var(--gold)}
 #lsMenu button:hover{background:var(--gold-soft)}#lsMenu button:focus-visible{outline:2px solid var(--gold)}
 #lsMenu button[aria-checked=true]{background:var(--gold-soft);font-weight:700}
 #lsMenu i{width:30px;flex:none;display:flex;flex-direction:column}#lsMenu i b{height:2px;background:currentColor}
-@media (max-width:1180px){.hide-md{display:none}#lsBtn{padding:0 10px}}
-@media (max-width:860px){.topbar{gap:6px;padding:10px}.tbtn{padding:0 9px;min-width:40px}.hide-sm{display:none}}
+/* when the top row is too full (the script after it measures): first the word Spacing goes, then the title, then the words beside the icons */
+.topbar .tbtn{flex:none}.tb1 .hide-md{display:none}.tb2 .brand{display:none}.topbar.tb2{gap:10px}.topbar.tb3{gap:6px;padding:10px}.tb3 .tbtn{padding:0 9px;min-width:40px}.tb3 .hide-sm{display:none}
 a.tbtn{display:inline-flex;align-items:center;text-decoration:none}
 footer.credit .fb{display:block;margin-top:8px}
 footer.credit .fb a{color:var(--gold);font-weight:600}
@@ -147,7 +147,7 @@ footer.credit{max-width:760px;margin:40px auto 0;padding-top:16px;border-top:3px
   header.mast h1{font-size:2.1em}
   .topbar .brand small{display:none}
 }
-@media (max-width:620px){.topbar{gap:4px;padding:10px 8px;flex-wrap:wrap}.tbtn{flex:none}.topbar .brand{display:none}.tbtn{padding:0 7px;min-width:36px}.hide-sm{display:none}}
+@media (max-width:780px){.hide-md{display:none}.topbar{gap:4px;padding:10px 8px;flex-wrap:wrap}.tbtn{flex:none}.topbar .brand{display:none}.tbtn{padding:0 7px;min-width:36px}.hide-sm{display:none}}
 
 /* bookmark ribbon */
 .tbtn[hidden]{display:none}
@@ -200,7 +200,11 @@ body.dark{--key:#8fcfae}
 .kept.mine{color:var(--navy-2)}
 .mine-form .who{display:block;font-size:.72em;letter-spacing:.06em;color:var(--navy-2);font-weight:700;margin:2px 0 6px}
 #pop .mine-form textarea{min-height:220px;height:240px;max-height:none}
-.pop-row .btns{display:flex;gap:8px}
+.pop-row .btns{display:flex;gap:8px;flex:none}
+.mic{display:inline-flex;align-items:center;gap:6px}.mic[hidden]{display:none}.mic svg{width:18px;height:18px}
+.btn.mic.on,.btn.mic.on:hover,.btn.mic.on:focus-visible{background:#a3261b;border-color:#a3261b;color:#fff}
+.hint.wait{font-size:.82em;font-weight:600;color:var(--ink)}.hint.go{font-size:.95em;font-weight:700;color:#fff;background:#1c7a3d;border-radius:7px;padding:3px 12px}
+.pop-ask textarea.hearing{outline:3px solid #1c7a3d;outline-offset:1px}
 .np-filter{display:flex;gap:6px;margin:0 0 10px}
 .np-filter button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 14px "Source Serif 4",serif;cursor:pointer}
 .np-filter button.on{background:var(--navy);color:#f4ecd6;border-color:var(--navy)}
@@ -265,7 +269,7 @@ body:not(.can-ask) #askFloat .sb-ask{opacity:.6}
 .pop-ask textarea{width:100%;min-height:72px;max-height:180px;resize:vertical;font:16px/1.45 "Source Serif 4",serif;color:var(--ink);
   background:var(--cream);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
 .has-ans .pop-ask textarea{min-height:46px;height:46px}
-.pop-ask textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.pop-ask textarea:not(.hearing):focus{outline:2px solid var(--gold);border-color:transparent}
 .pop-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
 .hint{font-size:.72em;color:var(--muted)}
 .btn{font:600 15px "Source Serif 4",serif;min-height:40px;padding:0 14px;border-radius:9px;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--ink)}
@@ -296,7 +300,11 @@ body.dark .np-head h3{color:var(--navy-2)}
 .np-item .acts{display:flex;gap:8px;margin-top:8px}
 .np-empty{color:var(--muted);font-size:16px;font-style:italic;padding:10px 2px}
 .np-foot{border-top:1px solid var(--rule);padding:10px 16px 14px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;justify-content:space-between}
-.howask{display:block;margin-top:16px;font-size:.78em;color:var(--muted);background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;text-align:left}
+.helpbtn{font:600 16px/1.3 "Source Serif 4",serif;color:var(--navy);background:var(--paper);border:1px solid var(--gold);border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer}
+.helpbtn:hover{background:var(--gold-soft)}.helpbtn:focus-visible{outline:2px solid var(--gold)}body.dark .helpbtn{color:var(--ink)}
+.howask{margin-top:18px}.side-extra .helpbtn{width:100%}
+.hp h4{font-family:"Playfair Display",serif;font-size:1.05em;line-height:1.25;color:var(--navy);margin:calc(1em*var(--pg)) 0 .2em;padding-bottom:4px;border-bottom:1px solid var(--gold)}body.dark .hp h4{color:var(--navy-2)}
+.hp h4:first-child{margin-top:0}.hp p{font-size:.9em;margin:calc(.5em*var(--pg)) 0}
 body:not(.can-ask) .askonly{opacity:.6}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--navy);color:#f4ecd6;padding:10px 18px;border-radius:10px;
   font-size:15px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -401,6 +409,13 @@ p.whoentry .whodesc{color:var(--muted)}
 /* names in the text, timeline and map (filled in by customizing skills) */
 .who-m{text-decoration:underline dotted;text-decoration-color:var(--gold);text-underline-offset:3px;cursor:help}
 #xPanel{display:contents}
+.wp-top{position:sticky;top:-10px;margin:-10px -16px 0;padding:10px 16px;background:var(--cream);z-index:1}
+.wp-top input{width:100%;height:42px;padding:0 12px;font:17px "Source Serif 4",serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px}
+.wp-top input:focus{outline:2px solid var(--gold)}
+.wp-g h4{font-family:"Playfair Display",serif;font-size:1.1em;line-height:1.25;color:var(--navy);margin:.7em 0 .2em;padding-bottom:5px;border-bottom:2px solid var(--gold)}body.dark .wp-g h4{color:var(--navy-2)}
+.wp-en{padding:calc(.55em*var(--pg)) 0;border-bottom:1px solid var(--rule);font-size:.9em;overflow:hidden}.wp-en p{margin:0}
+.wp-n{color:#7a2e1e;letter-spacing:.03em}body.dark .wp-n{color:#e0a080}.wp-h{color:var(--muted);font-size:.93em}.wp-h b{color:var(--gold)}
+.wp-en .whoimg{float:left;width:72px;margin:4px 12px 4px 0;border-radius:6px}.wp-en[hidden],.wp-g[hidden],.wp-none[hidden]{display:none}
 .xwin{position:fixed;z-index:49;top:80px;right:24px;width:min(480px,calc(100vw - 20px));height:min(70vh,640px);min-width:260px;min-height:200px;
   max-width:calc(100vw - 10px);max-height:calc(100vh - 20px);resize:both;overflow:hidden;display:none;flex-direction:column;
   background:var(--cream);border:1px solid var(--rule);border-top:4px solid var(--gold);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
@@ -463,6 +478,9 @@ details.figtext{margin:1em 0;border:1px dashed var(--rule);border-radius:8px;pad
 details.figtext summary{cursor:pointer;font-style:italic}
 p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,monospace;font-size:.85em}
 .fig.flash,.ah.flash{animation:hflash 1.6s ease}@keyframes hflash{0%,40%{background:var(--gold-soft)}100%{background:transparent}}
+/* a note's box gives way when there is little room, so its buttons stay inside the pop-up */
+#pop:not(.phrase) .mine-form{flex:0 1 auto;min-height:130px;display:flex;flex-direction:column}#pop:not(.phrase) .mine-form>*{flex:none}
+#pop:not(.phrase) .mine-form textarea#mineTa{flex:0 1 auto;min-height:60px}
 /* added by customizing skills */
 {{EXTRA_CSS}}
 </style>
@@ -485,6 +503,16 @@ p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,mono
   <button class="tbtn" id="darkBtn" aria-label="Toggle dark mode">☾</button>
   <div class="progress" id="progress"></div>
 </div>
+<script>
+{
+  const bar = document.getElementById('top'), brand = bar.querySelector('.brand');
+  const fit = () => { if (innerWidth <= 780) { bar.classList.remove('tb1', 'tb2', 'tb3'); return; }
+    for (let n = 0; n < 4; n++) { for (let k = 1; k < 4; k++) bar.classList.toggle('tb' + k, k <= n);
+      if (bar.scrollWidth <= bar.clientWidth && (n > 1 || brand.offsetWidth >= 90)) break; } };
+  fit(); addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit);
+  new MutationObserver(fit).observe(bar, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden']});
+}
+</script>
 <div id="lsMenu" role="menu" aria-label="Line spacing" hidden></div>
 
 <div class="wrap">
@@ -492,10 +520,7 @@ p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,mono
     <h3><a href="#book-top" style="color:inherit;text-decoration:none">Contents</a></h3>
     <ol class="toc">{{TOC}}</ol>
     <div class="side-extra">
-      Choose any {{UNIT_LC}} to see its opening and a list of its {{SECS_LC}}; choose a section to read just that section. Use ← and → keys, or the links at the bottom, to move to the previous or next section.<br><br>
-      <b>&#128278; Mark</b> bookmarks the line you are reading; after jumping elsewhere, <b>&#8617; Return</b> brings you back to it.<br><br>
-      <b>&#9711; Focus</b> (or the F key) hides everything but the text; press F or Esc to come back.<br><br>
-      Select any words, then choose <b>Ask Claude</b>, <b>Annotate</b> to write your own note, or <b>Key phrase</b> to save the words to My phrases, your phrase book. The keyword is this {{KIND_LC}}’s title unless you change it. <b>My phrases</b> in the top bar lists the ones from this {{KIND_LC}}; while words are selected it reads <b>+ My phrases</b> and saves them in one press.
+      <button type="button" class="helpbtn" data-xopen="help">How to use this reader</button>
     </div>
   </aside>
 
@@ -509,8 +534,7 @@ p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,mono
         <div class="byline">{{AUTHOR}}</div>
         <div class="reading-time" id="readTime"></div>
         <nav class="chapgrid" aria-label="{{UNITS}}">{{GRID}}</nav>
-        <div class="howask"><b style="color:var(--gold)">Ask Claude in the margin.</b> Select any words and choose <b>Ask Claude</b>, then type your comment or question.
-        The answer opens in a pop-up. To write your own note instead, choose <b>Annotate</b>; your notes are marked in navy with a pen, Claude’s in gold with a quill. To collect a passage worth reusing, choose <b>Key phrase</b>: it goes to My phrases with the title as its keyword, which you can change, and is also listed under <b>My phrases</b> in the top bar. Choose <b>Keep as margin note</b> to save an answer: the passage is underlined and a small icon appears in the margin. The <b>Ask</b> button at the top asks about the {{UNIT_LC}} you are reading.</div>
+        <button type="button" class="helpbtn howask" data-xopen="help">How to use this reader</button>
       </header>
 {{BODY}}
       <nav class="prevnext hide" id="viewnav"></nav>
@@ -986,7 +1010,7 @@ function drawMine(it) {
     mid = `<form class="pop-ask mine-form"><label class="who" for="mineTa">MY NOTE</label>
         <textarea id="mineTa" placeholder="Type or paste your note…" aria-label="Your note"></textarea>
         <div class="pop-row"><span class="hint">Ctrl+Enter to save · line breaks are kept</span>
-        <span class="btns"><button type="button" class="btn" data-act="mcancel">Cancel</button><button class="btn pri" type="submit">Save note</button></span></div></form>
+        <span class="btns"><button type="button" class="btn mic" data-mic hidden></button><button type="button" class="btn" data-act="mcancel">Cancel</button><button class="btn pri" type="submit">Save note</button></span></div></form>
         <div class="pop-err"></div>`;
     if (it.saved) acts = `<button class="btn warn" data-act="del">Delete</button>`;
   } else {
@@ -1026,7 +1050,7 @@ function drawPop() {
      <div class="pop-err"></div>
      <div class="split" data-split="a" title="Drag to make the question box larger or smaller · double-click to reset"></div>
      <form class="pop-ask"><textarea placeholder="${first ? 'Your comment or question about this passage…' : 'Ask a follow-up…'}" aria-label="Your comment"${it.busy ? ' disabled' : ''}></textarea>
-       <div class="pop-row"><span class="hint">Ctrl+Enter to send</span><button class="btn pri" type="submit"${it.busy ? ' disabled' : ''}>${first ? 'Ask' : 'Follow up'}</button></div></form>
+       <div class="pop-row"><span class="hint">Ctrl+Enter to send</span><span class="btns"><button type="button" class="btn mic" data-mic${it.busy ? ' disabled' : ''} hidden></button><button class="btn pri" type="submit"${it.busy ? ' disabled' : ''}>${first ? 'Ask' : 'Follow up'}</button></span></div></form>
      <div class="pop-actions">${acts}</div>` + RZ;
   pop.classList.toggle('has-ans', it.thread.length > 0);
   applySplits();
@@ -1199,6 +1223,14 @@ function keep(it) {
 }
 
 /* ---------- notes panel ---------- */
+/* all the windows share one front-to-back order: the one used last is in front (z-index 46 to 54,
+   under the small menus and tips at 60) */
+window.__frontOrder = [];
+window.__front = el => { const L = window.__frontOrder, i = L.indexOf(el); if (i >= 0) L.splice(i, 1); L.push(el); L.forEach((w, k) => { w.style.zIndex = 54 - L.length + k + 1; }); };
+for (const id of ['pop', 'notesPanel', 'phPanel']) { const el = document.getElementById(id);
+  el.addEventListener('pointerdown', () => window.__front(el), true);
+  let was = false; const shown = () => id === 'notesPanel' ? document.body.classList.contains('notes-open') : el.classList.contains('show');
+  new MutationObserver(() => { const on = shown(); if (on && !was) window.__front(el); else if (!on && was) { const L = window.__frontOrder; L.includes(el) && L.splice(L.indexOf(el), 1); el.style.zIndex = ''; } was = on; }).observe(id === 'notesPanel' ? document.body : el, {attributes: true, attributeFilter: ['class']}); }
 /* a window that can be moved by its title bar and sized by its edges; place and size are remembered */
 function floatWin(el, bar, name) {
   const key = META.key + '-win-' + name; let s = null;
@@ -1418,6 +1450,59 @@ pop.addEventListener('dblclick', e => {
   psize = {}; try { localStorage.removeItem(META.key + '-popsize'); } catch (err) {}
   place(); toast('Pop-up size reset');
 });
+/* ---------- speaking instead of typing: the Speak button in Ask Claude and My note ----------
+   Claude's own dictation turns speech into text; the page never receives the sound. The button
+   shows only where that works. Words go in at the cursor and can be corrected before sending. */
+let dict = null, talk = null, dState = 'idle', ready2talk = false, readyT = 0;   // ready2talk: the microphone is open, so words will not be lost
+const MICI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
+function drawMic() {
+  const b = pop.querySelector('[data-mic]'); if (!b) return;
+  const on = dState !== 'idle', h = b.closest('.pop-row').querySelector('.hint'); h.dataset.t = h.dataset.t || h.textContent;
+  const wait = on && !ready2talk, go = on && ready2talk && dState === 'listening';
+  const html = MICI + (dState === 'finishing' ? 'Finishing…' : wait ? 'Wait…' : on ? 'Stop' : 'Speak');
+  const t = go ? 'SPEAK NOW' : dState === 'finishing' ? 'Getting your last words…' : wait ? 'Wait… opening the microphone' : h.dataset.t;
+  const box = pop.querySelector('.pop-ask textarea'); h.classList.toggle('go', go); h.classList.toggle('wait', wait); h.setAttribute('aria-live', 'polite'); if (box) box.classList.toggle('hearing', go);
+  if (b.innerHTML !== html) b.innerHTML = html; if (h.textContent !== t) h.textContent = t;
+  b.hidden = !dict; b.classList.toggle('on', go); b.title = wait ? 'Cancel' : on ? 'Stop listening' : 'Speak instead of typing';
+}
+function micSay(t) { const x = pop.querySelector('.pop-err'); if (x) x.textContent = t; }
+function talkPut() {
+  const say = talk.fin + talk.part, sp = talk.pre && !/\s$/.test(talk.pre) && !/^\s/.test(say) && say ? ' ' : '', w = talk.pre ? say : say.trimStart();
+  const at = (talk.pre + sp + w).length, post = talk.post && w && !/^\s/.test(talk.post) ? ' ' + talk.post : talk.post;
+  talk.ta.value = talk.pre + sp + w + post; talk.ta.setSelectionRange(at, at); talk.ta.scrollTop = talk.ta.scrollHeight;
+}
+const talkFrom = ta => ({ta, pre: ta.value.slice(0, ta.selectionStart), post: ta.value.slice(ta.selectionEnd), fin: '', part: ''});
+const MICMSG = {not_granted: 'The microphone is turned off for this page. You can still type, or allow dictation in the page’s Permissions menu and your browser.',
+  rate_limited: 'Dictation is busy right now. Try again in a minute, or type.', upstream_error: 'Dictation stopped working. Try again, or type.', time_limit: 'Dictation stopped after an hour. Press Speak to go on.'};
+const talkStop = () => Promise.race([dict.stop().catch(() => {}), new Promise(ok => setTimeout(ok, 4000))]);
+function setDict(d) {
+  dict = d; if (!d) return;
+  d.onPartial(e => { if (e.text && !ready2talk && dState === 'listening') { ready2talk = true; drawMic(); } if (talk) { talk.part = e.text; talkPut(); } });
+  d.onFinal(e => { if (talk) { talk.fin += e.text; talk.part = ''; talkPut(); } });
+  d.onState(e => { dState = e.state; clearTimeout(readyT);
+    // a short margin after the platform says it is listening, so the first word is not clipped
+    if (e.state === 'listening') readyT = setTimeout(() => { ready2talk = true; drawMic(); }, 150); else if (e.state !== 'finishing') ready2talk = false;
+    if (e.state === 'idle') { if (talk && talk.part) { talk.fin += talk.part; talk.part = ''; } talk = null; if (e.reason === 'unavailable') dict = null;
+      if (MICMSG[e.reason]) micSay(MICMSG[e.reason]); }
+    drawMic(); });
+  drawMic();
+}
+pop.addEventListener('click', e => {
+  const b = e.target.closest('[data-mic]'); if (!b || !dict) return;
+  if (dState !== 'idle') { talkStop(); return; }
+  const ta = pop.querySelector('.pop-ask textarea'); if (!ta) return;
+  const go = dict.start();   // must be the first thing the click does
+  talk = talkFrom(ta); micSay('');
+  go.then(() => { if (talk) talk.ta.focus({preventScroll: true}); }, x => { talk = null; if (MICMSG[x && x.code]) micSay(MICMSG[x.code]); drawMic(); });
+});
+// typing or moving the cursor while it listens: go on from there
+pop.addEventListener('input', e => { if (talk && e.target === talk.ta) talk = talkFrom(talk.ta); });
+pop.addEventListener('submit', e => {   // sent while listening: wait for the last words, then send
+  if (!talk) return;
+  e.preventDefault(); e.stopImmediatePropagation(); const f = e.target;
+  talkStop().then(() => { talk = null; if (f.isConnected) f.requestSubmit(); });
+}, true);
+new MutationObserver(() => { drawMic(); if (talk && (!talk.ta.isConnected || !pop.classList.contains('show'))) { talk = null; talkStop(); } }).observe(pop, {childList: true, attributes: true, attributeFilter: ['class']});
 pop.addEventListener('submit', e => {
   e.preventDefault();
   if (cur && cur.kind === 'mine') { saveMine(cur); return; }
@@ -1542,6 +1627,14 @@ document.getElementById('npAll').addEventListener('click', () => {
 });
 document.getElementById('phClose').addEventListener('click', () => phShow(false));
 document.getElementById('npClose').addEventListener('click', () => document.body.classList.remove('notes-open'));
+// Notes or My phrases comes back open if it was open when the reader was last left
+{
+  const K = META.key + '-panel', b = document.body; let was = null; try { was = localStorage.getItem(K); } catch (e) {}
+  if (was && innerWidth > 720) togglePanel(was === 'phrases');
+  const keep = () => { if (innerWidth <= 720) return; const v = b.classList.contains('notes-open') ? phView ? 'phrases' : 'notes' : ''; if (v !== was) { was = v; try { localStorage.setItem(K, v); } catch (e) {} } };
+  new MutationObserver(keep).observe(b, {attributes: true, attributeFilter: ['class']});
+  new MutationObserver(keep).observe(document.getElementById('notesPanel'), {attributes: true, attributeFilter: ['class']});
+}
 document.querySelectorAll('.np-tab').forEach(t => t.addEventListener('click', () => { tab = t.dataset.tab; panel(); }));
 npList.addEventListener('input', e => { if (e.target.id === 'keyFind') findKeys(); });
 npList.addEventListener('click', e => {
@@ -1576,6 +1669,7 @@ document.fonts && document.fonts.ready.then(() => layoutIcons());
 (async () => {
   const store = document.getElementById('storeNote');
   if (!window.claude || !claude.use) { loadLocal(); store.textContent = 'Notes are saved in this browser only.'; render(); return; }
+  claude.use('dictation').then(setDict).catch(() => {});
   claude.use('sample').then(s => { sample = s; document.body.classList.toggle('can-ask', !!s); }).catch(() => {});
   let u = null, d = null;
   try { [u, d] = await Promise.all([claude.use('user'), claude.use('db')]); } catch (e) {}
@@ -1690,7 +1784,7 @@ let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(showBm
   const tip = document.getElementById('whoTip'); let cur = null;
   const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const wi = document.getElementById('whoImgs'), WI = wi ? JSON.parse(wi.textContent) : {};
-  document.querySelectorAll('.whoentry[data-wk]').forEach(p => { if (WI[p.dataset.wk]) { const im = new Image(); im.className = 'whoimg'; im.src = WI[p.dataset.wk]; im.alt = ''; p.prepend(im); } });
+  document.querySelectorAll('.whoentry[data-wk],.wp-en[data-wk]').forEach(p => { if (WI[p.dataset.wk]) { const im = new Image(); im.className = 'whoimg'; im.src = WI[p.dataset.wk]; im.alt = ''; p.prepend(im); } });
   function show(el){ cur = el; const k = el.dataset.kick || META.whoKicker; const im = el.dataset.wk && WI[el.dataset.wk];
     tip.innerHTML = (im ? '<img class="tipimg" alt="" src="' + im.replace(/"/g, '%22') + '">' : '') + (k ? '<b>' + esc(k) + '</b>' : '') + esc(el.dataset.who);
     tip.classList.add('show'); const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
@@ -1724,31 +1818,36 @@ document.addEventListener('click', e => {
 });
 </script>
 <script>
-// timeline and map: each opens from the top bar in its own window; drag the title bar to move it,
+// who's who, timeline and map: each opens from the top bar in its own window; drag the title bar to move it,
 // drag the corner to resize it; × or Esc closes it; any [data-go] jumps to that passage
 (function(){
   const panel = document.getElementById('xPanel'); if (!panel) return;
   const KEY = 'xwin:' + (window.META && META.key || location.pathname);
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
-  let z = 49;
+  // the arrangement (place, size, which windows are open, which is in front) is kept for each browser,
+  // separately for small, medium and large page widths, so a narrow page doesn't disturb a big screen's
+  const size = () => innerWidth <= 700 ? 'xs' : innerWidth < 1100 ? 's' : innerWidth < 1800 ? 'm' : 'l';
+  let all = {}, old = {}; try { all = JSON.parse(localStorage.getItem(KEY + ':2') || '{}'); old = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  let at = size(), saved = all[at] = all[at] || {...old};
+  const save = () => { if (at === 'xs') return; try { localStorage.setItem(KEY + ':2', JSON.stringify(all)); } catch (e) {} };
+  const keepOpen = () => { saved._open = [...panel.querySelectorAll('.xwin.show')].sort((a, b) => a.style.zIndex - b.style.zIndex).map(w => w.dataset.x); save(); };
   const win = name => panel.querySelector('.xwin[data-x="' + name + '"]');
-  function front(w){ w.style.zIndex = ++z; }
+  function front(w){ window.__front(w); keepOpen(); }
+  const isFront = w => window.__frontOrder[window.__frontOrder.length - 1] === w;
   function placeWin(w){ const s = saved[w.dataset.x];
     if (s) { w.style.left = Math.min(innerWidth - 80, Math.max(0, s.l)) + 'px'; w.style.top = Math.min(innerHeight - 50, Math.max(0, s.t)) + 'px';
              w.style.right = 'auto'; w.style.width = s.w + 'px'; w.style.height = s.h + 'px'; }
     else if (!w.style.left) { w.style.right = 'auto';   // first time: the timeline at the right, the map at the left, so both can be open
-             const left = w.dataset.x === 'map' ? 16 : innerWidth - Math.min(480, innerWidth - 20) - 24;
-             w.style.left = Math.max(10, left) + 'px'; w.style.top = '80px'; } }
+             const pp = {people: 40, help: 80}[w.dataset.x] || 0, left = w.dataset.x === 'map' ? 16 : innerWidth - Math.min(480, innerWidth - 20) - 24 - pp;
+             w.style.left = Math.max(10, left) + 'px'; w.style.top = 80 + pp + 'px'; } }
   function open(name){ const w = win(name); if (!w) return; if (!w.classList.contains('show')) { placeWin(w); w.classList.add('show'); } front(w); if (name === 'timeline') here(); }
-  function close(w){ w.classList.remove('show'); }
-  function remember(w){ const r = w.getBoundingClientRect(); if (!r.width) return;
+  function close(w){ w.classList.remove('show'); keepOpen(); }
+  function remember(w){ const r = w.getBoundingClientRect(); if (!r.width || size() !== at) return;
     saved[w.dataset.x] = {l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height)}; save(); }
-  document.querySelectorAll('[data-xopen]').forEach(b => b.onclick = () => { const w = win(b.dataset.xopen);
-    if (w && w.classList.contains('show') && +w.style.zIndex === z) close(w); else open(b.dataset.xopen); });
+  document.querySelectorAll('[data-xopen]').forEach(b => b.onclick = () => { document.body.classList.remove('menu-open'); const w = win(b.dataset.xopen);
+    if (w && w.classList.contains('show') && isFront(w)) close(w); else open(b.dataset.xopen); });
   panel.querySelectorAll('.xwin').forEach(w => {
     w.querySelector('.xwin-x').onclick = () => close(w);
-    w.addEventListener('pointerdown', () => front(w));
+    w.addEventListener('pointerdown', () => { if (!isFront(w)) front(w); });
     const bar = w.querySelector('.xwin-bar');
     bar.addEventListener('pointerdown', e => { if (e.target.closest('button') || innerWidth <= 700) return;
       const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; bar.setPointerCapture(e.pointerId);
@@ -1761,11 +1860,22 @@ document.addEventListener('click', e => {
   addEventListener('keydown', e => { if (e.key !== 'Escape') return;
     const open_ = [...panel.querySelectorAll('.xwin.show')]; if (!open_.length) return;
     close(open_.sort((a, b) => b.style.zIndex - a.style.zIndex)[0]); e.stopPropagation(); }, true);
+  // come back to the same arrangement: on opening the page, and when the page's width changes class
+  const back = () => { if (at !== 'xs') (saved._open || []).slice().forEach(open); };
+  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (size() === at) return;
+    const was = [...panel.querySelectorAll('.xwin.show')]; at = size(); const known = all[at]; saved = all[at] = known || {};
+    was.forEach(w => { w.classList.remove('show'); for (const k of ['left', 'top', 'width', 'height', 'right']) w.style[k] = ''; });
+    if (at === 'xs') return; if (known && known._open) back(); else was.sort((a, b) => a.style.zIndex - b.style.zIndex).forEach(w => open(w.dataset.x)); }, 350); });
   function go(pid){ const el = document.getElementById(pid); if (!el) return;
     if (window.__route) window.__route(el);
     setTimeout(() => { el.scrollIntoView({block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 60);
     if (innerWidth <= 700) panel.querySelectorAll('.xwin.show').forEach(close); }
   panel.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+  // who's who: find a name or a word
+  const find = document.getElementById('wpFind');
+  if (find) find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let any = false;
+    panel.querySelectorAll('.wp-g').forEach(g => { let n = 0; g.querySelectorAll('.wp-en').forEach(p => { p.hidden = !!q && !p.textContent.toLowerCase().includes(q); if (!p.hidden) n++; }); g.hidden = !n; if (n) any = true; });
+    panel.querySelector('.wp-none').hidden = any; });
   // timeline: mark the events from the part being read
   function here(){ const cur = window.__curChap && window.__curChap(); panel.querySelectorAll('.tl-ev').forEach(ev => {
     const el = document.getElementById(ev.dataset.go); ev.classList.toggle('here', !!(cur && el && cur.contains(el))); }); }
@@ -1800,6 +1910,7 @@ document.addEventListener('click', e => {
   }
   panel.querySelectorAll('.pt,[data-place]').forEach(g => { const i = +(g.dataset.i ?? g.dataset.place);
     g.addEventListener('click', () => place(i)); g.addEventListener('keydown', e => { if (e.key === 'Enter') place(i); }); });
+  back();
 })();
 </script>
 <script>

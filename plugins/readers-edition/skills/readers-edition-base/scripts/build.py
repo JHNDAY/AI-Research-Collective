@@ -292,6 +292,21 @@ def find_pid(q):
                 if q in _norm(x['t']): return f'ch{n_}-s{si}-p{pi}'
     return None
 xbtns, xtabs, xpanes = [], [], []
+# the who's who in a window of its own, so it can stay open beside the text
+WHO_BTN = ''
+if W and any(g.get('entries') for g in W.get('groups', [])):
+    WHO_BTN = W.get('button') or {'CHARACTER': 'Characters', 'PERSON': 'People', 'TERM': 'Key terms'}.get(W.get('kicker', ''), W.get('title', "Who's who"))
+    rows = ['<div class="wp-top"><input type="search" id="wpFind" placeholder="Find a name or word" aria-label="Find a name or word"></div>']
+    for gi, g in enumerate(W['groups']):
+        ents = []
+        for ei, en in enumerate(g.get('entries', [])):
+            d_, _, h_ = (en.get('desc') or '').partition('In history: ')
+            wk = f'w{gi}-{ei}'
+            ents.append('<div class="wp-en"' + (f' data-wk="{wk}"' if wk in WIMG else '') + f'><b class="wp-n">{e(en["name"])}</b>' + (f'<p>{e(d_.strip())}</p>' if d_.strip() else '')
+                        + (f'<p class="wp-h"><b>In history:</b> {e(h_.strip())}</p>' if h_.strip() else '') + '</div>')
+        if ents and g.get('window', True): rows.append('<div class="wp-g">' + (f'<h4>{e(g["name"])}</h4>' if g.get('name') else '') + ''.join(ents) + '</div>')
+    xbtns.append(f'  <button class="tbtn" data-xopen="people" title="{a(WHO_BTN)}: who or what is who, in a window beside the text">&#128101;<span class="hide-sm"> {e(WHO_BTN)}</span></button>')
+    xpanes.append('<div class="xp-pane" data-x="people">' + ''.join(rows) + '<p class="wp-none" hidden>Nothing here matches that.</p></div>')
 if TL.get('events'):
     rows = []
     for ev in TL['events']:
@@ -320,10 +335,25 @@ if PL.get('items'):
     xbtns.append(f'  <button class="tbtn" data-xopen="map" title="{a(title)}: places in the text">&#9873;<span class="hide-sm"> {e(title)}</span></button>')
     xpanes.append(f'<div class="xp-pane" data-x="map">{svg}<div class="map-card"><p>Choose a place on the map or in the list to see where the text mentions it.</p></div><div class="map-list">{lst}</div>'
                   + (f'<p class="tl-x" style="margin-top:12px">{e(PL["note"])}</p>' if PL.get('note') else '') + '</div>')
+# how to use the reader: a window too, so the directions take no room on the page
+_u, _s, _k = e(UNIT.lower()), e(plural(SUNIT).lower()), e(M.get('kind') or 'book')
+_h = [('Getting around', [f'Choose any {_u} to see its opening and a list of its {_s}; choose a section to read just that section.',
+         'Use the ← and → keys, or the links at the bottom, to move to the previous or next section.',
+         '<b>&#128278; Mark</b> bookmarks the line you are reading. After you go elsewhere, <b>&#8617; Return</b> brings you back to it.']),
+      ('Making it comfortable', ['<b>A−</b> and <b>A+</b> change the size of the text. <b>Spacing</b> moves the lines closer together or further apart. <b>☾</b> switches to dark mode.',
+         '<b>&#9711; Focus</b> (or the F key) hides everything but the text; press F or Esc to come back.']),
+      ('Asking Claude', ['Select any words and choose <b>Ask Claude</b>, then type your question. Where the <b>Speak</b> button shows, you can say it instead: wait for the green SPEAK NOW.',
+         '<b>Keep as margin note</b> saves the answer: the passage is underlined and a small icon appears in the margin.',
+         f'The <b>Ask</b> button at the top asks about the {_u} you are reading.']),
+      ('Your own notes and phrases', ['Select words and choose <b>Annotate</b> to write a note. Your notes are marked in navy with a pen, Claude’s in gold with a quill. <b>Notes</b> at the top lists them all.',
+         f'Choose <b>Key phrase</b> to save the words to your phrase book. The keyword is this {_k}’s title unless you change it. <b>My phrases</b> at the top lists the ones from this {_k}; while words are selected it reads <b>+ My phrases</b> and saves them in one press.'])]
+_w = [n for n, on in ((WHO_BTN, WHO_BTN), (TL.get('title') or 'Timeline', TL.get('events')), (PL.get('title') or 'Map', PL.get('items'))) if on]
+_h.append(('Windows', [(f'<b>{"</b>, <b>".join(e(n) for n in _w)}</b> and these directions each open in a window. ' if _w else '') + 'Drag a window’s title bar to move it and its bottom-right corner to resize it. × or Esc closes it. The windows you leave open come back in the same places next time, in the same browser.']))
+xpanes.append('<div class="xp-pane" data-x="help"><div class="hp">' + ''.join(f'<h4>{t_}</h4>' + ''.join(f'<p>{x_}</p>' for x_ in ps_) for t_, ps_ in _h) + '</div></div>')
 xpanel = ''
 if xpanes:
-    # the timeline and the map each open in their own window, which the reader can move and resize
-    titles = {'timeline': (TL.get('title') or 'Timeline'), 'map': (PL.get('title') or 'Map')}
+    # the who's who, the timeline and the map each open in their own window, which the reader can move and resize
+    titles = {'help': 'How to use this reader', 'people': WHO_BTN, 'timeline': (TL.get('title') or 'Timeline'), 'map': (PL.get('title') or 'Map')}
     wins = []
     for pane in xpanes:
         x = re.search(r'data-x="(\w+)"', pane).group(1)

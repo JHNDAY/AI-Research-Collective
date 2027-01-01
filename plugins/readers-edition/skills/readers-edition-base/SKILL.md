@@ -14,6 +14,8 @@ The reader has:
 - a sidebar of units and sections
 - **Ask Claude** on any selected passage; answers can be kept as margin notes
 - **Annotate** for the reader's own notes
+- **How to use this reader** (in the sidebar and on the contents page) opens the directions in a movable, resizable window. All windows left open (Characters, Timeline, Map, My phrases, directions) come back in the same places next time in that browser, with separate arrangements for narrow and wide pages
+- **Speak** in the Ask Claude and My note pop-ups: the reader talks and the words appear in the box, to correct before sending. It uses the `dictation` capability, which works in Chrome, Edge and the Claude desktop app's main window; elsewhere the button stays hidden
 - **Key phrase** saves the selected words to the reader's **Phrase Reference** page (My phrases) and keeps a copy in this reader. The keyword box is filled in with the document's title; the reader can change it before pressing Enter. The source is the full title, author and year followed by the description (`about`). **My phrases** in the top bar lists them alphabetically with a find box; **Copy all for Claude's memory** copies a request to paste into a Claude chat, because the page can't write to Claude's memory itself. Each reader keeps its own list. A phrase can run over several paragraphs, and verse keeps its line breaks. For plays, readers-edition-play also records the speaker, act and scene, and the names in an exchange (it sets `window.READER_PHRASES = {speakers: true}` through its `js`)
 - **My phrases** button in the top bar: lists the phrases saved from this document, with a find box; choosing one goes to its passage. **All my phrases** at the bottom opens the whole phrase book. With words selected the button turns gold, reads **+ My phrases**, and saves them in one press. Saving shows only a short message; the phrase book never pops up unless a phrase could not be handed over. The list and the phrase book are windows: drag the title bar to move one, an edge or the corner to size it, double-click the title bar to put it back. The pop-up at a passage has a bar at the top to drag it by, too
 - a bookmark (Mark / Return), text size and dark mode
@@ -115,8 +117,9 @@ If a browser or screenshot tool is available, open `index.html` and check four v
 
 ### 6. Publish it as an artifact
 - Publish `index.html` and `reader.json` together as a new artifact with your artifact tool (index.html is the page; reader.json is served beside it for customizing skills). If the tool takes only one file, publish `index.html` and send `reader.json` to the user as a file. Use the title "<Title> — Reader's Edition" and the icon "book".
-- Then declare the page's capabilities: `{"db": {}, "sample": {}, "user": {}}`.
+- Then declare the page's capabilities: `{"db": {}, "sample": {}, "user": {}, "dictation": {}}`.
   - `sample` lets the page ask Claude.
+  - `dictation` runs the Speak button. An existing reader gets it by declaring these capabilities and then republishing the rebuilt page. If it is refused, leave it out; the button stays hidden.
   - `db` and `user` keep each reader's notes and bookmark private in their own account.
 
   If your artifact tool publishes and declares in one step, include them there.
@@ -133,6 +136,7 @@ In a few lines:
 - **Keep as margin note** saves an answer.
 - **Key phrase** saves the selected words to your phrase book, with the title as the keyword unless you change it.
 - **My phrases** in the top bar lists the phrases you saved from this document.
+- **Speak**, in the Ask Claude and My note boxes, types what you say.
 - **Mark** saves your place.
 - **Spacing** moves the lines closer together or further apart, to fit more or less on the screen.
 - **Focus** (or the F key) hides everything but the text; F or Esc brings the rest back.
@@ -154,7 +158,7 @@ A customizing skill (such as readers-edition-play) reshapes a finished base read
    - `chapters`: the outline and every item, as in structure.json
    - `ids`: how page elements are named. Unit i (from 1) is `#ch{i}`, its section j (from 0) is `#ch{i}-s{j}`, item k of that section is `#ch{i}-s{j}-p{k}`. A who's who page, if any, is `#ch0` and never shifts the others.
    - `stage` (`base` or `customized`), `customizations` (which customizers ran), and their stored `extras`
-2. **Work out the changes**, with its own script and Claude's judgement, and write them to a `changes.json`. What a changes file can hold is listed at the top of `scripts/customize.py`: new titles, new unit names and `kind`, a `whoswho` (people, characters, places or terms, with a page and hover cards on matching name labels), `guidance` for Ask Claude, extra `css` and `js`, and changes to single items, such as `{"k": "aside"}` to set a passage apart or `{"inline_aside": "[]"}` to set apart bracketed words inside it. It can also add a `timeline` (dated events in a movable, resizable window, each jumping to its passage) and `places` (a map drawn into the page from bundled outlines in `assets/maps/`, with no map service; each place has `lat`, `lon` and a card listing where the text mentions it). With `whoswho.link_mentions` set, the first mention of each name in every section of the running text shows its card too. For technical texts there are also `links` (cross-references such as "§ 3" or "Fig. 2" made into links), `summaries` (an "In brief" box at the top of a unit or section), `figures` (a table, an inline drawing or an image with a caption, shown after a passage), and the item kind `fig`, which folds runs of garbled figure text into one closed box.
+2. **Work out the changes**, with its own script and Claude's judgement, and write them to a `changes.json`. What a changes file can hold is listed at the top of `scripts/customize.py`: new titles, new unit names and `kind`, a `whoswho` (people, characters, places or terms, with a page and hover cards on matching name labels), `guidance` for Ask Claude, extra `css` and `js`, and changes to single items, such as `{"k": "aside"}` to set a passage apart or `{"inline_aside": "[]"}` to set apart bracketed words inside it. It can also add a `timeline` (dated events in a movable, resizable window, each jumping to its passage) and `places` (a map drawn into the page from bundled outlines in `assets/maps/`, with no map service; each place has `lat`, `lon` and a card listing where the text mentions it). The who's who also opens from the top bar in a movable, resizable window with a find box; `whoswho.button` names the button (default Characters, People or Key terms, from `kicker`), and `"window": false` on a group keeps that group on the page only. Text after "In history: " in a `desc` is set apart. With `whoswho.link_mentions` set, the first mention of each name in every section of the running text shows its card too. For technical texts there are also `links` (cross-references such as "§ 3" or "Fig. 2" made into links), `summaries` (an "In brief" box at the top of a unit or section), `figures` (a table, an inline drawing or an image with a caption, shown after a passage), and the item kind `fig`, which folds runs of garbled figure text into one closed box.
 3. **Apply and rebuild** with this skill's script:
    ```
    python3 SKILL_DIR/scripts/customize.py reader.json changes.json NAME index.html

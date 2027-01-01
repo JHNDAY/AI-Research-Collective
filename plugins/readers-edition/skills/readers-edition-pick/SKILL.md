@@ -60,7 +60,7 @@ Use the run name `pick`. That keeps any guidance, styling or script from this ru
 Open `index.html` if you can and look at the new feature only: the Map window (all places visible, zoom works, a place card lists chapters), the Timeline (clicking an event flashes its passage), or the new page and hover cards. Then confirm that what the reader already had (Characters page, speaker cards, stage directions) still works. There should be no script errors.
 
 ### 6. Republish
-Republish `index.html` and `reader.json` to the **same artifact** with the same key, so the address, notes and bookmarks stay the same. Keep the capabilities `{"db": {}, "sample": {}, "user": {}}` and leave it private. If the reader lives on GitHub Pages instead, send the new `index.html` and `reader.json` and remind the user to upload both.
+Republish `index.html` and `reader.json` to the **same artifact** with the same key, so the address, notes and bookmarks stay the same. Keep the capabilities `{"db": {}, "sample": {}, "user": {}, "dictation": {}}` and leave it private. If the reader lives on GitHub Pages instead, send the new `index.html` and `reader.json` and remind the user to upload both.
 
 ### 7. Tell the user
 In a few lines: what was added (for example, "Map of 9 places"), where to find it (the Map button in the top bar), anything left out (places that couldn't be located), and that the text, notes and bookmarks are unchanged.

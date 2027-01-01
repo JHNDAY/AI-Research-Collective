@@ -51,7 +51,7 @@ python3 BASE_DIR/scripts/customize.py reader.json play-changes.json play index.h
 Open `index.html` if you can and look at: the Characters page (`#ch0`), a scene with entrances (`#ch1-s1`), and a long speech with a stage direction inside it. Select a few lines and choose **Key phrase**: the pop-up should show the speaker, act and scene. Speaker names should be underlined with a dotted line and show a card on hover. Confirm the counts: every speaker label should have a card (`grep -c 'data-who='` equals the number of speeches).
 
 ### 5. Republish
-Republish `index.html` and `reader.json` to the same artifact as the base reader, so the address, notes and bookmark stay the same. Keep the capabilities `{"db": {}, "sample": {}, "user": {}}`. Leave it private, as with the base reader.
+Republish `index.html` and `reader.json` to the same artifact as the base reader, so the address, notes and bookmark stay the same. Keep the capabilities `{"db": {}, "sample": {}, "user": {}, "dictation": {}}`. Leave it private, as with the base reader.
 
 ### 6. Tell the user
 In a few lines: the Characters page is first in the contents, speaker names show who they are on hover or tap, stage directions are in italics, Ask Claude now explains lines and staging, and **Key phrase** saves a line or an exchange under a keyword with its speaker, act and scene. Mention anything that didn't fit, for example stage directions without brackets, which this customizer can't detect yet.
