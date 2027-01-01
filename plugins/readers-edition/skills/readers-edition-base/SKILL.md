@@ -17,6 +17,7 @@ The reader has:
 - **Key phrase** saves the selected words to the reader's **Phrase Reference** page (My phrases) and keeps a copy in this reader. The keyword box is filled in with the document's title; the reader can change it before pressing Enter. The source is the full title, author and year followed by the description (`about`). **My phrases** in the top bar lists them alphabetically with a find box; **Copy all for Claude's memory** copies a request to paste into a Claude chat, because the page can't write to Claude's memory itself. Each reader keeps its own list. A phrase can run over several paragraphs, and verse keeps its line breaks. For plays, readers-edition-play also records the speaker, act and scene, and the names in an exchange (it sets `window.READER_PHRASES = {speakers: true}` through its `js`)
 - **My phrases** button in the top bar: lists the phrases saved from this document, with a find box; choosing one goes to its passage. **All my phrases** at the bottom opens the whole phrase book. With words selected the button turns gold, reads **+ My phrases**, and saves them in one press. Saving shows only a short message; the phrase book never pops up unless a phrase could not be handed over. The list and the phrase book are windows: drag the title bar to move one, an edge or the corner to size it, double-click the title bar to put it back. The pop-up at a passage has a bar at the top to drag it by, too
 - a bookmark (Mark / Return), text size and dark mode
+- a **Spacing** button (Tightest, Closer, Normal, Wider) that sets the line spacing in the text and the pop-ups; the line being read stays in place, and the choice is remembered in that browser. In CSS a customizer adds, use `var(--lh)` for line height and multiply paragraph gaps by `var(--pg)` so they follow it
 - **Focus**, a distraction-free mode that hides everything but the text (F key toggles, Esc leaves)
 - text set the way the document sets it: verse and speeches keep their line breaks, recurring name labels (speaker names, interviewers) are shown as small-caps labels, lists and code blocks are kept
 - a **Feedback** link (top bar and footer) that opens a feedback page; each submission becomes a row in the skill owner's Google Sheet
@@ -133,6 +134,7 @@ In a few lines:
 - **Key phrase** saves the selected words to your phrase book, with the title as the keyword unless you change it.
 - **My phrases** in the top bar lists the phrases you saved from this document.
 - **Mark** saves your place.
+- **Spacing** moves the lines closer together or further apart, to fit more or less on the screen.
 - **Focus** (or the F key) hides everything but the text; F or Esc brings the rest back.
 - The **Ask** button at the top asks about the whole chapter.
 - **Feedback** (top bar or footer) opens a short form in a new tab, if feedback is set up.
