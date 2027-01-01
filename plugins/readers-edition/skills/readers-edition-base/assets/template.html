@@ -137,7 +137,7 @@ footer.credit{max-width:760px;margin:40px auto 0;padding-top:16px;border-top:3px
   header.mast h1{font-size:2.1em}
   .topbar .brand small{display:none}
 }
-@media (max-width:560px){.topbar{gap:4px;padding:10px 8px}.topbar .brand{display:none}.tbtn{padding:0 7px;min-width:36px}.hide-sm{display:none}}
+@media (max-width:560px){.topbar{gap:4px;padding:10px 8px;flex-wrap:wrap}.tbtn{flex:none}.topbar .brand{display:none}.tbtn{padding:0 7px;min-width:36px}.hide-sm{display:none}}
 
 /* bookmark ribbon */
 .tbtn[hidden]{display:none}
@@ -149,6 +149,32 @@ footer.credit{max-width:760px;margin:40px auto 0;padding-top:16px;border-top:3px
 #bmRibbon.flash,#bmBand.flash{animation:bmflash 1.8s ease}
 @keyframes bmflash{0%,35%{opacity:.2}50%{opacity:1}65%{opacity:.3}100%{opacity:1}}
 @media (max-width:980px){#bmRibbon{left:-19px;width:13px;height:22px}}
+
+/* ---------- key phrases ---------- */
+:root{--key:#2c6a4c}
+body.dark{--key:#8fcfae}
+.anno.mine.phrase{border-bottom-color:var(--key)}
+.anno-sup.mine.phrase{background:var(--key);color:var(--paper)}
+.anno-sup.mine.phrase.temp{background:transparent;color:var(--key);border:1px dashed var(--key)}
+.mnote.mine.phrase{border-color:var(--key);color:var(--key)}
+.mnote.mine.phrase b{background:var(--key);color:var(--paper)}
+.mnote.mine.phrase:hover,.mnote.mine.phrase.lit{background:var(--key);color:var(--paper)}
+#pop.mine.phrase{border-color:var(--key)}
+#pop.mine.phrase .pop-quote{border-left-color:var(--key);max-height:13em;font-style:normal;color:var(--ink)}
+#pop.phrase .who,.kept.mine.phrase{color:var(--key)}
+#keyIn,#keyFind{width:100%;box-sizing:border-box;min-height:46px;padding:0 12px;border:1px solid var(--rule);border-radius:9px;background:var(--cream);color:var(--ink);font:400 18px "Source Serif 4",serif}
+#keyIn:focus,#keyFind:focus{outline:2px solid var(--key);outline-offset:1px}
+#pop.phrase .pop-body{min-height:0}
+.keyword{font-size:1.15em;font-weight:700;color:var(--key)}
+.np-item.mine.phrase{border-left-color:var(--key)}
+.np-item.phrase .meta.mine{color:var(--muted);font-weight:400}
+.np-item.phrase .k{font-size:18px;font-weight:700;color:var(--key)}
+.np-item.phrase .a{-webkit-line-clamp:14;white-space:pre-line}
+#pop.phrase .pop-quote{white-space:pre-line}
+#pop.phrase .pop-quote .cite{display:block;margin-top:6px;font-size:.88em;color:var(--muted)}
+.np-keys{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.np-filter{flex-wrap:wrap}
+@media (max-width:480px){#askFloat .sb{padding:0 9px!important;font-size:14px!important;gap:5px!important}}
 
 /* ---------- annotations ---------- */
 .anno.mine{border-bottom-color:var(--navy-2)}
@@ -194,7 +220,8 @@ body.dark .np-filter button.on{background:var(--gold);color:#14284b;border-color
 #askFloat.show{display:inline-flex}
 #askFloat .sb{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border:0;border-radius:20px;background:transparent;color:inherit;font:600 16px "Source Serif 4",serif;cursor:pointer}
 #askFloat .sb:hover,#askFloat .sb:focus-visible{background:rgba(255,255,255,.14);outline:none}
-#askFloat .sb-note{border-left:1px solid rgba(255,255,255,.25);border-radius:0 20px 20px 0}
+#askFloat .sb-note{border-left:1px solid rgba(255,255,255,.25);border-radius:0}
+#askFloat .sb-key{border-left:1px solid rgba(255,255,255,.25);border-radius:0 20px 20px 0}
 #askFloat .sb-ask{border-radius:20px 0 0 20px}
 body:not(.can-ask) #askFloat .sb-ask{opacity:.6}
 #askFloat svg{width:18px;height:18px}
@@ -202,6 +229,11 @@ body:not(.can-ask) #askFloat .sb-ask{opacity:.6}
 #pop{position:absolute;z-index:50;width:min(560px,calc(100vw - 24px));background:var(--paper);color:var(--ink);border:1px solid var(--gold);
   border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.28);display:none;flex-direction:column;max-height:min(78vh,700px);font-size:var(--fs);line-height:1.7}
 #pop.show{display:flex}
+.pop-bar,.ph-head,#notesPanel.ph-view .np-head{cursor:move;user-select:none;touch-action:none}
+.pop-bar{flex:none;height:26px;border-radius:13px 13px 0 0;background:#14284b radial-gradient(circle,#e0b65c 1.7px,transparent 2.1px) center/9px 9px repeat-x;background-clip:padding-box}
+.pop-bar:hover{background-color:#23407a}
+#pop.full .pop-bar{display:none}
+@media (max-width:720px){.pop-bar{display:none}}
 #pop.center{position:fixed;left:50%!important;top:84px!important;transform:translateX(-50%)}
 .pop-head{display:flex;gap:10px;align-items:flex-start;padding:14px 16px 6px}
 .pop-quote{flex:1;font-style:italic;color:var(--muted);font-size:.88em;max-height:4.8em;overflow-y:auto;border-left:3px solid var(--gold);padding-left:10px}
@@ -259,6 +291,40 @@ body:not(.can-ask) .askonly{opacity:.6}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--navy);color:#f4ecd6;padding:10px 18px;border-radius:10px;
   font-size:15px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+/* My phrases button: lists the phrases saved from this document; with words selected, saves them */
+#phBtn .nb-s,body.has-sel #phBtn .nb-n{display:none}
+body.has-sel #phBtn .nb-s{display:inline}
+#npAll{display:none}
+#notesPanel.ph-view .np-tabs,#notesPanel.ph-view .np-filter,#notesPanel.ph-view #copyAll{display:none}
+#notesPanel.ph-view #npAll{display:inline-block}
+body.has-sel #phBtn{background:var(--gold);color:#14284b;border-color:var(--gold)}
+#phPanel{position:fixed;right:18px;bottom:18px;z-index:55;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 12px);display:none;flex-direction:column;
+  background:var(--paper);color:var(--ink);border:2px solid var(--gold);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28);overflow:hidden}
+/* once in use it stays on the page unseen, because the phrase book inside only works while it is laid out on screen */
+#phPanel.live{display:flex;height:min(70vh,640px);opacity:0;pointer-events:none;z-index:-1}
+#phPanel.show{display:flex;opacity:1;pointer-events:auto;z-index:55}
+#phPanel:has(#phBook:empty){height:auto!important}
+/* My phrases is a window of its own: drag its title to move it, its edges or corner to size it */
+#notesPanel.ph-view{top:80px;right:18px;bottom:auto;z-index:56;height:min(76vh,720px);max-height:calc(100vh - 12px);border:2px solid var(--gold);border-radius:14px;overflow:hidden;
+  box-shadow:0 10px 34px rgba(0,0,0,.28);transform:none;transition:none;visibility:hidden}
+body.notes-open #notesPanel.ph-view{visibility:visible}
+#notesPanel.ph-view .np-head{background:#14284b;padding:8px 8px 8px 16px}
+#notesPanel.ph-view .np-head h3,#notesPanel.ph-view .np-head button{color:#f4ecd6}
+.fw{position:absolute;z-index:4;touch-action:none;display:none}
+#phPanel.show .fw,#notesPanel.ph-view .fw{display:block}
+.fw-l,.fw-r{top:48px;bottom:20px;width:9px;cursor:ew-resize}.fw-l{left:0}.fw-r{right:0}
+.fw-b{left:20px;right:26px;bottom:0;height:9px;cursor:ns-resize}
+.fw-rb{right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 55%,var(--gold) 55% 62%,transparent 62% 72%,var(--gold) 72% 79%,transparent 79%)}
+.fw-l:hover,.fw-r:hover,.fw-b:hover{background:var(--gold);opacity:.55}
+.np-foot{padding-right:28px!important}
+#phSay:empty{display:none}
+#phPanel .ph-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#14284b;color:#f4ecd6;padding:8px 8px 8px 16px;font:600 18px "Source Serif 4",serif}
+#phPanel .ph-head button{color:inherit}
+#phSay{margin:0;padding:12px 16px;font:600 17px/1.4 "Source Serif 4",serif}
+#phHelp{padding:0 16px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:16px}#phHelp[hidden]{display:none}
+#phBook{overflow:auto;flex:1 1 auto;min-height:0}
+@media (min-width:721px){#phPanel,#notesPanel.ph-view{border-bottom-right-radius:3px}}
+@media (max-width:720px){#phPanel{right:12px;bottom:12px}#notesPanel.ph-view{top:auto;right:12px;bottom:12px;width:calc(100vw - 24px)}#phPanel .fw,#notesPanel .fw{display:none!important}}
 @media (max-width:720px){
   #pop{position:fixed;left:0!important;right:0;bottom:0;top:auto!important;width:100%;border-radius:16px 16px 0 0;max-height:75vh;transform:none}
   #pop.center{transform:none}
@@ -306,7 +372,7 @@ html.focus-on{scroll-padding-top:20px}
   font:600 14px "Source Serif 4",serif;border-radius:8px;height:34px;padding:0 12px;cursor:pointer;opacity:.35;transition:opacity .2s}
 #focusExit:hover,#focusExit:focus-visible{opacity:1}
 body.focus #focusExit{display:block}
-@media print{#pop,#askFloat,#notesPanel,#margin,.topbar,.sidebar,#toTop,.prevnext{display:none!important}body{background:#fff;font-size:12pt}main{padding:0}}
+@media print{#pop,#askFloat,#notesPanel,#margin,.topbar,.sidebar,#toTop,.prevnext,#phPanel{display:none!important}body{background:#fff;font-size:12pt}main{padding:0}}
 /* set-apart text (stage directions, editors' notes, captions) and the who's who */
 p.aside,.aside-in{font-style:italic;color:var(--muted)}
 p.aside{font-size:.95em;margin:.6em 0 1em}
@@ -398,6 +464,7 @@ p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,mono
   <button class="tbtn askonly" id="chapAsk" title="Ask Claude about the {{UNIT_LC}} you are reading">Ask</button>
 {{EXPLORE_BTNS}}
   <button class="tbtn" id="notesBtn" title="Your margin notes and recent questions">Notes <span id="notesCount">0</span></button>
+  <button class="tbtn" id="phBtn" title="Phrases you saved from this {{KIND_LC}}. With words selected: save them"><span class="nb-n">My phrases <span id="phCount">0</span></span><span class="nb-s">+ My phrases</span></button>
   <button class="tbtn" id="bmSet" title="Bookmark the spot you are reading now">&#128278;<span class="hide-sm"> Mark</span></button>
   <button class="tbtn" id="bmGo" hidden title="Return to your bookmark">&#8617;<span class="hide-sm"> Return</span></button>
   <button class="tbtn" id="focusBtn" title="Distraction-free reading: hide everything but the text (F)" aria-pressed="false">&#9711;<span class="hide-sm"> Focus</span></button>
@@ -416,7 +483,7 @@ p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,mono
       Choose any {{UNIT_LC}} to see its opening and a list of its {{SECS_LC}}; choose a section to read just that section. Use ← and → keys, or the links at the bottom, to move to the previous or next section.<br><br>
       <b>&#128278; Mark</b> bookmarks the line you are reading; after jumping elsewhere, <b>&#8617; Return</b> brings you back to it.<br><br>
       <b>&#9711; Focus</b> (or the F key) hides everything but the text; press F or Esc to come back.<br><br>
-      Select any words, then choose <b>Ask Claude</b> or <b>Annotate</b> to write your own note.
+      Select any words, then choose <b>Ask Claude</b>, <b>Annotate</b> to write your own note, or <b>Key phrase</b> to save the words to My phrases, your phrase book. The keyword is this {{KIND_LC}}’s title unless you change it. <b>My phrases</b> in the top bar lists the ones from this {{KIND_LC}}; while words are selected it reads <b>+ My phrases</b> and saves them in one press.
     </div>
   </aside>
 
@@ -431,7 +498,7 @@ p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,mono
         <div class="reading-time" id="readTime"></div>
         <nav class="chapgrid" aria-label="{{UNITS}}">{{GRID}}</nav>
         <div class="howask"><b style="color:var(--gold)">Ask Claude in the margin.</b> Select any words and choose <b>Ask Claude</b>, then type your comment or question.
-        The answer opens in a pop-up. To write your own note instead, choose <b>Annotate</b>; your notes are marked in navy with a pen, Claude’s in gold with a quill. Choose <b>Keep as margin note</b> to save an answer: the passage is underlined and a small icon appears in the margin. The <b>Ask</b> button at the top asks about the {{UNIT_LC}} you are reading.</div>
+        The answer opens in a pop-up. To write your own note instead, choose <b>Annotate</b>; your notes are marked in navy with a pen, Claude’s in gold with a quill. To collect a passage worth reusing, choose <b>Key phrase</b>: it goes to My phrases with the title as its keyword, which you can change, and is also listed under <b>My phrases</b> in the top bar. Choose <b>Keep as margin note</b> to save an answer: the passage is underlined and a small icon appears in the margin. The <b>Ask</b> button at the top asks about the {{UNIT_LC}} you are reading.</div>
       </header>
 {{BODY}}
       <nav class="prevnext hide" id="viewnav"></nav>
@@ -447,14 +514,16 @@ p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,mono
 </div>
 <button id="toTop" aria-label="Back to top">↑</button>
 <button id="focusExit" title="Leave distraction-free mode (Esc or F)">Exit focus</button>
-<div id="askFloat" role="toolbar" aria-label="Selected text"><button type="button" class="sb sb-ask" data-k="ask" title="Ask Claude about the selected text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 4-13 11l-2 5"/><path d="M7 15c4 0 8-2 10-6"/><path d="M5 20h6"/></svg>Ask Claude</button><button type="button" class="sb sb-note" data-k="note" title="Write or paste your own note on the selected text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Annotate</button></div>
+<div id="askFloat" role="toolbar" aria-label="Selected text"><button type="button" class="sb sb-ask" data-k="ask" title="Ask Claude about the selected text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 4-13 11l-2 5"/><path d="M7 15c4 0 8-2 10-6"/><path d="M5 20h6"/></svg>Ask Claude</button><button type="button" class="sb sb-note" data-k="note" title="Write or paste your own note on the selected text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Annotate</button><button type="button" class="sb sb-key" data-k="phrase" title="Save the selected text to My phrases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3"/><path d="M16 7l3 3"/></svg>Key phrase</button></div>
 <div id="pop" role="dialog" aria-label="Margin note"></div>
 <aside id="notesPanel" aria-label="Notes">
   <div class="np-head"><h3>Notes</h3><button class="pop-x" id="npClose" aria-label="Close notes">×</button></div>
   <div class="np-tabs"><button class="np-tab on" data-tab="kept">Margin notes</button><button class="np-tab" data-tab="recent">Recent questions</button></div>
   <div class="np-list" id="npList"></div>
-  <div class="np-foot"><span id="storeNote">Loading your notes…</span><button class="btn" id="copyAll">Copy all</button></div>
+  <div class="np-foot"><span id="storeNote">Loading your notes…</span><button class="btn" id="copyAll">Copy all</button><button class="btn" id="npAll" title="Your whole phrase book, from every book">All my phrases</button></div>
 </aside>
+<section id="phPanel" role="dialog" aria-label="All my phrases" aria-hidden="true" inert><div class="ph-head"><span>All my phrases</span><button type="button" class="pop-x" id="phClose" aria-label="Close My phrases">×</button></div>
+  <p id="phSay" role="status"></p><div id="phHelp" hidden></div><div id="phBook"></div></section>
 <div id="toast"></div>
 {{EXPLORE_PANEL}}
 
@@ -629,6 +698,8 @@ let full = false; try { full = localStorage.getItem(META.key + '-popfull') === '
 const GROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const SHRINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const KEYI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3"/><path d="M16 7l3 3"/></svg>';
+const isPh = n => n.kind === 'mine' && !!n.phrase;
 const QUILL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 4-13 11l-2 5"/><path d="M7 15c4 0 8-2 10-6"/><path d="M5 20h6"/></svg>';
 
 /* ---------- text model: each paragraph as plain text ---------- */
@@ -658,16 +729,59 @@ function selInfo() {
   if (!sel.rangeCount || sel.isCollapsed) return null;
   const r = sel.getRangeAt(0);
   const sn = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode;
-  const host = sn && sn.closest && sn.closest('.ah');
+  let host = sn && sn.closest && sn.closest('.ah');
+  if (!host && sn && sn.closest && sn.closest('.lbl') && page.contains(sn)) host = hosts().find(h => h.offsetParent && r.intersectsNode(h));
   if (!host || !page.contains(host)) return null;
   const txt = hostText(host);
-  let s = toOff(host, r.startContainer, r.startOffset);
+  let s = host.contains(r.startContainer) ? toOff(host, r.startContainer, r.startOffset) : 0;
   let e = host.contains(r.endContainer) ? toOff(host, r.endContainer, r.endOffset) : txt.length;
   while (s < e && /\s/.test(txt[s])) s++;
   while (e > s && /\s/.test(txt[e - 1])) e--;
   if (e - s < 2) return null;
-  return {pid: host.id, start: s, end: e, anchor: txt.slice(s, e), rect: r.getBoundingClientRect()};
+  return {pid: host.id, start: s, end: e, anchor: txt.slice(s, e), rect: r.getBoundingClientRect(), parts: partsOf(r)};
 }
+
+/* ---------- key phrases: the exact words, with verse lines kept ----------
+   A customizer for plays sets window.READER_PHRASES = {speakers: true}: phrases then also record who is
+   speaking, and an exchange between characters is saved with each speaker's name. */
+const PH = () => window.READER_PHRASES || {};
+function partsOf(r) {
+  return hosts().filter(h => h.offsetParent && r.intersectsNode(h)).map(h => {
+    const t = hostText(h);
+    let s = h.contains(r.startContainer) ? toOff(h, r.startContainer, r.startOffset) : 0;
+    let e = h.contains(r.endContainer) ? toOff(h, r.endContainer, r.endOffset) : t.length;
+    while (s < e && /\s/.test(t[s])) s++;
+    while (e > s && /\s/.test(t[e - 1])) e--;
+    return {pid: h.id, start: s, end: e, anchor: t.slice(s, e)};
+  }).filter(p => p.end > p.start);
+}
+function speakerOf(h) {
+  for (let n = h.previousElementSibling; n; n = n.previousElementSibling) {
+    if (n.classList.contains('lbl')) return clean(n.textContent);
+    if (!n.classList.contains('ah')) return '';
+  }
+  return '';
+}
+const nameCase = t => t !== t.toUpperCase() ? t : t.toLowerCase().replace(/[a-zà-ÿ’']+/g, (w, i) =>
+  i && /^(of|the|and|to|a|an|de|du)$/.test(w) ? w : i && /^(i{1,3}|iv|vi{0,3})$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1));
+function placeIn(host) {
+  const ch = host.closest('.chap'), sn = host.closest('.sec') && host.closest('.sec').querySelector('h2 .secnum');
+  const n = sn && (sn.textContent.match(/[\dIVXLC]+/g) || []).pop();
+  return ch && ch.dataset.num && n ? META.unit + ' ' + ch.dataset.num + ', ' + META.secUnit + ' ' + n : sectionOf(host);
+}
+function phraseOf(parts) {
+  const rows = parts.map(p => {
+    const h = document.getElementById(p.pid), verse = h.classList.contains('verse');
+    return {aside: h.classList.contains('aside'), who: PH().speakers && !h.classList.contains('aside') ? speakerOf(h) : '',
+      t: verse ? p.anchor.split('\n').map(clean).filter(Boolean).join('\n') : clean(p.anchor)};
+  });
+  const names = [...new Set(rows.map(x => x.who).filter(Boolean))], many = names.length > 1;
+  let last = '';
+  const full = rows.map(x => { const n = many && x.who && x.who !== last ? x.who + '\n' : ''; if (x.who) last = x.who; return n + x.t; }).join('\n\n');
+  return {full, who: many ? '' : nameCase(names[0] || ''), where: PH().speakers ? placeIn(document.getElementById(parts[0].pid)) : ''};
+}
+const fullOf = n => n.full || clean(n.anchor || '');
+const citeOf = n => [n.who, n.where || n.section].filter(Boolean).join(n.where ? ', ' : ' · ');
 
 function locate(n) {
   const host = document.getElementById(n.pid);
@@ -718,11 +832,12 @@ function render() {
   for (const x of list) {
     if (!x.temp) x.n._num = ++k;
     const mine = x.n.kind === 'mine';
-    const cls = 'anno' + (x.temp ? ' temp' : '') + (mine ? ' mine' : '');
+    const cls = 'anno' + (x.temp ? ' temp' : '') + (mine ? ' mine' : '') + (isPh(x.n) ? ' phrase' : '');
     const spans = x.loc.e > x.loc.s ? wrap(x.loc.host, x.loc.s, x.loc.e, cls, x.n.id) : [];
+    if (isPh(x.n)) (x.n.parts || []).slice(1).forEach(q => { const l = locate(q); if (l && l.e > l.s) wrap(l.host, l.s, l.e, cls, x.n.id); });
     const sup = document.createElement('button');
     sup.type = 'button';
-    sup.className = 'anno-sup' + (x.temp ? ' temp' : '') + (mine ? ' mine' : '') + (x.n.busy ? ' busy' : '');
+    sup.className = 'anno-sup' + (x.temp ? ' temp' : '') + (mine ? ' mine' : '') + (isPh(x.n) ? ' phrase' : '') + (x.n.busy ? ' busy' : '');
     sup.dataset.nid = x.n.id;
     sup.textContent = x.temp ? '?' : x.n._num;
     sup.setAttribute('aria-label', x.temp ? 'Open this question' : 'Open margin note ' + x.n._num);
@@ -747,10 +862,10 @@ function layoutIcons() {
     last = top;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'mnote' + (x.n.kind === 'mine' ? ' mine' : '') + (x.n.busy ? ' busy' : '') + (cur === x.n ? ' lit' : '');
+    b.className = 'mnote' + (x.n.kind === 'mine' ? ' mine' : '') + (isPh(x.n) ? ' phrase' : '') + (x.n.busy ? ' busy' : '') + (cur === x.n ? ' lit' : '');
     b.dataset.nid = x.n.id; b.style.top = top + 'px';
-    b.title = (x.n.kind === 'mine' ? 'My note ' : 'Margin note ') + x.n._num;
-    b.innerHTML = (x.n.kind === 'mine' ? PEN : QUILL) + '<b>' + x.n._num + '</b>';
+    b.title = isPh(x.n) ? 'Key phrase: ' + x.n.text : (x.n.kind === 'mine' ? 'My note ' : 'Margin note ') + x.n._num;
+    b.innerHTML = (isPh(x.n) ? KEYI : x.n.kind === 'mine' ? PEN : QUILL) + '<b>' + x.n._num + '</b>';
     margin.appendChild(b);
   }
 }
@@ -758,6 +873,7 @@ window.__annoLayout = () => { layoutIcons(); place(); };
 
 function counts() {
   document.getElementById('notesCount').textContent = notes.length;
+  document.getElementById('phCount').textContent = notes.filter(isPh).length;
   if (document.body.classList.contains('notes-open')) panel();
 }
 function lit(id, on) { page.querySelectorAll(`[data-nid="${id}"]`).forEach(e => e.classList.toggle('lit', on)); }
@@ -786,7 +902,7 @@ function openItem(item) {
   drawPop();
   pop.classList.add('show');
   place();
-  const ta = pop.querySelector('textarea');
+  const ta = pop.querySelector('#keyIn') || pop.querySelector('textarea');
   if (ta && (item.kind === 'mine' ? item._edit : !item.thread.length)) { ta.focus({preventScroll: true}); if (item.kind === 'mine') ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
 function settle(item) {
@@ -795,13 +911,13 @@ function settle(item) {
 function closePop() {
   if (!cur) return;
   if (cur.kind === 'mine') cur._edit = false; else settle(cur);
-  cur = null; temp = null;
+  cur = null; temp = null; moved = null;
   pop.classList.remove('show');
   render();
 }
-function quoteOf(it) { return it.kind === 'chapter' ? 'A question about ' + (it.section || 'the ' + META.unit.toLowerCase() + ' as a whole') : '“' + clean(it.anchor || '') + '”'; }
+function quoteOf(it) { return isPh(it) ? '“' + fullOf(it) + '”' : it.kind === 'chapter' ? 'A question about ' + (it.section || 'the ' + META.unit.toLowerCase() + ' as a whole') : '“' + clean(it.anchor || '') + '”'; }
 function popHead(it) {
-  return `<div class="pop-head"><div class="pop-quote">${esc(quoteOf(it))}</div><div class="pop-tools"><button class="pop-x" data-act="full" title="${full ? 'Back to pop-up' : 'Full screen'}" aria-label="${full ? 'Back to pop-up' : 'Full screen'}">${full ? SHRINK : GROW}</button><button class="pop-x" data-act="close" aria-label="Close">×</button></div></div>
+  return `<div class="pop-bar" title="Drag to move · double-click to put back"></div><div class="pop-head"><div class="pop-quote">${esc(quoteOf(it))}${isPh(it) ? `<span class="cite">${esc(citeOf(it))}</span>` : ''}</div><div class="pop-tools"><button class="pop-x" data-act="full" title="${full ? 'Back to pop-up' : 'Full screen'}" aria-label="${full ? 'Back to pop-up' : 'Full screen'}">${full ? SHRINK : GROW}</button><button class="pop-x" data-act="close" aria-label="Close">×</button></div></div>
      <div class="split" data-split="q" title="Drag to show more or less of the passage · double-click to reset"></div>`;
 }
 const RZ = `<div class="rz rz-l" data-side="l" title="Drag to resize · double-click to reset"></div><div class="rz rz-r" data-side="r" title="Drag to resize · double-click to reset"></div>
@@ -809,7 +925,18 @@ const RZ = `<div class="rz rz-l" data-side="l" title="Drag to resize · double-c
 
 function drawMine(it) {
   let mid, acts = '';
-  if (it._edit) {
+  const ph = isPh(it);
+  if (ph && it._edit) {
+    mid = `<form class="pop-ask mine-form"><label class="who" for="keyIn">KEYWORD FOR THIS PHRASE</label>
+        <input id="keyIn" type="text" maxlength="60" autocomplete="off" placeholder="A keyword for this phrase">
+        <div class="pop-row"><span class="hint">Enter saves it to My phrases</span>
+        <span class="btns"><button type="button" class="btn" data-act="mcancel">Cancel</button><button class="btn pri" type="submit">Save phrase</button></span></div></form>
+        <div class="pop-err" role="alert"></div>`;
+    if (it.saved) acts = `<button class="btn warn" data-act="del">Delete</button>`;
+  } else if (ph) {
+    mid = `<div class="pop-body"><div class="t-mine"><div class="who">KEYWORD</div><p class="keyword">${esc(it.text)}</p></div></div>`;
+    acts = `<span class="kept mine phrase">Key phrase${it._num ? ' ' + it._num : ''}</span><button class="btn" data-act="medit">Change keyword</button><button class="btn" data-act="mcopy">Copy phrase</button><button class="btn warn" data-act="del">Delete</button>`;
+  } else if (it._edit) {
     mid = `<form class="pop-ask mine-form"><label class="who" for="mineTa">MY NOTE</label>
         <textarea id="mineTa" placeholder="Type or paste your note…" aria-label="Your note"></textarea>
         <div class="pop-row"><span class="hint">Ctrl+Enter to save · line breaks are kept</span>
@@ -823,6 +950,8 @@ function drawMine(it) {
   pop.innerHTML = popHead(it) + mid + `<div class="pop-actions">${acts}</div>` + RZ;
   const ta = pop.querySelector('#mineTa');
   if (ta) ta.value = it.text || '';
+  const ki = pop.querySelector('#keyIn'); if (ki) ki.value = it.text || '';
+  pop.classList.toggle('phrase', ph);
   pop.classList.add('mine'); pop.classList.remove('has-ans');
   applySplits();
   pop.classList.toggle('full', full);
@@ -831,7 +960,7 @@ function drawMine(it) {
 function drawPop() {
   const it = cur; if (!it) return;
   if (it.kind === 'mine') { drawMine(it); return; }
-  pop.classList.remove('mine');
+  pop.classList.remove('mine', 'phrase');
   let body = '';
   it.thread.forEach((t, i) => {
     if (t.role === 'user') body += `<div class="t-user"><span>You</span>${esc(t.content)}</div>`;
@@ -864,11 +993,16 @@ function anchorEl(it) {
   return page.querySelector(`span.anno[data-nid="${it.id}"]`) || page.querySelector(`.anno-sup[data-nid="${it.id}"]`) || (it.pid && document.getElementById(it.pid));
 }
 
+let moved = null;   // where the reader dragged the open pop-up to; it lasts until that pop-up closes
 function place() {
   if (!cur || !pop.classList.contains('show')) return;
   pop.classList.toggle('center', cur.kind === 'chapter');
   if (full || innerWidth <= 720) { pop.style.left = ''; pop.style.top = ''; pop.style.maxHeight = ''; pop.style.width = ''; pop.style.height = ''; return; }
   pop.style.width = psize.w ? Math.min(psize.w, innerWidth - 24) + 'px' : '';
+  if (moved && moved.it === cur) {
+    pop.classList.remove('center'); pop.style.left = moved.l + 'px'; pop.style.top = moved.t + 'px';
+    pop.style.height = psize.h ? psize.h + 'px' : ''; pop.style.maxHeight = innerHeight - 90 + 'px'; return;
+  }
   if (cur.kind === 'chapter') { pop.style.left = ''; pop.style.top = ''; pop.style.height = psize.h ? Math.min(psize.h, innerHeight - 100) + 'px' : ''; pop.style.maxHeight = ''; return; }
   const el = anchorEl(cur); if (!el) return;
   const r = el.getBoundingClientRect(), pr = page.getBoundingClientRect();
@@ -960,7 +1094,7 @@ async function ask(it, mode, text) {
 
 /* ---------- saving ---------- */
 const fields = n => ({id: n.id, kind: n.kind, pid: n.pid || null, chap: n.chap || null, start: n.start || 0, end: n.end || 0, anchor: n.anchor || '',
-  section: n.section || '', text: n.text || '', thread: (n.thread || []).filter(t => t.content).map(t => ({role: t.role, content: t.content})), created: n.created, updated: n.updated || n.created});
+  section: n.section || '', text: n.text || '', phrase: !!n.phrase, ...(n.phrase ? {full: n.full || '', who: n.who || '', where: n.where || '', parts: n.parts || []} : {}), thread: (n.thread || []).filter(t => t.content).map(t => ({role: t.role, content: t.content})), created: n.created, updated: n.updated || n.created});
 function saveLocal() { try { localStorage.setItem(LKEY, JSON.stringify(notes.map(fields))); } catch (e) {} }
 async function save(n) {
   if (db && uid) { try { await db.doc(`data/users/${uid}/${n.id}`).set(fields(n)); } catch (e) { toast('Couldn’t save that note. Please try again.'); } }
@@ -970,7 +1104,33 @@ async function remove(n) {
   if (db && uid) { try { await db.doc(`data/users/${uid}/${n.id}`).delete(); } catch (e) { toast('Couldn’t delete that note.'); } }
   else saveLocal();
 }
+function savePhrase(it) {
+  const ki = pop.querySelector('#keyIn'); if (!ki) return;
+  const v = clean(ki.value), err = m => { pop.querySelector('.pop-err').textContent = m; ki.focus(); };
+  if (!v) return err('Type a keyword first.');
+  if (notes.some(n => n !== it && isPh(n) && n.text.toLowerCase() === v.toLowerCase())) return err('You already have a phrase called “' + v + '”. Choose another keyword.');
+  const fresh = !it.saved, was = it.text;
+  it.text = v; it.updated = Date.now(); it._edit = false;
+  if (fresh) { it.saved = true; notes.push(it); }
+  temp = null;
+  save(it); render();
+  if (fresh) { if (cur === it) closePop(); sendNote(it); return; }
+  if (cur === it) { drawPop(); place(); }
+  if (was && was !== v) moveNote(it, was);
+}
+function forClaude() {
+  const list = notes.filter(isPh).sort((a, b) => a.text.localeCompare(b.text));
+  return 'Please save these key phrases to memory, so that when I type a keyword you give me back its phrase word for word, with the same line breaks and its source.\n\n' +
+    list.map(n => 'Keyword: ' + n.text + '\n“' + fullOf(n) + '”\n(' + (n.who ? n.who + ', in ' : '') + BOOK + (n.where || n.section ? ', ' + (n.where || n.section) : '') + ')').join('\n\n---\n\n');
+}
+function findKeys() {
+  const f = document.getElementById('keyFind'); if (!f) return;
+  const q = f.value.trim().toLowerCase(); let hit = 0;
+  npList.querySelectorAll('.np-item').forEach(c => { const n = findAny(c.dataset.id); const ok = !q || (n.text + ' ' + clean(fullOf(n)) + ' ' + citeOf(n)).toLowerCase().includes(q); c.style.display = ok ? '' : 'none'; if (ok) hit++; });
+  document.getElementById('keyNone').hidden = !!hit;
+}
 function saveMine(it) {
+  if (isPh(it)) return savePhrase(it);
   const ta = pop.querySelector('#mineTa'); if (!ta) return;
   const v = ta.value.replace(/\s+$/, '').replace(/^\s*\n/, '');
   if (!v.trim()) { pop.querySelector('.pop-err').textContent = 'Write or paste something first.'; ta.focus(); return; }
@@ -993,23 +1153,78 @@ function keep(it) {
 }
 
 /* ---------- notes panel ---------- */
+/* a window that can be moved by its title bar and sized by its edges; place and size are remembered */
+function floatWin(el, bar, name) {
+  const key = META.key + '-win-' + name; let s = null;
+  try { s = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+  const on = () => innerWidth > 720, css = ['left', 'top', 'right', 'bottom', 'width', 'height'];
+  const clear = () => css.forEach(p => { el.style[p] = ''; });
+  const apply = () => {
+    if (!s || !on()) return clear();
+    const w = Math.min(Math.max(300, s.w), innerWidth - 12), h = Math.min(Math.max(220, s.h), innerHeight - 12);
+    Object.assign(el.style, {right: 'auto', bottom: 'auto', width: w + 'px', height: h + 'px',
+      left: Math.min(innerWidth - 90, Math.max(90 - w, s.l)) + 'px', top: Math.min(innerHeight - 44, Math.max(0, s.t)) + 'px'});
+  };
+  const grab = (e, hd, side) => {
+    if (!on() || e.button || e.target.closest('button')) return;
+    e.preventDefault(); hd.setPointerCapture(e.pointerId);
+    const r = el.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+    const mv = ev => {
+      const dx = ev.clientX - x, dy = ev.clientY - y; s = {l: r.left, t: r.top, w: r.width, h: r.height};
+      if (!side) { s.l += dx; s.t += dy; }
+      if (side.includes('r')) s.w = Math.max(300, r.width + dx);
+      if (side.includes('l')) { s.w = Math.max(300, r.width - dx); s.l = r.right - s.w; }
+      if (side.includes('b')) s.h = Math.max(220, r.height + dy);
+      apply();
+    };
+    const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up);
+      try { if (s) localStorage.setItem(key, JSON.stringify(s)); } catch (err) {} };
+    hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  };
+  bar.title = 'Drag to move · double-click to put back';
+  bar.addEventListener('pointerdown', e => { if (!el.id || el.id !== 'notesPanel' || phView) grab(e, bar, ''); });
+  bar.addEventListener('dblclick', e => { if (e.target.closest('button')) return; s = null; try { localStorage.removeItem(key); } catch (err) {} clear(); });
+  for (const side of ['l', 'r', 'b', 'rb']) {
+    const h = document.createElement('div'); h.className = 'fw fw-' + side; h.title = 'Drag to resize';
+    h.addEventListener('pointerdown', e => grab(e, h, side)); el.append(h);
+  }
+  return {apply, clear};
+}
+const listWin = floatWin(document.getElementById('notesPanel'), document.querySelector('#notesPanel .np-head'), 'list');
+const bookWin = floatWin(document.getElementById('phPanel'), document.querySelector('#phPanel .ph-head'), 'book');
+bookWin.apply();
+let phView = false;   // the panel shows only the phrases saved from this document
 function panel() {
+  document.getElementById('notesPanel').classList.toggle('ph-view', phView);
+  if (phView) listWin.apply(); else listWin.clear();
+  document.querySelector('#notesPanel .np-head').title = phView ? 'Drag to move · double-click to put back' : '';
+  document.querySelector('#notesPanel .np-head h3').textContent = phView ? 'My phrases' : 'Notes';
+  drawPanel(phView ? 'kept' : tab, phView ? 'phrase' : filt);
+}
+function drawPanel(tab, filt) {
   document.querySelectorAll('.np-tab').forEach(t => {
     t.classList.toggle('on', t.dataset.tab === tab);
     t.textContent = t.dataset.tab === 'kept' ? `Margin notes (${notes.length})` : `Recent (${recent.length})`;
   });
   const order = new Map(items.map((x, i) => [x.n, i]));
-  const all = tab === 'kept' ? notes.filter(n => filt === 'all' || (filt === 'mine') === (n.kind === 'mine')) : recent;
+  const all = tab === 'kept' ? notes.filter(n => filt === 'all' || filt === (isPh(n) ? 'phrase' : n.kind === 'mine' ? 'mine' : 'claude')) : recent;
   const list = tab === 'kept' ? all.slice().sort((a, b) => (order.has(a) ? order.get(a) : 1e6 + a.created) - (order.has(b) ? order.get(b) : 1e6 + b.created)) : recent;
-  const nm = notes.filter(n => n.kind === 'mine').length;
-  const bar = tab === 'kept' ? `<div class="np-filter">${[['all', 'All', notes.length], ['claude', 'Claude’s', notes.length - nm], ['mine', 'Mine', nm]]
+  const np = notes.filter(isPh).length, nm = notes.filter(n => n.kind === 'mine').length - np;
+  const findWas = (document.getElementById('keyFind') || {}).value || '';
+  const bar = tab === 'kept' ? `<div class="np-filter">${[['all', 'All', notes.length], ['claude', 'Claude’s', notes.length - nm - np], ['mine', 'Mine', nm], ['phrase', 'Phrases', np]]
     .map(([k, l, c]) => `<button type="button" data-filt="${k}" class="${filt === k ? 'on' : ''}">${l} (${c})</button>`).join('')}</div>` : '';
   if (!list.length) {
     npList.innerHTML = bar + `<div class="np-empty">${tab !== 'kept' ? 'Questions you ask but don’t keep appear here until you leave the page.'
-      : filt === 'mine' ? 'No notes of your own yet. Select a passage and choose Annotate.' : 'No margin notes yet. Select a passage, then choose Ask Claude or Annotate.'}</div>`;
+      : filt === 'phrase' ? 'No phrases saved from this ' + META.kind + ' yet. Select some words and choose Key phrase.' : filt === 'mine' ? 'No notes of your own yet. Select a passage and choose Annotate.' : 'No margin notes yet. Select a passage, then choose Ask Claude, Annotate or Key phrase.'}</div>`;
     return;
   }
-  npList.innerHTML = bar + list.map(n => {
+  const keys = tab === 'kept' && filt === 'phrase';
+  if (keys) list.sort((a, b) => a.text.localeCompare(b.text));
+  npList.innerHTML = bar + (keys ? `<div class="np-keys"><input id="keyFind" type="search" placeholder="Type a keyword to find it" aria-label="Find a key phrase">
+      <button type="button" class="btn" id="keyClaude" title="Copies a request you can paste into a Claude chat">Copy all for Claude’s memory</button></div>
+      <div class="np-empty" id="keyNone" hidden>No phrase matches that.</div>` : '') + list.map(n => {
+    if (isPh(n)) return `<div class="np-item mine phrase" data-id="${esc(n.id)}"><div class="k">${esc(n.text)}</div><div class="a">${esc('“' + fullOf(n) + '”')}</div>
+      <div class="meta mine">${esc(citeOf(n))}</div><div class="acts"><button type="button" class="btn" data-copyph="${esc(n.id)}">Copy phrase</button></div></div>`;
     if (n.kind === 'mine') return `<div class="np-item mine" data-id="${esc(n.id)}"><div class="meta mine">${esc('My note · ' + (n._num ? n._num + ' · ' : '') + (n.section || ''))}</div>
       <div class="q">${esc('“' + clean(n.anchor).slice(0, 90) + (clean(n.anchor).length > 90 ? '…' : '') + '”')}</div><div class="a">${fmt(n.text || '').replace(/<\/?p>/g, ' ')}</div></div>`;
     const q = n.thread.find(t => t.role === 'user'), a = n.thread.find(t => t.role === 'assistant');
@@ -1018,6 +1233,7 @@ function panel() {
       <div class="q">${esc(q ? q.content : '')}</div><div class="a">${a ? fmt(a.content).replace(/<\/?p>/g, ' ') : ''}</div>
       ${!n.saved ? `<div class="acts"><button class="btn pri" data-keep="${esc(n.id)}">Keep</button><button class="btn" data-open="${esc(n.id)}">Open</button></div>` : ''}</div>`;
   }).join('');
+  if (keys) { document.getElementById('keyFind').value = findWas; findKeys(); }
 }
 function findAny(id) { return notes.find(n => n.id === id) || recent.find(n => n.id === id); }
 function goTo(it) {
@@ -1035,6 +1251,7 @@ function goTo(it) {
 let selTimer, pending = null;
 function checkSel() {
   const info = selInfo();
+  document.body.classList.toggle('has-sel', !!info);
   if (!info) { askFloat.classList.remove('show'); pending = null; return; }
   pending = info;
   askFloat.classList.add('show');
@@ -1049,10 +1266,11 @@ askFloat.addEventListener('click', e => {
   const b = e.target.closest('.sb');
   if (!b || !pending) return;
   const host = document.getElementById(pending.pid);
-  const mine = b.dataset.k === 'note';
+  const ph = b.dataset.k === 'phrase', mine = ph || b.dataset.k === 'note';
   const it = {id: newId(), kind: mine ? 'mine' : 'passage', pid: pending.pid, start: pending.start, end: pending.end, anchor: pending.anchor,
-    section: sectionOf(host), thread: [], text: '', _edit: mine, created: Date.now(), saved: false};
-  getSelection().removeAllRanges(); askFloat.classList.remove('show'); pending = null;
+    section: sectionOf(host), thread: [], text: '', phrase: ph, _edit: mine, created: Date.now(), saved: false};
+  if (ph) { it.parts = pending.parts; Object.assign(it, phraseOf(pending.parts)); it.text = freeKey(); }
+  endSel();
   openItem(it);
 });
 document.getElementById('chapAsk').addEventListener('click', () => {
@@ -1075,13 +1293,13 @@ pop.addEventListener('click', e => {
   if (a === 'close') closePop();
   else if (a === 'full') { full = !full; try { localStorage.setItem(META.key + '-popfull', full ? '1' : '0'); } catch (e) {} drawPop(); place(); }
   else if (a === 'keep') keep(it);
-  else if (a === 'medit') { it._edit = true; drawPop(); place(); const ta = pop.querySelector('#mineTa'); if (ta) { ta.focus({preventScroll: true}); ta.setSelectionRange(ta.value.length, ta.value.length); } }
+  else if (a === 'medit') { it._edit = true; drawPop(); place(); const ta = pop.querySelector('#keyIn') || pop.querySelector('#mineTa'); if (ta) { ta.focus({preventScroll: true}); ta.setSelectionRange(ta.value.length, ta.value.length); } }
   else if (a === 'mcancel') { if (it.saved) { it._edit = false; drawPop(); place(); } else { cur = null; temp = null; pop.classList.remove('show'); render(); } }
-  else if (a === 'mcopy') navigator.clipboard.writeText(it.text || '').then(() => toast('Note copied'), () => toast('Copy wasn’t allowed here'));
+  else if (a === 'mcopy') navigator.clipboard.writeText(isPh(it) ? fullOf(it) : it.text || '').then(() => toast(isPh(it) ? 'Phrase copied' : 'Note copied'), () => toast('Copy wasn’t allowed here'));
   else if (a === 'shorter' || a === 'longer' || a === 'plainer') ask(it, a);
   else if (a === 'discard') { recent = recent.filter(r => r !== it); it.thread = []; cur = null; temp = null; pop.classList.remove('show'); render(); counts(); }
   else if (a === 'del') {
-    if (act.dataset.sure) { notes = notes.filter(n => n !== it); remove(it); cur = null; temp = null; pop.classList.remove('show'); render(); toast(it.kind === 'mine' ? 'Your note was deleted' : 'Margin note deleted'); }
+    if (act.dataset.sure) { notes = notes.filter(n => n !== it); remove(it); cur = null; temp = null; pop.classList.remove('show'); render(); if (isPh(it)) return dropNote(it); toast(it.kind === 'mine' ? 'Your note was deleted' : 'Margin note deleted'); }
     else { act.dataset.sure = '1'; act.textContent = 'Really delete?'; }
   }
 });
@@ -1110,6 +1328,19 @@ pop.addEventListener('dblclick', e => {
   try { localStorage.setItem(META.key + '-splits', JSON.stringify(splits)); } catch (err) {}
   applySplits();
 });
+pop.addEventListener('pointerdown', e => {
+  const bar = e.target.closest('.pop-bar'); if (!bar || full || innerWidth <= 720) return;
+  e.preventDefault(); bar.setPointerCapture(e.pointerId);
+  const r = pop.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  pop.classList.add('resizing');
+  const move = ev => {
+    moved = {it: cur, l: Math.min(innerWidth - 90, Math.max(90 - r.width, ev.clientX - dx)) + scrollX, t: Math.min(innerHeight - 40, Math.max(0, ev.clientY - dy)) + scrollY};
+    pop.classList.remove('center'); pop.style.left = moved.l + 'px'; pop.style.top = moved.t + 'px';
+  };
+  const up = () => { for (const t of ['pointermove', 'pointerup', 'pointercancel']) bar.removeEventListener(t, t === 'pointermove' ? move : up); pop.classList.remove('resizing'); };
+  bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+});
+pop.addEventListener('dblclick', e => { if (e.target.closest('.pop-bar')) { moved = null; place(); } });
 const clampW = w => Math.max(340, Math.min(w, innerWidth - 24));
 pop.addEventListener('pointerdown', e => {
   const hd = e.target.closest('.rz');
@@ -1129,6 +1360,7 @@ pop.addEventListener('pointerdown', e => {
   const up = () => {
     hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up);
     pop.classList.remove('resizing'); hd.classList.remove('on');
+    if (moved) moved.l = parseFloat(pop.style.left);
     if (side.includes('l') || side.includes('r')) psize.w = Math.round(pop.offsetWidth);
     if (side.includes('b')) psize.h = Math.round(pop.offsetHeight);
     try { localStorage.setItem(META.key + '-popsize', JSON.stringify(psize)); } catch (e) {}
@@ -1152,16 +1384,125 @@ pop.addEventListener('keydown', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (cur && cur.kind === 'mine' && cur._edit) {
-    const ta = pop.querySelector('#mineTa');
-    if (ta && ta.value.trim() && ta.value !== (cur.text || '')) { toast('Press Cancel to discard your note, or Save note to keep it'); return; }
+    const ta = pop.querySelector('#keyIn') || pop.querySelector('#mineTa');
+    if (ta && ta.value.trim() && ta.value !== (cur.text || '') || isPh(cur) && !cur.saved && ta && ta.value.trim() !== (cur.text || '')) { toast(isPh(cur) ? 'Press Cancel to discard, or Save phrase to keep it' : 'Press Cancel to discard your note, or Save note to keep it'); return; }
   }
-  if (cur) closePop(); else document.body.classList.remove('notes-open');
+  if (cur) closePop(); else if (phPanel.classList.contains('show')) phShow(false); else document.body.classList.remove('notes-open');
 });
-document.getElementById('notesBtn').addEventListener('click', () => { document.body.classList.toggle('notes-open'); panel(); });
+/* ---------- phrases go into the reader's Phrase Reference page ----------
+   That page runs live in a panel that stays unseen and is handed the phrase; it saves it in its own list
+   and answers. The panel shows only when the reader opens it, or when a phrase could not be handed over.
+   Without it (no address, not allowed, no answer) the phrase is offered as a command to copy. */
+function endSel() { getSelection().removeAllRanges(); askFloat.classList.remove('show'); document.body.classList.remove('has-sel'); pending = null; }
+const notesBtn = document.getElementById('notesBtn'), phBtn = document.getElementById('phBtn'), phPanel = document.getElementById('phPanel'), phBook = document.getElementById('phBook');
+let phQueue = [], phLive = null, phTimer, held = null;
+const phShow = on => { phPanel.classList.toggle('show', on); phPanel.inert = !on; phPanel.setAttribute('aria-hidden', String(!on)); };
+const phTell = (msg, help) => {
+  document.getElementById('phSay').textContent = help ? msg : '';
+  if (help) phShow(true); else if (msg) toast(msg);
+  const h = document.getElementById('phHelp'); h.replaceChildren(); h.hidden = !help;
+  if (!help) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn pri'; b.textContent = 'Copy';
+  const text = phQueue.map(p => p.del ? `Delete ${p.k}` : `Save this as ${p.k}: “${p.q}” Source: ${p.s}`).join('\n\n');
+  b.onclick = () => navigator.clipboard.writeText(text).then(() => { b.textContent = 'Copied'; phQueue = []; }, () => toast('Copy wasn’t allowed here'));
+  h.append(b);
+  if (META.phrasesUrl) { const l = document.createElement('a'); l.href = META.phrasesUrl; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Open Phrase Reference'; h.append(l); }
+};
+const phStuck = () => { clearTimeout(phTimer); if (!phQueue.length) { if (!phLive && phPanel.classList.contains('show')) document.getElementById('phSay').textContent = 'Your phrase book can’t be shown here right now. You can open it from your artifacts.'; return; } phTell(META.phrasesUrl
+  ? 'Your phrase book hasn’t confirmed this. If the change isn’t there, press Copy, then paste into the command box there and press Run.'
+  : 'This reader isn’t connected to a Phrase Reference page. Press Copy, then paste into a Claude chat or your phrase book.', true); };
+const phCall = () => ({server: 'Artifacts', tool: 'render_artifact', input: {slug: META.phrasesUrl, input: {drops: phQueue.filter(p => p.del).map(({rid, k, q}) => ({rid, k, q})), adds: phQueue.filter(p => !p.del).map(({rid, k, q, s}) => ({rid, k, q, s}))}}});
+function phHeard(x) {
+  const m = [x, x && x.data, x && x.message, x && x.payload].find(v => v && typeof v === 'object' && typeof v.rid === 'string');
+  const p = m && phQueue.find(q => q.rid === m.rid);
+  if (!p) return;
+  if (!m.ok) return phStuck();
+  phQueue = phQueue.filter(q => q !== p);
+  const k = typeof m.k === 'string' ? m.k.slice(0, 90) : p.k, own = !p.del && notes.find(n => n.id === p.nid);
+  if (own && own.text !== k) { own.text = k; save(own); render(); }
+  if (!phQueue.length) { clearTimeout(phTimer); if (phLive) phLive.update(phCall()); }
+  if (p.quiet) return;
+  if (p.del) return phTell('Deleted from My phrases: “' + k + '”');
+  phTell(m.again ? 'Already in My phrases as “' + k + '”' : 'Saved to My phrases as “' + k + '”');
+}
+async function phSend() {
+  clearTimeout(phTimer); phTimer = setTimeout(phStuck, 20000);
+  if (phLive) { try { await phLive.update(phCall()); } catch (e) { phStuck(); } return; }
+  phLive = false;   // being set up: later phrases join the queue
+  let live = null;
+  try {
+    const embed = META.phrasesUrl && window.claude && claude.use ? await claude.use('embed') : null;
+    if (embed && embed.render) live = await embed.render(phBook, phCall());
+  } catch (e) {}
+  phLive = live || null;
+  if (!live) return phStuck();
+  live.onMessage(phHeard);
+  live.onStatus(st => { if (st && (st.status === 'blocked' || st.status === 'fallback')) phStuck(); });
+  await live.update(phCall());
+}
+// the title as a keyword; a second phrase gets "(2)"
+function freeKey() {
+  const base = clean(META.title).replace(/\s*:\s*/g, ' – ').slice(0, 72).trim(), used = new Set(notes.filter(isPh).map(n => n.text.toLowerCase()));
+  let k = base, n = 1; while (used.has(k.toLowerCase())) k = base + ' (' + (++n) + ')';
+  return k;
+}
+// the phrase is kept in this reader first, so it is never lost, then handed to My phrases
+function sendNote(it) {
+  phQueue.push({rid: newId(), nid: it.id, k: it.text, q: fullOf(it), s: META.source});
+  phOpen('Saving to My phrases…');
+}
+// deleted here: deleted in My phrases too (only the phrase with this keyword and these exact words)
+function dropNote(it) {
+  phQueue = phQueue.filter(p => p.nid !== it.id);
+  phQueue.push({rid: newId(), del: true, k: it.text, q: fullOf(it)});
+  phOpen('Deleting from My phrases…');
+}
+function moveNote(it, was) {
+  phQueue.push({rid: newId(), del: true, quiet: true, k: was, q: fullOf(it)}, {rid: newId(), nid: it.id, k: it.text, q: fullOf(it), s: META.source});
+  phOpen('Changing the keyword in My phrases…');
+}
+function phOpen(msg) {
+  phPanel.classList.add('live'); phTell(msg);
+  if (phLive !== false) phSend();
+}
+function toPhrases(info) {
+  const q = phraseOf(info.parts).full;
+  if (q.length > 6000) { toast('That is a long passage. Select a shorter one.'); return; }
+  const it = {id: newId(), kind: 'mine', pid: info.pid, start: info.start, end: info.end, anchor: info.anchor, section: sectionOf(document.getElementById(info.pid)),
+    thread: [], text: freeKey(), phrase: true, parts: info.parts, ...phraseOf(info.parts), created: Date.now(), saved: true};
+  const old = notes.find(n => isPh(n) && fullOf(n) === q);
+  endSel(); if (cur && !(cur.kind === 'mine' && cur._edit)) closePop();
+  if (!old) { notes.push(it); save(it); render(); }
+  sendNote(old || it);
+}
+phBtn.addEventListener('pointerdown', () => { held = selInfo() || pending; });
+phBtn.addEventListener('mousedown', e => { if (held) e.preventDefault(); });
+// one panel, two views: the same button closes its own view, the other button switches
+function togglePanel(ph) {
+  const open = document.body.classList.contains('notes-open') && phView === ph;
+  phView = ph; document.body.classList.toggle('notes-open', !open); panel();
+}
+phBtn.addEventListener('click', () => {
+  const info = selInfo() || held; held = null;
+  if (info) return toPhrases(info);
+  togglePanel(true);
+});
+notesBtn.addEventListener('click', () => togglePanel(false));
+document.getElementById('npAll').addEventListener('click', () => {
+  document.body.classList.remove('notes-open');
+  phPanel.classList.add('live');
+  if (phLive !== false) phSend();
+  if (META.phrasesUrl) phShow(true); else toast('This reader isn’t connected to a phrase book');
+});
+document.getElementById('phClose').addEventListener('click', () => phShow(false));
 document.getElementById('npClose').addEventListener('click', () => document.body.classList.remove('notes-open'));
 document.querySelectorAll('.np-tab').forEach(t => t.addEventListener('click', () => { tab = t.dataset.tab; panel(); }));
+npList.addEventListener('input', e => { if (e.target.id === 'keyFind') findKeys(); });
 npList.addEventListener('click', e => {
   if (e.target.closest('a')) return;
+  if (e.target.closest('#keyClaude')) { navigator.clipboard.writeText(forClaude()).then(() => toast('Copied. Paste it into a Claude chat.'), () => toast('Copy wasn’t allowed here')); return; }
+  const cp = e.target.closest('[data-copyph]');
+  if (cp) { const n = findAny(cp.dataset.copyph); if (n) navigator.clipboard.writeText(fullOf(n)).then(() => toast('Phrase copied'), () => toast('Copy wasn’t allowed here')); return; }
   const f = e.target.closest('[data-filt]'); if (f) { filt = f.dataset.filt; panel(); return; }
   const k = e.target.closest('[data-keep]');
   if (k) { const it = findAny(k.dataset.keep); if (it) { keep(it); panel(); } return; }
@@ -1171,13 +1512,14 @@ document.getElementById('copyAll').addEventListener('click', () => {
   const order = new Map(items.map((x, i) => [x.n, i]));
   const txt = notes.slice().sort((a, b) => (order.has(a) ? order.get(a) : 1e6) - (order.has(b) ? order.get(b) : 1e6)).map(n => {
     const head = n.kind === 'chapter' ? (n.section || 'Whole ' + META.unit.toLowerCase()) : `${n._num || ''}. ${n.section}\n“${clean(n.anchor)}”`;
+    if (isPh(n)) return `${n._num || ''}. ${citeOf(n)}\n“${fullOf(n)}”\n\nKeyword: ${n.text}`;
     if (n.kind === 'mine') return head + '\n\nMy note: ' + (n.text || '');
     return head + '\n\n' + n.thread.map(t => (t.role === 'user' ? 'You: ' : 'Claude: ') + t.content).join('\n\n');
   }).join('\n\n———\n\n');
   if (!txt) { toast('No margin notes to copy yet'); return; }
   navigator.clipboard.writeText(BOOK + ' — margin notes\n\n' + txt).then(() => toast('All notes copied'), () => toast('Copy wasn’t allowed here'));
 });
-let rzt; addEventListener('resize', () => { clearTimeout(rzt); rzt = setTimeout(() => { layoutIcons(); place(); }, 120); });
+let rzt; addEventListener('resize', () => { clearTimeout(rzt); rzt = setTimeout(() => { layoutIcons(); place(); if (phView) listWin.apply(); bookWin.apply(); }, 120); });
 
 function loadLocal() {
   try { const a = JSON.parse(localStorage.getItem(LKEY) || '[]'); if (Array.isArray(a)) notes = a.map(n => ({...n, saved: true})); } catch (e) {}

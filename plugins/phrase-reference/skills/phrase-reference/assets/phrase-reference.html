@@ -52,6 +52,7 @@ li{margin:0 0 10px}
 <li><b>Remove:</b> “Delete Brevity”</li>
 <li><b>Find:</b> type a keyword and press Run, or use the Find box.</li>
 <li><b>Sources:</b> give a short name, such as The Bard, Plato or Dickens, and Claude looks up the full source and checks the wording. With no source, the phrase is saved as “No source.” A lookup sends the phrase and source to Claude and a web search.</li>
+<li><b>From a reader’s edition:</b> select words in the book and choose Key phrase. They are saved here with the book’s title as the keyword, unless you change it; a second phrase from the same book gets “(2)” after it.</li>
 <li><b>Claude’s memory:</b> this page keeps its own list and can’t write to Claude’s memory. Press “Copy all for Claude’s memory,” then paste into a Claude chat. The same text is a backup: paste it into the command box to restore the list.</li>
 </ul></details>
 </main>
@@ -83,7 +84,8 @@ const put=async p=>{
   if(db)await db.doc('phrases/'+p.id).set(d);
   else{items.set(p.id,{...d,id:p.id});keepLocal();render()}
 };
-const drop=async id=>{look.delete(id);if(db)await db.doc('phrases/'+id).delete();else{items.delete(id);keepLocal();render()}};
+// a deleted phrase leaves a marker with its keyword only, so that Claude knows to remove its own copy too
+const drop=async id=>{look.delete(id);const was=items.get(id)?.k||id;if(db)await db.doc('phrases/'+id).set({gone:true,was,at:Date.now()});else{items.delete(id);keepLocal();render()}};
 const failed=()=>say('That could not be saved. Please check your connection and try again.');
 
 /* ---------- list ---------- */
@@ -228,10 +230,53 @@ $('undo').onclick=()=>{const f=undo;say('');f&&f()};
 $('filter').addEventListener('input',render);
 $('copyall').onclick=e=>copy('Please save these phrases to your memory. Keep each keyword, the exact wording and the source.\n\n'+[...items.values()].sort((a,b)=>a.k.localeCompare(b.k)).map(full).join('\n\n'),e.currentTarget);
 
+/* ---------- phrases sent by a page that shows this one, such as a reader's edition ----------
+   The other page passes {adds:[{rid,k,q,s}],drops:[{rid,k,q}]}. Its words are data: added ones never
+   replace a phrase, and one is deleted only when its keyword and its exact words both match. The reply
+   {rid,ok,k,again,gone} says which keyword was used, or that the phrase is gone. */
+let inbox=[],taking=false,embed=null;const taken=new Map();
+const receive=x=>{for(const [list,del] of [[x?.drops,true],[x?.adds,false]])if(Array.isArray(list))for(const a of list.slice(0,20))if(a&&typeof a.rid==='string')inbox.push({rid:a.rid,k:a.k,q:a.q,s:a.s,del});take()};
+const answer=r=>{try{embed?.emit?.(r)}catch(e){}};
+const take=async()=>{
+  if(!ready||taking)return;taking=true;
+  while(inbox.length){
+    const a=inbox.shift(),rid=a.rid.slice(0,60);
+    if(taken.has(rid)){answer(taken.get(rid));continue}
+    const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+    const q=str(a.q,8000),s=str(a.s,2000).replace(/\s+/g,' '),base=unquote(str(a.k,400).replace(/\s+/g,' ').replace(/\s*:\s*/g,' – ')).slice(0,72).trim();
+    if(a.del){
+      const p=[...items.values()].find(p=>p.q===q&&p.k===str(a.k,400));
+      if(p){try{await drop(p.id)}catch(e){failed();answer({rid,ok:false});continue}
+        items.delete(p.id);render();say(`Deleted “${p.k}.”`,async()=>{try{await put(p);items.set(p.id,p);render();say(`“${p.k}” is back.`)}catch(e){failed()}})}
+      const r={rid,ok:true,k:str(a.k,90),gone:true};taken.set(rid,r);answer(r);continue;
+    }
+    if(!q||!base){answer({rid,ok:false});continue}
+    const old=[...items.values()].find(p=>p.q===q&&p.s===s);
+    let r;
+    if(old)r={rid,ok:true,k:old.k,again:true};
+    else{
+      let k=base,n=1;while(items.has(idOf(k)))k=`${base} (${++n})`;
+      const p={id:idOf(k),k,q,s,c:'',u:''};
+      try{await put(p)}catch(e){failed();answer({rid,ok:false});continue}
+      items.set(p.id,p);r={rid,ok:true,k};
+    }
+    taken.set(rid,r);$('filter').value='';render();
+    if(r.again)say(`That phrase is already saved as “${r.k}.”`);
+    else{const p=items.get(idOf(r.k));say(`Saved as “${r.k}.”`,async()=>{try{await drop(p.id);items.delete(p.id);render();say(`Removed “${p.k}.”`)}catch(e){failed()}})}
+    answer(r);
+  }
+  taking=false;
+};
+const listen=async()=>{
+  try{embed=await window.claude?.use?.('embed')}catch(e){}
+  if(!embed?.input)return;
+  try{embed.onInput?.(receive);receive(await embed.input())}catch(e){}
+};
+
 /* ---------- start ---------- */
 const local=why=>{
   try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))for(const p of v)if(p&&p.id&&p.k&&p.q)items.set(p.id,p)}catch(e){}
-  ready=true;$('where').textContent=why;render();
+  ready=true;$('where').textContent=why;render();take();
 };
 const start=async()=>{
   if(!window.claude?.use)return local('Saved in this browser only. Clearing browser data removes them.');
@@ -244,12 +289,12 @@ const start=async()=>{
     items=new Map();
     for(const x of snap.docs){const v=x.data()||{};if(typeof v.k==='string'&&typeof v.q==='string')items.set(x.id,{id:x.id,k:v.k,q:v.q,s:String(v.s||''),c:v.c||'',u:String(v.u||''),at:v.at||0})}
     if(!snap.metadata?.fromCache){clearTimeout(slow);ready=true;$('where').textContent='Saved in your Claude account.'}
-    render();
+    render();take();
   },()=>{clearTimeout(slow);ready=false;$('where').textContent='Your phrases can’t be reached right now. Please reload the page.';render()});
 };
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({t:cmd.value}));hot?.ready?.(d=>{if(d?.t&&!cmd.value)cmd.value=d.t});
-render();start();
+render();start();listen();
 }
 </script>
 </body></html>

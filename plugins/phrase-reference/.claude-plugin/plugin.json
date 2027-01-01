@@ -1,6 +1,6 @@
 {
   "name": "phrase-reference",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Keep quotes and phrases by keyword, with their sources, on a private page beside your Claude chat.",
   "author": {
     "name": "John Day"

@@ -14,6 +14,8 @@ The reader has:
 - a sidebar of units and sections
 - **Ask Claude** on any selected passage; answers can be kept as margin notes
 - **Annotate** for the reader's own notes
+- **Key phrase** saves the selected words to the reader's **Phrase Reference** page (My phrases) and keeps a copy in this reader. The keyword box is filled in with the document's title; the reader can change it before pressing Enter. The source is the full title, author and year followed by the description (`about`). **My phrases** in the top bar lists them alphabetically with a find box; **Copy all for Claude's memory** copies a request to paste into a Claude chat, because the page can't write to Claude's memory itself. Each reader keeps its own list. A phrase can run over several paragraphs, and verse keeps its line breaks. For plays, readers-edition-play also records the speaker, act and scene, and the names in an exchange (it sets `window.READER_PHRASES = {speakers: true}` through its `js`)
+- **My phrases** button in the top bar: lists the phrases saved from this document, with a find box; choosing one goes to its passage. **All my phrases** at the bottom opens the whole phrase book. With words selected the button turns gold, reads **+ My phrases**, and saves them in one press. Saving shows only a short message; the phrase book never pops up unless a phrase could not be handed over. The list and the phrase book are windows: drag the title bar to move one, an edge or the corner to size it, double-click the title bar to put it back. The pop-up at a passage has a bar at the top to drag it by, too
 - a bookmark (Mark / Return), text size and dark mode
 - **Focus**, a distraction-free mode that hides everything but the text (F key toggles, Esc leaves)
 - text set the way the document sets it: verse and speeches keep their line breaks, recurring name labels (speaker names, interviewers) are shown as small-caps labels, lists and code blocks are kept
@@ -75,7 +77,8 @@ Show the user the outline in a short list. Ask them to confirm it if they are pr
  "key": "short-id",
  "about": "2-4 sentences on what the document covers or argues.",
  "audience": "One sentence on who is reading.",
- "feedback_url": "the Feedback page address above"}
+ "feedback_url": "the Feedback page address above",
+ "phrases_url": "the user's own Phrase Reference page (step 3b)"}
 ```
 - Take the title and author from the text or the user. If they are missing, a quick web search on a few chapter titles usually finds it. Confirm with the user if unsure.
 - `kind` says what the document is, as a noun: novel, play, history, report, manual, collection of speeches. Claude's margin notes and the page's description use it. Default "book".
@@ -84,6 +87,21 @@ Show the user the outline in a short list. Ask them to confirm it if they are pr
 - `about` is what Claude's margin notes are told about the document. Write it neutrally from the text itself.
 - `audience` defaults to a thoughtful adult reader. Use what the user says about their readers, such as a discussion group or a class.
 - `feedback_url` is the "Feedback page" address near the top of this file. Leave it out while that is still the placeholder. `build.py` adds the document's title and author to the link, so the form shows which one it is about.
+
+### 3b. Connect the user's phrase book
+Key phrase, and the My phrases button with words selected, save to the user's Phrase Reference page. To find its link:
+1. List the user's artifacts and look for one titled "Phrase Reference". Put its `https://claude.ai/artifact/...` link in `phrases_url`.
+2. The page must be able to take phrases from a reader: its HTML contains `const receive=`. If it does not, tell the user that their phrase book is an older version, and offer to update it with the phrase-reference skill's current page (same artifact; the saved phrases stay, because they are in its database).
+3. If there is no such page and the phrase-reference skill is installed, offer to set one up with that skill, then use its link. If the user declines or the skill is missing, leave `phrases_url` out. The button then shows the phrase with a Copy button instead.
+
+`phrases_url` is personal. Never use one person's link in a reader built for someone else, and never write a link into this skill.
+
+How it works: the reader runs the phrase book live in a panel that stays unseen and hands it the phrase; the phrase book saves it in its own list and answers with the keyword it used. Keywords must be unique there, so a second phrase from the same document becomes "Title (2)", then "Title (3)". A colon in a title becomes a dash in the keyword. The same words sent twice are saved once. The list that Claude's memory holds is separate: "display my phrases" or "sync my phrases" in a chat brings the two together. **Delete** on a key phrase deletes it in the reader and in the phrase book, and **Change keyword** changes it in both; the phrase book leaves a marker so that Claude removes its own copy the next time the user lists their phrases. No page can write to Claude's memory. If a phrase is missing from the phrase book, look for it in the reader's own database: `db_whoami`, then list `data/users/ID` and take the records with `phrase: true` (`text` is the keyword, `full` the words).
+
+To connect a reader that already exists, or change its link, rebuild it and republish it to the same artifact:
+```
+python3 SKILL_DIR/scripts/build.py reader.json - SKILL_DIR/assets/template.html index.html --phrases-url LINK
+```
 
 ### 4. Build
 ```
@@ -101,6 +119,7 @@ If a browser or screenshot tool is available, open `index.html` and check four v
   - `db` and `user` keep each reader's notes and bookmark private in their own account.
 
   If your artifact tool publishes and declares in one step, include them there.
+  - The live phrase book needs no capability of its own, but the page must have a current runtime contract. Declaring the capabilities sets one.
 - Leave it private. Ask Claude only works for viewers signed in to Claude, and it may not be available at all on a page shared by public link. The person who should use Ask Claude is the one who owns the artifact. That is why each reader runs this skill themselves.
 - If no artifact tool is available, send `index.html` as a file. Explain that it opens in any browser, that notes are then kept in that browser only, and that Ask Claude needs the page to be published as a Claude artifact.
 
@@ -109,8 +128,10 @@ To update a reader later (a fixed parse, a new template), rebuild with the same 
 ### 7. Tell the user how to use it
 In a few lines:
 - Choose a top unit (chapter, act, volume…), then a section.
-- Select text to use **Ask Claude** or **Annotate**.
+- Select text to use **Ask Claude**, **Annotate** or **Key phrase**.
 - **Keep as margin note** saves an answer.
+- **Key phrase** saves the selected words to your phrase book, with the title as the keyword unless you change it.
+- **My phrases** in the top bar lists the phrases you saved from this document.
 - **Mark** saves your place.
 - **Focus** (or the F key) hides everything but the text; F or Esc brings the rest back.
 - The **Ask** button at the top asks about the whole chapter.

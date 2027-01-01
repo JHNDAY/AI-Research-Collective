@@ -2,6 +2,8 @@
 """Play customizer, part 1: scan a base reader of a play and draft its changes.
 
 Usage: python3 play.py reader.json play-changes.json
+       python3 play.py --phrases reader.json play-changes.json
+         for a play that was already customized: keeps everything and only turns on the play features of Key phrase
 
 Reads reader.json (from readers-edition-base), prints what it found, and writes play-changes.json with:
   - items: stage directions set apart. A passage that is only a stage direction becomes "aside";
@@ -13,8 +15,17 @@ Reads reader.json (from readers-edition-base), prints what it found, and writes 
 """
 import json, re, sys, collections
 
-rp, outp = sys.argv[1:3]
+PHRASE_JS = "window.READER_PHRASES = {speakers: true};  /* Key phrase: record speaker, act and scene */"
+args = sys.argv[1:]
+phrases_only = '--phrases' in args
+rp, outp = [x for x in args if x != '--phrases'][:2]
 R = json.load(open(rp, encoding='utf-8'))
+if phrases_only:
+    old = (R.get('extras_by') or {}).get('play')
+    if not old: sys.exit('This reader has not been customized as a play yet; run play.py without --phrases.')
+    js = old.get('js', '')
+    json.dump({**old, 'js': js if 'READER_PHRASES' in js else (js + '\n' + PHRASE_JS).strip()}, open(outp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'wrote {outp}: now run customize.py'); sys.exit()
 ch = R['chapters']
 OPEN = {'[': ']', '(': ')'}
 SD_WORDS = re.compile(r'^(Enter|Re-enter|Exit|Exeunt|Exit all|Flourish|Alarum|Alarums|Sennet|Trumpets|Music|Thunder|Sound|Drums|Retreat|Dies|Dying|Kneels|They\b|He\b|She\b)\b')
@@ -71,6 +82,7 @@ changes = {
     'kind': 'play',
     'items': items,
     'css': CSS,
+    'js': PHRASE_JS,
     'guidance': GUIDE,
     'whoswho': {'title': 'Characters in the Play', 'kicker': 'CHARACTER', 'page': True, 'groups': []},
     'titles': {},

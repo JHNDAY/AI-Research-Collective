@@ -18,11 +18,18 @@ meta.json fields:
   unit, section_unit  names for the two outline levels, e.g. "Act"/"Scene" (optional; parse.py's guess is used)
   audience   one sentence about who is reading (optional)
   feedback_url  web address of the feedback page (feedback.html); adds a Feedback link (optional)
+  phrases_url   claude.ai link of the reader's own Phrase Reference page; the Notes button saves selected words there (optional)
+
+To set or change that link on a saved reader: python3 build.py reader.json - template.html index.html --phrases-url LINK
 """
 import base64, json, re, sys, html, os
 from urllib.parse import urlencode, urlsplit
 
-book_p, meta_p, tpl_p, out_p = sys.argv[1:5]
+argv = sys.argv[1:]
+PHRASES = None
+if '--phrases-url' in argv:
+    i_ = argv.index('--phrases-url'); PHRASES = argv[i_ + 1] if i_ + 1 < len(argv) else ''; del argv[i_:i_ + 2]
+book_p, meta_p, tpl_p, out_p = argv[:4]
 S = json.load(open(book_p, encoding='utf-8'))
 REC = {}
 if isinstance(S, dict) and S.get('format') == 'readers-edition-reader':
@@ -36,6 +43,10 @@ X = REC.get('extras', {})          # css, js, guidance from customizing skills
 W = REC.get('whoswho')             # who's who: people, characters, places or terms
 for k in ('title', 'author', 'key', 'about'):
     if not M.get(k): sys.exit(f'meta.json is missing "{k}"')
+if PHRASES is not None: M['phrases_url'] = PHRASES
+phrases_url = (M.get('phrases_url') or '').strip()
+if phrases_url and not re.fullmatch(r'https://claude\.ai/(?:code/)?artifact/[A-Za-z0-9-]+', phrases_url):
+    print('NOTE: phrases_url is not a claude.ai artifact link; selected words will be offered as text to copy'); phrases_url = ''
 M.setdefault('subtitle', ''); M.setdefault('year', ''); M.setdefault('kind', 'book')
 UNIT = (M.get('unit') or S.get('unit') or 'Chapter').strip().title()
 SUNIT = (M.get('section_unit') or S.get('section_unit') or 'Section').strip().title()
@@ -337,7 +348,9 @@ fb_top = (f'  <a class="tbtn fb-link" href="{a(fb)}" target="_blank" rel="noopen
 fb_foot = (f'      <span class="fb">Comments or problems? <a class="fb-link" href="{a(fb)}" target="_blank" rel="noopener">Send feedback</a>.</span>') if fb else ''
 title_text = M['title'] + (': ' + M['subtitle'] if M['subtitle'] else '')
 citation = f'{M["author"]}\'s {M["kind"]} "{title_text}"' + (f' ({M["year"]})' if M['year'] else '')
-meta_js = {'title': M['title'], 'author': M['author'], 'key': M['key'], 'about': M['about'], 'audience': M['audience'], 'citation': citation,
+# the source saved with a phrase: the document's full title, then its description
+source = ' '.join((title_text + f', by {M["author"]}' + (f' ({M["year"]})' if M['year'] else '') + '. ' + M['about']).split())
+meta_js = {'source': source, 'phrasesUrl': phrases_url, 'title': M['title'], 'author': M['author'], 'key': M['key'], 'about': M['about'], 'audience': M['audience'], 'citation': citation,
            'guidance': X.get('guidance', ''), 'whoKicker': (W or {}).get('kicker', ''),
            'kind': M['kind'], 'unit': UNIT, 'unitShort': SHORT, 'unitsLc': plural(UNIT).lower(), 'secUnit': SUNIT, 'secUnits': plural(SUNIT)}
 search = (f'A reader\'s edition of a {M["kind"]}, set {UNIT.lower()} by {UNIT.lower()} with a contents page, {UNIT.lower()} overviews and one section per view, '
@@ -350,7 +363,7 @@ fill = {
     '{{CREDIT}}': credit, '{{SEARCH_DESC}}': a(search),
     '{{META_JSON}}': json.dumps(meta_js, ensure_ascii=False).replace('<', '\\u003c'),
     '{{FEEDBACK_TOP}}': fb_top, '{{FEEDBACK_FOOT}}': fb_foot,
-    '{{UNIT_LC}}': e(UNIT.lower()), '{{SECS_LC}}': e(plural(SUNIT).lower()), '{{UNITS}}': e(plural(UNIT)),
+    '{{KIND_LC}}': e(M['kind']), '{{UNIT_LC}}': e(UNIT.lower()), '{{SECS_LC}}': e(plural(SUNIT).lower()), '{{UNITS}}': e(plural(UNIT)),
     '{{EXPLORE_BTNS}}': '\n'.join(xbtns), '{{EXPLORE_PANEL}}': xpanel,
     '{{EXTRA_CSS}}': X.get('css', '').replace('</', '<\\/'), '{{EXTRA_JS}}': X.get('js', '').replace('</script', '<\\/script'),
     '{{TOC}}': '\n'.join(toc), '{{GRID}}': ''.join(grid), '{{BODY}}': '\n'.join(body),
@@ -376,7 +389,7 @@ if TL: rec['timeline'] = TL
 if PL: rec['places'] = PL
 rj = os.path.join(os.path.dirname(os.path.abspath(out_p)), 'reader.json')
 json.dump(rec, open(rj, 'w', encoding='utf-8'), ensure_ascii=False)
-print(f'wrote {out_p}: {len(h):,} bytes, {n_real} {(UNIT if n_real == 1 else plural(UNIT)).lower()}, {words:,} words' + ('' if fb else ' (no Feedback link)'))
+print(f'wrote {out_p}: {len(h):,} bytes, {n_real} {(UNIT if n_real == 1 else plural(UNIT)).lower()}, {words:,} words' + ('' if fb else ' (no Feedback link)') + ('' if phrases_url else ' (not connected to a Phrase Reference page)'))
 print(f'wrote {rj} (structure for customizing skills)')
 if MENTION: print(f'found {sum(len(v) for v in WHERE.values())} mentions of who\'s-who names and places in the text (the first in each section shows a card)')
 for m_ in MISSED: print('CHECK: ' + m_)
