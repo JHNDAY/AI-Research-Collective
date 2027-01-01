@@ -42,7 +42,7 @@ footer{max-width:900px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font
 <body>
 <header>
   <h1>Reader's Edition skills</h1>
-  <p>Four skills that turn any long document into an immersive reader's edition: what each one does, and how to invoke it.</p>
+  <p>Four skills that turn any long document into an immersive reader's edition, and a phrase book for the lines you want to keep: what each one does, and how to invoke it.</p>
 </header>
 <main>
 
@@ -72,6 +72,8 @@ footer{max-width:900px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font
     <li><b>Footnotes and references.</b> Footnotes caught at page breaks are set apart, and a numbered reference list becomes one entry per reference.</li>
     <li><b>Ask Claude.</b> Select words to get a margin note explaining them. The Ask button asks about the whole chapter.</li>
     <li><b>Notes and bookmarks.</b> Annotate lets readers write their own notes. Mark bookmarks the line being read, and Return goes back to it.</li>
+    <li><b>Key phrase.</b> Select words and choose Key phrase to save them, with their source, in your own phrase book (see Phrase-Reference, below).</li>
+    <li><b>My phrases.</b> This button in the top bar lists the phrases you saved from this document. Choose one to go back to its passage.</li>
     <li><b>Focus mode</b> (F key) hides everything but the text. A−/A+ change the text size, and ☾ switches to dark mode.</li>
     <li><b>Feedback link.</b> The link opens the feedback form. Each reply becomes a row in your Google Sheet, with the book and the document type (for example "base + historical (speech)").</li>
     <li><b>Ready for a customizer.</b> The skill saves a <code>reader.json</code> beside the page, which is what the customizers start from. Pages are published as private artifacts.</li>
@@ -95,6 +97,7 @@ footer{max-width:900px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font
     <li><b>Hover cards</b> on speaker names, so you can see who is speaking.</li>
     <li><b>Act and scene titles</b> that say what happens, such as "The Quarrel and the Banishment", instead of bare numbers.</li>
     <li><b>Ask Claude for drama</b>: notes cover the language, staging, character and dramatic irony.</li>
+    <li><b>Key phrase for plays</b>: a saved line records its speaker, act and scene, and an exchange keeps each speaker's name.</li>
   </ul>
 
   <h3>How to invoke it</h3>
@@ -142,13 +145,43 @@ footer{max-width:900px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font
   <p class="note">For a scanned book, attach the PDF as well as the text, so the figures can be cropped from its pages.</p>
 </section>
 
+<!-- ============ PHRASES ============ -->
+<section class="skill" id="phrases" style="border-left-color:var(--navy)">
+  <div class="tag">Phrase book · included with the readers</div>
+  <h2>phrase-reference</h2>
+  <p class="use">Use it to keep quotes and phrases, each with a keyword and a source, on a private page of your own. The Key phrase button in every reader saves to it.</p>
+
+  <h3>Set it up once</h3>
+  <pre>Set up my Phrase Reference page.</pre>
+  <p class="note">Do this before you make a reader. Claude then connects each new reader to your phrase book.</p>
+
+  <h3>Save a phrase while you read</h3>
+  <ol>
+    <li>Select the words in the reader and choose <b>Key phrase</b>.</li>
+    <li>Keep the keyword, which is the document's title, or type your own.</li>
+    <li>Press Enter. The phrase is saved with its source.</li>
+  </ol>
+  <p>To see what you saved from this document, choose <b>My phrases</b> in the top bar. <b>All my phrases</b>, at the bottom of that list, opens your whole phrase book. You can move these windows by the title bar and resize them from the corner. If you delete a phrase in the reader, it is also deleted from your phrase book.</p>
+
+  <h3>Use your phrases in any Claude chat</h3>
+  <pre>/phrase-reference list my phrases</pre>
+  <pre>Save this as Brevity: Brevity is the soul of wit. Source: The Bard</pre>
+  <p class="note">Your phrase book is private to your Claude account.</p>
+
+  <h3>If you already have a reader</h3>
+  <p>A reader made before these buttons existed doesn't change by itself. Open a chat, give Claude the link to your reader, and type:</p>
+  <pre>Rebuild this reader with the latest readers-edition-base and connect it to my Phrase Reference page. Keep it at the same address.</pre>
+  <p class="note">Your notes and bookmark stay in place.</p>
+</section>
+
 <h2 style="color:var(--navy);font-size:1.2em">At a glance</h2>
 <table>
   <tr><th>Skill</th><th>Use it for</th><th>Adds</th></tr>
-  <tr><td>readers-edition-base</td><td>Any document</td><td>Outline, navigation, figures and tables, Ask Claude, notes, bookmarks, Focus, Feedback</td></tr>
+  <tr><td>readers-edition-base</td><td>Any document</td><td>Outline, navigation, figures and tables, Ask Claude, notes, bookmarks, Key phrase, My phrases, Focus, Feedback</td></tr>
   <tr><td>readers-edition-play</td><td>Plays</td><td>Speakers, stage directions, Characters page, scene titles</td></tr>
   <tr><td>readers-edition-historical</td><td>Speeches, letters, histories, biographies</td><td>People page, Timeline, Map, Wikimedia portraits</td></tr>
   <tr><td>readers-edition-technical</td><td>Papers, textbooks, popular science</td><td>Key Terms, In brief, cross-reference links, figures</td></tr>
+  <tr><td>phrase-reference</td><td>Quotes and phrases you want to keep</td><td>A private phrase book, with keywords and sources</td></tr>
 </table>
 
 </main>
