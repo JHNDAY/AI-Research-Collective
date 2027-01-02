@@ -110,6 +110,13 @@ a{color:var(--navy-2)}
 .hide{display:none!important}
 .crumbs{font-size:.78em;color:var(--muted);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .crumbs:empty{display:none}
+#chNotes{margin:4px 0 14px;font-size:.8em}#chNotes[hidden],#chNotes [hidden]{display:none}
+#chNotes button{font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.cn-top{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:4px 16px 4px 10px;background:var(--paper);border:1px solid var(--gold);border-radius:21px;font-weight:600!important}
+.cn-top svg{width:20px;height:20px;color:var(--gold)}.cn-top:hover,.cn-item:hover,.cn-item.lit{background:var(--gold-soft)!important}
+.cn-list{margin-top:8px;border-left:3px solid var(--gold);padding-left:8px}
+.cn-item{display:block;width:100%;min-height:42px;padding:7px 10px;background:none;border:0;border-radius:6px;line-height:1.35}
+#chNotes button:focus-visible{outline:2px solid var(--navy-2);outline-offset:2px}
 .crumbs a{color:var(--navy-2);text-decoration:none;border-bottom:1px dotted var(--gold)}
 .crumbs .sepc{color:var(--gold)}
 .view-sec .chaphead{display:none}
@@ -382,7 +389,7 @@ pre.ah.code{font:.8em/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 p.li{padding-left:1.4em;text-indent:-1.1em;margin:calc(.35em*var(--pg)) 0}
 p.li::before{content:"•";display:inline-block;width:1.1em;text-indent:0;color:var(--gold)}
 /* distraction-free mode */
-body.focus .topbar,body.focus .sidebar,body.focus #crumbs,body.focus #toTop,body.focus .chapgrid,body.focus .howask{display:none!important}
+body.focus .topbar,body.focus .sidebar,body.focus #crumbs,body.focus #chNotes,body.focus #toTop,body.focus .chapgrid,body.focus .howask{display:none!important}
 body.focus main{padding-top:56px}
 body.focus .wrap{max-width:900px}
 html.focus-on{scroll-padding-top:20px}
@@ -445,6 +452,10 @@ body.dark .mapsvg .sea{fill:#0f1a26}body.dark .mapsvg .land{fill:#1d2634;stroke:
 .mapsvg .pt{cursor:pointer}.mapsvg .pt circle{fill:#b8892b;stroke:#fff;stroke-width:2;r:calc(6px / var(--z));vector-effect:non-scaling-stroke}
 .mapsvg .pt text{font:600 calc(13px / var(--z)) "Source Serif 4",serif;stroke-width:calc(3px / var(--z));fill:#1d1d1f;paint-order:stroke;stroke:#fffdf7}
 body.dark .mapsvg .pt text{fill:#ebe6da;stroke:#11161f}
+.who-m.to-map{cursor:pointer}.who-m.to-map:hover{background:var(--gold-soft)}.tipgo{display:block;margin-top:4px;opacity:.8}
+.mapsvg .pt.on text{fill:#7a2e1e;font-size:calc(16px / var(--z))}body.dark .mapsvg .pt.on text{fill:#f0b090}
+@keyframes ping{0%,60%{r:calc(20px / var(--z))}30%,100%{r:calc(8px / var(--z))}}.mapsvg .pt.ping circle{animation:ping 1.4s ease-out}
+@media (prefers-reduced-motion:reduce){.mapsvg .pt.ping circle{animation:none}}
 .mapsvg .pt.on circle{fill:#7a2e1e;r:calc(8px / var(--z))}
 .map-card{margin-top:12px;background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--gold);border-radius:10px;padding:10px 14px;min-height:3em}
 .map-card h4{margin:0 0 4px;font-family:"Playfair Display",serif;color:var(--navy);font-size:1.05em}body.dark .map-card h4{color:var(--navy-2)}
@@ -527,6 +538,7 @@ p.figline{margin:.2em 0;white-space:pre-line;font-family:ui-monospace,Menlo,mono
   <main>
     <div class="page">
       <nav class="crumbs" id="crumbs" aria-label="You are here"></nav>
+      <div id="chNotes" hidden></div>
       <header class="mast" id="book-top">
         <div class="kicker">A reader’s edition</div>
         <h1>{{TITLE}}</h1>
@@ -941,7 +953,19 @@ function layoutIcons() {
 }
 window.__annoLayout = () => { layoutIcons(); place(); };
 
+/* notes about a whole unit have no passage to sit beside: a button under the breadcrumb lists them, in every part of that unit */
+const chNotes = document.getElementById('chNotes'); let cnOpen = false;
+function unitNotes() {
+  const ch = window.__curChap && window.__curChap(), list = ch ? notes.filter(n => n.kind === 'chapter' && n.chap === ch.id).sort((a, b) => a.created - b.created) : [];
+  chNotes.hidden = !list.length; if (!list.length) { chNotes.innerHTML = ''; return; }
+  const where = META.unit + (ch.dataset.num ? ' ' + ch.dataset.num : '');
+  chNotes.innerHTML = `<button type="button" class="cn-top" aria-expanded="${cnOpen}">${QUILL}${list.length} note${list.length > 1 ? 's' : ''} on ${esc(ch.dataset.num ? where : ch.dataset.title)}<span aria-hidden="true">${cnOpen ? '▴' : '▾'}</span></button>
+    <div class="cn-list"${cnOpen ? '' : ' hidden'}>${list.map(n => { const q = n.thread.find(t => t.role === 'user'); return `<button type="button" class="cn-item" data-nid="${esc(n.id)}">${esc(q ? q.content : 'A note')}</button>`; }).join('')}</div>`;
+}
+chNotes.addEventListener('click', e => { if (e.target.closest('.cn-top')) { cnOpen = !cnOpen; unitNotes(); chNotes.querySelector('.cn-top').focus({preventScroll: true}); setTimeout(window.__annoLayout, 0); } });
+new MutationObserver(unitNotes).observe(document.getElementById('crumbs'), {childList: true});   // the view changed
 function counts() {
+  unitNotes();
   document.getElementById('notesCount').textContent = notes.length;
   document.getElementById('phCount').textContent = notes.filter(isPh).length;
   if (document.body.classList.contains('notes-open')) panel();
@@ -1050,7 +1074,7 @@ function drawPop() {
      <div class="pop-err"></div>
      <div class="split" data-split="a" title="Drag to make the question box larger or smaller · double-click to reset"></div>
      <form class="pop-ask"><textarea placeholder="${first ? 'Your comment or question about this passage…' : 'Ask a follow-up…'}" aria-label="Your comment"${it.busy ? ' disabled' : ''}></textarea>
-       <div class="pop-row"><span class="hint">Ctrl+Enter to send</span><span class="btns"><button type="button" class="btn mic" data-mic${it.busy ? ' disabled' : ''} hidden></button><button class="btn pri" type="submit"${it.busy ? ' disabled' : ''}>${first ? 'Ask' : 'Follow up'}</button></span></div></form>
+       <div class="pop-row"><span class="hint">${TOUCH ? '' : 'Enter to send · Shift+Enter for a new line'}</span><span class="btns"><button type="button" class="btn mic" data-mic${it.busy ? ' disabled' : ''} hidden></button><button class="btn pri" type="submit"${it.busy ? ' disabled' : ''}>${first ? 'Ask' : 'Follow up'}</button></span></div></form>
      <div class="pop-actions">${acts}</div>` + RZ;
   pop.classList.toggle('has-ans', it.thread.length > 0);
   applySplits();
@@ -1357,13 +1381,13 @@ document.getElementById('chapAsk').addEventListener('click', () => {
 });
 document.addEventListener('click', e => {
   if (!e.target.isConnected) return;
-  const m = e.target.closest('.anno-sup, .mnote, span.anno');
+  const m = e.target.closest('.anno-sup, .mnote, .cn-item, span.anno');
   if (m) { const it = findAny(m.dataset.nid) || (temp && temp.id === m.dataset.nid ? temp : null); if (it) { e.preventDefault(); cur === it ? closePop() : openItem(it); } return; }
   if (cur && !(cur.kind === 'mine' && cur._edit) && !pop.contains(e.target) && !askFloat.contains(e.target) && !e.target.closest('#notesPanel, .topbar')) closePop();
   if (e.target.closest('a[href^="#"]') && cur) closePop();
 });
 ['mouseover', 'mouseout'].forEach(ev => document.addEventListener(ev, e => {
-  const m = e.target.closest('.anno-sup, .mnote, span.anno'); if (m) lit(m.dataset.nid, ev === 'mouseover');
+  const m = e.target.closest('.anno-sup, .mnote, .cn-item, span.anno'); if (m) lit(m.dataset.nid, ev === 'mouseover');
 }));
 pop.addEventListener('click', e => {
   const act = e.target.closest('[data-act]'); if (!act || !cur) return;
@@ -1453,6 +1477,7 @@ pop.addEventListener('dblclick', e => {
 /* ---------- speaking instead of typing: the Speak button in Ask Claude and My note ----------
    Claude's own dictation turns speech into text; the page never receives the sound. The button
    shows only where that works. Words go in at the cursor and can be corrected before sending. */
+const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
 let dict = null, talk = null, dState = 'idle', ready2talk = false, readyT = 0;   // ready2talk: the microphone is open, so words will not be lost
 const MICI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
 function drawMic() {
@@ -1510,7 +1535,9 @@ pop.addEventListener('submit', e => {
   if (v && cur) ask(cur, 'ask', v);
 });
 pop.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.tagName === 'TEXTAREA') { e.preventDefault(); pop.querySelector('.pop-ask').requestSubmit(); }
+  // Ask Claude: Enter sends, Shift+Enter starts a new line (on a touch screen Enter is a new line; the button sends).
+  // A note: Enter is a new line, Ctrl+Enter saves.
+  if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'TEXTAREA' && (e.ctrlKey || e.metaKey || (e.target.id !== 'mineTa' && !e.shiftKey && !TOUCH))) { e.preventDefault(); pop.querySelector('.pop-ask').requestSubmit(); }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -1786,7 +1813,7 @@ let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(showBm
   const wi = document.getElementById('whoImgs'), WI = wi ? JSON.parse(wi.textContent) : {};
   document.querySelectorAll('.whoentry[data-wk],.wp-en[data-wk]').forEach(p => { if (WI[p.dataset.wk]) { const im = new Image(); im.className = 'whoimg'; im.src = WI[p.dataset.wk]; im.alt = ''; p.prepend(im); } });
   function show(el){ cur = el; const k = el.dataset.kick || META.whoKicker; const im = el.dataset.wk && WI[el.dataset.wk];
-    tip.innerHTML = (im ? '<img class="tipimg" alt="" src="' + im.replace(/"/g, '%22') + '">' : '') + (k ? '<b>' + esc(k) + '</b>' : '') + esc(el.dataset.who);
+    tip.innerHTML = (im ? '<img class="tipimg" alt="" src="' + im.replace(/"/g, '%22') + '">' : '') + (k ? '<b>' + esc(k) + '</b>' : '') + esc(el.dataset.who) + (el.classList.contains('to-map') ? '<i class="tipgo">Click to see it on the map</i>' : '');
     tip.classList.add('show'); const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
     let x = Math.min(r.left, innerWidth - t.width - 10), y = r.top - t.height - 8; if (y < 70) y = r.bottom + 8;
     tip.style.left = Math.max(10, x) + 'px'; tip.style.top = y + 'px'; }
@@ -1887,11 +1914,17 @@ document.addEventListener('click', e => {
     card.innerHTML = '<h4>' + esc(p.name) + '</h4>' + (p.desc ? '<p>' + esc(p.desc) + '</p>' : '') +
       (p.refs || []).map(r => '<a data-go="' + r[0] + '">' + esc(r[1]) + '</a>').join(''); }
   // map zoom and pan: buttons, mouse wheel, drag; names and dots keep their size
-  const svg = panel.querySelector('.mapsvg');
+  const svg = panel.querySelector('.mapsvg'); let centre = () => {};
   if (svg) {
     const [W, H] = svg.getAttribute('viewBox').split(' ').slice(2).map(Number);
     let vb = [0, 0, W, H];
-    const set = () => { svg.setAttribute('viewBox', vb.join(' ')); svg.style.setProperty('--z', W / vb[2]); };
+    // a name keeps the same distance from its dot at every zoom
+    const names = [...svg.querySelectorAll('.pt')].map(g => { const c = g.querySelector('circle'), t = g.querySelector('text'), n = (e, k) => +e.getAttribute(k);
+      return t && {t, cx: n(c, 'cx'), cy: n(c, 'cy'), dx: n(t, 'x') - n(c, 'cx'), dy: n(t, 'y') - n(c, 'cy')}; }).filter(Boolean);
+    const set = () => { const z = W / vb[2]; svg.setAttribute('viewBox', vb.join(' ')); svg.style.setProperty('--z', z);
+      names.forEach(o => { o.t.setAttribute('x', o.cx + o.dx / z); o.t.setAttribute('y', o.cy + o.dy / z); }); };
+    // bring a place to the middle when the map is zoomed in
+    centre = g => { const c = g.querySelector('circle'); if (vb[2] < W - 1) { vb = [+c.getAttribute('cx') - vb[2] / 2, +c.getAttribute('cy') - vb[3] / 2, vb[2], vb[3]]; set(); } };
     const zoom = (f, cx, cy) => { const w = Math.min(W, Math.max(W / 12, vb[2] / f)), h = w * H / W;
       cx = cx ?? vb[0] + vb[2] / 2; cy = cy ?? vb[1] + vb[3] / 2;
       vb = [cx - (cx - vb[0]) * w / vb[2], cy - (cy - vb[1]) * h / vb[3], w, h]; set(); };
@@ -1910,6 +1943,16 @@ document.addEventListener('click', e => {
   }
   panel.querySelectorAll('.pt,[data-place]').forEach(g => { const i = +(g.dataset.i ?? g.dataset.place);
     g.addEventListener('click', () => place(i)); g.addEventListener('keydown', e => { if (e.key === 'Enter') place(i); }); });
+  // a place underlined in the text: a click shows it on the map
+  const byName = new Map(P.map((p, i) => [p.name, i]));
+  const nameOf = el => { const t = el.dataset.who, k = t.indexOf(' — '); return k < 0 ? t : t.slice(0, k); };
+  if (svg) document.querySelectorAll('.who-m[data-kick="PLACE"]').forEach(el => { const i = byName.get(nameOf(el)); if (i === undefined) return;
+    el.classList.add('to-map'); el.setAttribute('role', 'button');
+    const go_ = () => { const g = panel.querySelector('.pt[data-i="' + i + '"]'); open('map'); place(i); if (!g) return; centre(g);
+      g.parentNode.appendChild(g); g.classList.remove('ping'); void g.getBoundingClientRect(); g.classList.add('ping');
+      const b = win('map').querySelector('.xwin-body'); b.scrollTop = 0; };
+    el.addEventListener('click', () => { if (String(getSelection()).trim()) return; go_(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go_(); } }); });
   back();
 })();
 </script>

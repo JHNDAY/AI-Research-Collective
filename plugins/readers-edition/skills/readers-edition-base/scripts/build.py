@@ -342,13 +342,13 @@ _h = [('Getting around', [f'Choose any {_u} to see its opening and a list of its
          '<b>&#128278; Mark</b> bookmarks the line you are reading. After you go elsewhere, <b>&#8617; Return</b> brings you back to it.']),
       ('Making it comfortable', ['<b>A−</b> and <b>A+</b> change the size of the text. <b>Spacing</b> moves the lines closer together or further apart. <b>☾</b> switches to dark mode.',
          '<b>&#9711; Focus</b> (or the F key) hides everything but the text; press F or Esc to come back.']),
-      ('Asking Claude', ['Select any words and choose <b>Ask Claude</b>, then type your question. Where the <b>Speak</b> button shows, you can say it instead: wait for the green SPEAK NOW.',
+      ('Asking Claude', ['Select any words and choose <b>Ask Claude</b>, then type your question and press Enter. Shift+Enter starts a new line. Where the <b>Speak</b> button shows, you can say it instead: wait for the green SPEAK NOW.',
          '<b>Keep as margin note</b> saves the answer: the passage is underlined and a small icon appears in the margin.',
-         f'The <b>Ask</b> button at the top asks about the {_u} you are reading.']),
+         f'The <b>Ask</b> button at the top asks about the {_u} you are reading. Answers you keep are listed by a button near the top of that {_u}.']),
       ('Your own notes and phrases', ['Select words and choose <b>Annotate</b> to write a note. Your notes are marked in navy with a pen, Claude’s in gold with a quill. <b>Notes</b> at the top lists them all.',
          f'Choose <b>Key phrase</b> to save the words to your phrase book. The keyword is this {_k}’s title unless you change it. <b>My phrases</b> at the top lists the ones from this {_k}; while words are selected it reads <b>+ My phrases</b> and saves them in one press.'])]
 _w = [n for n, on in ((WHO_BTN, WHO_BTN), (TL.get('title') or 'Timeline', TL.get('events')), (PL.get('title') or 'Map', PL.get('items'))) if on]
-_h.append(('Windows', [(f'<b>{"</b>, <b>".join(e(n) for n in _w)}</b> and these directions each open in a window. ' if _w else '') + 'Drag a window’s title bar to move it and its bottom-right corner to resize it. × or Esc closes it. The windows you leave open come back in the same places next time, in the same browser.']))
+_h.append(('Windows', [*(['Click a place underlined in the text to see it on the map.'] if PL.get('items') else []), (f'<b>{"</b>, <b>".join(e(n) for n in _w)}</b> and these directions each open in a window. ' if _w else '') + 'Drag a window’s title bar to move it and its bottom-right corner to resize it. × or Esc closes it. The windows you leave open come back in the same places next time, in the same browser.']))
 xpanes.append('<div class="xp-pane" data-x="help"><div class="hp">' + ''.join(f'<h4>{t_}</h4>' + ''.join(f'<p>{x_}</p>' for x_ in ps_) for t_, ps_ in _h) + '</div></div>')
 xpanel = ''
 if xpanes:

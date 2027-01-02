@@ -1,6 +1,6 @@
 {
   "name": "readers-edition",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Build an interactive reader's edition of a long text, customize it for plays, history or technical texts, pick single features such as a map or timeline, and keep the phrases you save in a private phrase book.",
   "author": {
     "name": "John Day"
