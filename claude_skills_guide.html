@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Claude skills guide</title>
+<meta name="claude:search" content="A reference guide to one person's Claude skills: what each does, the words to type, and what to attach. Find box, category buttons, a Copy button on each command and the date the list was updated. Navy, gold and cream newspaper look. Also called a skills cheat sheet or command list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e1,#0f1830);--card:light-dark(#fffaf0,#18233f);--ink:light-dark(#14213d,#f3ead3);--soft:light-dark(#3a4560,#c3c9d8);--gold:light-dark(#b8923a,#d3ae57);--cmd:light-dark(#ece3cc,#0a1124);--btn:light-dark(#14213d,#d3ae57);--btnt:light-dark(#fffaf0,#14213d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Libre Caslon Text",Georgia,serif;overflow-x:clip}
+main,header>div{max-width:1180px;margin:auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0}
+button,input{font:700 16px "Courier Prime",monospace;min-height:44px;border-radius:4px;border:2px solid var(--btn);padding:6px 16px;color:var(--ink);background:transparent}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main,[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+code{font:16px/1.45 "Courier Prime",monospace;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#14213d;color:#f6f0e1;padding:30px 0 26px;border-bottom:6px double #d3ae57}
+header h1{font-size:clamp(34px,6vw,52px);font-weight:900}
+header p{max-width:62ch;margin:10px 0 18px}
+.fresh{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.fresh button{background:#d3ae57;border-color:#d3ae57;color:#14213d;font-size:18px;padding:8px 24px}
+.fresh dl{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0}.fresh dt{font-size:15px;color:#d9d3c1}.fresh dd{margin:0;font-weight:700}
+#msg{margin:14px 0 0;min-height:1.5em}
+</style>
+<header><div>
+<h1>My Claude Skills Guide</h1>
+<p>What each skill does and the words that start it. Type the command in a Claude chat, in your own words if you like.</p>
+<div class="fresh"><dl><div><dt>List updated</dt><dd id="asof"></dd></div></dl></div>
+</div></header>
+<main>
+<style>
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px;padding:26px 0;border-bottom:1px solid var(--gold)}
+.how h2{font-size:23px;margin-bottom:6px}.how p{margin:0 0 10px}
+.tools{padding:22px 0 4px;display:grid;gap:12px}
+#find{width:100%;max-width:520px;background:var(--card)}
+#cats{display:flex;flex-wrap:wrap;gap:8px}#count{margin:0;color:var(--soft)}
+</style>
+<section class="how">
+<div><h2>How to read the commands</h2><p>Replace the words in CAPITALS with your own. Type everything else as shown. A skill also starts if you name it: <code>Use the ceviz skill on this article</code>.</p></div>
+</section>
+<section class="tools"><label for="find">Find a skill or command</label><input id="find" type="search" placeholder="Try: tracking, map, phrase" autocomplete="off"><div id="cats"></div><p id="count" role="status"></p></section>
+<style>
+.grp{padding:22px 0 10px}.grp>h2{font-size:31px;border-top:3px solid var(--ink);border-bottom:1px solid var(--gold);padding:10px 0;margin-bottom:18px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:18px;align-items:start}
+article{background:var(--card);border:1px solid var(--gold);border-radius:4px;padding:18px}
+article h3{font-size:23px}article p{margin:8px 0}
+.cmd{background:var(--cmd);border-radius:4px;padding:10px 12px;margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.cmd button{font-size:15px;padding:4px 12px}.cmd small{grid-column:1/-1;font-size:15px;color:var(--soft)}
+.need{font-size:16px;color:var(--soft)}footer{padding:30px 0 50px;color:var(--soft);font-size:15px}
+</style>
+<div id="out"></div>
+<footer>Your own skills come first, then the ones built into Claude. Built-in skills usually start by themselves when a request calls for them.</footer>
+</main>
+<script>
+{
+const AT=1798887447000;
+const G=['Reading and phrases','Web pages and publishing','Health charts','Documents and files','Design and media','Widgets','Research and daily use','Computer and browser','Claude itself'];
+// n name, g group, d what it does, c [[command, note]], need what to attach
+const BASE=[
+{n:'phrase-reference',g:0,d:'Keeps your phrases and quotes by keyword, with sources, in your phrase book and in Claude’s memory.',c:[['Save this as KEYWORD: PHRASE. Source: NAME','A short source such as “The Bard” is looked up for you. Leave the source off for “No source”.'],['phrases KEYWORD','Shows one phrase and its source.'],['List my phrases'],['Update KEYWORD to NEW PHRASE'],['Delete KEYWORD'],['Sync my phrases','Makes the page and Claude’s memory match.']]},
+{n:'readers-edition-base',g:0,d:'Turns a long document into a navigable page with an outline, bookmarks, focus mode, Ask Claude notes and your own annotations. Run this one first.',c:[['Make a reader’s edition of this KIND','KIND is novel, play, history, report or manual.']],need:'Attach the text, PDF, EPUB, Word or HTML file.'},
+{n:'readers-edition-historical',g:0,d:'Adds a People page, a timeline, a map and pictures to a reader’s edition of a history, speech, letters or biography.',c:[['Customize this reader’s edition as a historical text']],need:'Needs a reader made by readers-edition-base: give its link or reader.json.'},
+{n:'readers-edition-play',g:0,d:'Adds a Characters page, speaker names, stage directions, and act and scene titles.',c:[['Customize this reader’s edition as a play']],need:'Needs a reader made by readers-edition-base: give its link or reader.json.'},
+{n:'readers-edition-technical',g:0,d:'Adds a Key Terms glossary, In brief summaries, working cross-references, and figures and tables.',c:[['Customize this reader’s edition as a technical text']],need:'Needs a reader made by readers-edition-base: give its link or reader.json.'},
+{n:'readers-edition-pick',g:0,d:'Adds only the features you choose to a reader’s edition you already have.',c:[['Add a FEATURE to this reader’s edition','FEATURE is Map, Timeline, People page, Key Terms page, In brief summaries, cross-reference links or pictures. Name several if you like.']],need:'Give the reader’s link or reader.json.'},
+{n:'clean-the-clutter',g:0,d:'Strips page counters, “time left” lines, toolbars and scanning junk from Kindle text, and rejoins split paragraphs.',c:[['Clean the Clutter']],need:'Attach the .txt file or paste the text. You get back NAME_clean.txt.'},
+{n:'ceviz',g:1,d:'Turns an article or transcript into a broadsheet page with At a Glance and In Depth views, Talking Points and pop-ups. Tracking is put in for you.',c:[['CEViz this article','“Transcript” or “text” works too.']],need:'Attach or paste the source. You get back one .html file.'},
+{n:'publish-to-github-pages',g:1,d:'Puts a page on your GitHub site. Edits stay private until you say “publish”.',c:[['Publish','For the page you are working on.'],['Put this on my GitHub site as FILENAME.html'],['Publish this to the REPOSITORY repository','Without a name, it goes to AI-Research-Collective.'],['Restore the earlier version of FILENAME.html']],need:'Needs GitHub access connected.'},
+{n:'viz-tracking',g:1,d:'Adds or removes page-view logging to your VizTracking sheet: page name, time, location and VizCat.',c:[['Insert Tracking','“Implement Tracking” means the same.'],['Remove Tracking']],need:'Attach or name the HTML file. Views count only after it is republished on GitHub Pages.'},
+{n:'remove-curtain',g:1,d:'Takes the theater curtain off your current affairs page and saves the curtain code for later.',c:[['Remove the curtain']],need:'In a new chat, attach current_affairs_central.html. Keep the curtain_backup.html it makes.'},
+{n:'add-curtain',g:1,d:'Puts the curtain back on your current affairs page.',c:[['Add the curtain']],need:'In a new chat, attach current_affairs_central.html and curtain_backup.html.'},
+{n:'bpanalyze',g:2,d:'Turns a screenshot of a heart rate, blood pressure or SpO2 chart into a sheet of readings and a page with linked trend and histogram charts.',c:[['BPAnalyze'],['BPAnalyze with a reading every N minutes','Without a number, it uses 2 minutes.']],need:'Attach the screenshot. Readings are estimates taken from the picture.'},
+{n:'hpanalyze',g:2,d:'Does exactly what bpanalyze does. Only the name differs.',c:[['HPAnalyze'],['HPAnalyze with a reading every N minutes']],need:'Attach the screenshot.'},
+{n:'docs',g:3,d:'Writes an editable Claude document you can share, comment on and export to Word or PDF.',c:[['Write a DOCUMENT TYPE about TOPIC','Such as a report, letter, guide or handout.']]},
+{n:'docx',g:3,d:'Creates or edits Microsoft Word files.',c:[['Make a Word document about TOPIC'],['Edit this Word file: CHANGES']],need:'Attach the .docx file to edit one.'},
+{n:'pdf',g:3,d:'Creates, merges, splits, rotates, fills in and searches PDF files.',c:[['Merge these PDFs'],['Split this PDF at page NUMBER'],['Fill in this PDF form']],need:'Attach the PDF files.'},
+{n:'pdf-reading',g:3,d:'Helps Claude read a PDF’s text, tables and figures.',c:[['Read this PDF and QUESTION','Starts by itself.']],need:'Attach the PDF.'},
+{n:'pptx',g:3,d:'Creates, reads and edits PowerPoint files.',c:[['Make a PowerPoint about TOPIC']],need:'Attach the .pptx file to edit one.'},
+{n:'xlsx',g:3,d:'Creates, cleans and edits Excel and CSV files.',c:[['Make an Excel file of DATA'],['Clean up this spreadsheet']],need:'Attach the file to edit one.'},
+{n:'google-workspace',g:3,d:'Creates and changes Google Docs, Sheets and Slides in your Drive.',c:[['Make a Google Doc about TOPIC'],['In this Google Sheet, CHANGE: LINK']],need:'Needs Google Drive connected.'},
+{n:'file-reading',g:3,d:'Helps Claude open whatever kind of file you attach.',c:[['Read this file and QUESTION','Starts by itself.']]},
+{n:'dataviz',g:4,d:'Guides the design of clear, readable charts and dashboards.',c:[['Chart this data as a CHART TYPE','Starts by itself when you ask for a chart.']]},
+{n:'frontend-design',g:4,d:'Guides the look of new web pages.',c:[['Design a web page for PURPOSE','Starts by itself.']]},
+{n:'video-making',g:4,d:'Guides Claude in making a new video.',c:[['Make a LENGTH video about TOPIC']]},
+{n:'artifact-emulator',g:4,d:'Looks at a page, deck or design the way you will see it.',c:[['Check how this page looks']]},
+{n:'android-widget-builder',g:5,d:'Makes or changes a Home Screen or lock screen widget for Claude on Android.',c:[['Make me an Android widget that shows WHAT']]},
+{n:'iphone-widget-builder',g:5,d:'Makes or changes a Home Screen or Lock Screen widget for Claude on iPhone or iPad.',c:[['Make me an iPhone widget that shows WHAT']]},
+{n:'deep-research',g:6,d:'Researches a question across many sources and writes a full report.',c:[['Do deep research on TOPIC']]},
+{n:'morning',g:6,d:'Draws a one-page brief of your day, once or every weekday.',c:[['Run my morning brief'],['Set up my morning brief for every weekday at TIME']],need:'Works best with your calendar and email connected.'},
+{n:'import-memory',g:6,d:'Brings your saved memories over from another AI assistant.',c:[['Import my memory from ASSISTANT']],need:'Paste the export from ChatGPT, Gemini or another assistant.'},
+{n:'computer-use',g:7,d:'Works in the apps on your own computer: sees the screen, clicks and types.',c:[['On my computer, open APP and TASK']],need:'Needs the Claude desktop app open.'},
+{n:'built-in-browser',g:7,d:'Uses the browser inside the Claude desktop app.',c:[['Use the built-in browser to TASK']],need:'Needs the Claude desktop app open.'},
+{n:'chrome-browser',g:7,d:'Uses your own Chrome, with your sign-ins.',c:[['Use Chrome to TASK']],need:'Needs Chrome open with the Claude extension.'},
+{n:'setup-claude',g:8,d:'Walks you through setting up Claude for your work.',c:[['Set up Claude']]},
+{n:'explain-usage',g:8,d:'Shows where a chat’s usage went, with one simple chart.',c:[['Explain my usage']]},
+{n:'product-self-knowledge',g:8,d:'Gives Claude current facts about Claude’s own features and plans.',c:[['How do I FEATURE in Claude?','Starts by itself.']]},
+{n:'skill-creator',g:8,d:'Creates, improves and tests skills.',c:[['Create a skill that TASK'],['Improve my NAME skill so that it CHANGE']]},
+{n:'cowork-plugin',g:8,d:'Creates a plugin or customizes an installed one.',c:[['Create a plugin that TASK'],['Customize the NAME plugin']]},
+{n:'plugin-authoring',g:8,d:'Makes a mod that changes Claude’s own look or behavior, such as a theme or side panel.',c:[['Make a mod that CHANGE']]}
+];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=t=>new Date(t).toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+let skills=BASE,at=AT,cat=-1;
+const draw=()=>{
+  const q=$('find').value.trim().toLowerCase();
+  const hit=skills.filter(s=>(cat<0||s.g===cat)&&(!q||JSON.stringify([s.n,s.d,s.c,s.need,G[s.g]]).toLowerCase().includes(q)));
+  $('asof').textContent=fmt(at);
+  $('cats').innerHTML=['All',...G].map((g,i)=>`<button type="button" data-g="${i-1}" aria-pressed="${cat===i-1}">${g}</button>`).join('');
+  $('count').textContent=hit.length===skills.length?`${skills.length} skills`:`${hit.length} of ${skills.length} skills`;
+  $('out').innerHTML=G.map((g,i)=>{const l=hit.filter(s=>s.g===i);return l.length?`<section class="grp"><h2>${g}</h2><div class="list">${l.map(s=>`<article><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p>${(Array.isArray(s.c)?s.c:[]).map(([c,n])=>`<div class="cmd"><code>${esc(c)}</code><button type="button" data-c="${esc(c)}" aria-label="Copy ${esc(c)}">Copy</button>${n?`<small>${esc(n)}</small>`:''}</div>`).join('')}${s.need?`<p class="need">${esc(s.need)}</p>`:''}</article>`).join('')}</div></section>`:''}).join('')||'<p>No skill matches. Clear the find box or choose All.</p>';
+};
+const copy=async(b,t)=>{const o=b.dataset.o??=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy failed'}setTimeout(()=>b.textContent=o,1600)};
+$('find').oninput=draw;
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=+b.dataset.g;draw();document.querySelector(`[data-g="${cat}"]`).focus()}};
+$('out').onclick=e=>{const b=e.target.closest('[data-c]');if(b)copy(b,b.dataset.c)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('find').value,cat}));
+draw();hot?.ready?.(d=>{if(d?.q||d?.cat>=0){$('find').value=d.q||'';cat=d.cat??-1;draw()}});
+}
+</script><!-- VIZ-TRACKING:START -->
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCgndleqbDkjn1CWYFXflq0fegQRHkHE1S7gmlvnny8lA_rGsWZEqtz4shNoJ1ZanI6A/exec';
+  if (location.protocol === 'file:') return;
+  function category() {
+    if (!/\.github\.io$/i.test(location.hostname)) return '';
+    var parts = location.pathname.split('/');
+    return parts.length > 2 ? parts[1] : '';
+  }
+  function send(where) {
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ viz: document.title || location.pathname, location: where, vizcat: category() })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fallback() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) { return 'Unknown'; }
+  }
+  fetch('https://ipapi.co/json/')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var place = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+      send(place || fallback());
+    })
+    .catch(function () { send(fallback()); });
+})();
+</script>
+<!-- VIZ-TRACKING:END -->
+</body></html>
